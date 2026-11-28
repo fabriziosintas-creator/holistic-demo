@@ -1,0 +1,156 @@
+/* Seguridad: puertas, cámaras, bóveda, botón de pánico y accesos temporales. */
+
+.puertas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 560px) { .puertas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.puerta {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.puerta.sel { border-color: var(--celeste); }
+.puerta.abierta { border-color: var(--verde); background: var(--verde-bg); }
+.puerta.negada { border-color: var(--crit); background: #2a1412; }
+
+.candado {
+  width: 22px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--muted);
+  position: relative;
+  margin-top: 8px;
+}
+.candado::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: -9px;
+  width: 10px;
+  height: 11px;
+  border: 3px solid var(--muted);
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  transition: transform 0.25s;
+  transform-origin: right bottom;
+}
+.abierta .candado { background: var(--verde); }
+.abierta .candado::before { border-color: var(--verde); transform: translateX(7px) rotate(18deg); }
+.negada .candado { background: var(--crit); }
+.negada .candado::before { border-color: var(--crit); }
+
+/* Cámaras */
+.camaras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 900px) { .camaras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.feed {
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
+    radial-gradient(80% 70% at 50% 60%, #26302a, #0b0d0c 80%);
+  border: 1px solid var(--line-2);
+}
+.feed.alerta { border-color: var(--crit); }
+.feedForma {
+  position: absolute;
+  bottom: 14%;
+  border-radius: 6px 6px 0 0;
+  background: #1a211d;
+}
+.rec {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.rec::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--crit);
+  animation: parpadeo 1.4s infinite;
+}
+@keyframes parpadeo { 50% { opacity: 0.2; } }
+.feedPie {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 5px;
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--f-mono);
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.8);
+}
+.caja {
+  position: absolute;
+  border: 1.5px solid var(--warn);
+  border-radius: 3px;
+}
+
+/* Botón de pánico */
+.panico {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, #ff8a7c, #d23c2c 60%, #8c2016);
+  color: #fff;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 0 0 10px rgba(242, 109, 94, 0.12), 0 0 0 20px rgba(242, 109, 94, 0.06), 0 12px 30px rgba(0, 0, 0, 0.5);
+  margin: 10px auto;
+  display: grid;
+  place-items: center;
+}
+.panico:active { transform: scale(0.97); }
+.panico.activo { animation: latido 1s infinite; }
+@keyframes latido {
+  50% { box-shadow: 0 0 0 16px rgba(242, 109, 94, 0.3), 0 0 0 32px rgba(242, 109, 94, 0.12), 0 12px 30px rgba(0, 0, 0, 0.5); }
+}
+
+/* Cifrado */
+.cifrado {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  word-break: break-all;
+  color: var(--violeta);
+  background: var(--panel-2);
+  border: 1px dashed #3b2f5c;
+  border-radius: 8px;
+  padding: 10px;
+  line-height: 1.5;
+}
+
+.codigo2fa {
+  font-family: var(--f-mono);
+  font-size: 30px;
+  letter-spacing: 0.2em;
+  font-weight: 500;
+}
+
+.qrVencido { filter: grayscale(1) blur(2px); opacity: 0.4; }

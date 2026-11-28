@@ -1,0 +1,127 @@
+/* Estilos propios de los componentes de Operación (dispensa, finanzas, asistente). */
+
+/* ---------- Firma ---------- */
+.firma { position: relative; height: 150px; border: 1px dashed var(--line-2); border-radius: 8px; background: var(--panel-2); overflow: hidden; }
+.firmaCanvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.firmaHint { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 13px; pointer-events: none; }
+.firmaLinea { position: absolute; left: 16px; right: 16px; bottom: 30px; height: 1px; background: var(--line-2); pointer-events: none; }
+
+/* ---------- Escáner de carnet ---------- */
+.scanWrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.scanner { position: relative; width: 132px; height: 132px; border-radius: 12px; background: #050605; border: 1px solid var(--line-2); display: grid; place-items: center; overflow: hidden; flex: none; }
+.scanner::before, .scanner::after { content: ""; position: absolute; width: 26px; height: 26px; border: 3px solid var(--verde); }
+.scanner::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
+.scanner::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
+.scanLine { position: absolute; left: 10px; right: 10px; height: 2px; background: var(--verde); box-shadow: 0 0 12px var(--verde); animation: scan 1.1s ease-in-out infinite alternate; }
+@keyframes scan { from { top: 11%; } to { top: 88%; } }
+.scanIdle { color: var(--muted); font-size: 11.5px; text-align: center; padding: 0 14px; }
+
+/* ---------- Chequeos ---------- */
+.checks { display: flex; flex-direction: column; gap: 6px; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); animation: checkIn .3s ease-out both; }
+.check.ok { border-color: var(--verde-line); }
+.check.fail { border-color: var(--crit-line); background: #1c1211; }
+.checkIco { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 700; }
+.ok .checkIco { background: var(--verde); color: #0b0c0b; }
+.fail .checkIco { background: var(--crit); color: #0b0c0b; }
+@keyframes checkIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+.bloqueo { padding: 12px 14px; border-radius: 8px; background: #1c1211; border: 1px solid var(--crit-line); }
+.bloqueo b { color: var(--crit); }
+
+/* ---------- Cupo en vivo ---------- */
+.cupo { display: flex; gap: 16px; align-items: center; }
+.cupoNum { font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1; }
+
+/* ---------- Comprobante ---------- */
+.recibo { border: 1px solid var(--verde-line); background: var(--verde-bg); border-radius: 10px; padding: 14px; }
+.recibo.pend { border-color: var(--warn-line); background: #1d1a10; }
+.reciboFila { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 3px 0; }
+.reciboFila span:first-child { color: var(--muted); }
+
+/* ---------- Offline ---------- */
+.offline { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: #1d1a10; border: 1px solid var(--warn-line); margin-bottom: 14px; }
+.offline b { color: var(--warn); }
+.dotOff { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); animation: blink 1.2s infinite; flex: none; }
+@keyframes blink { 50% { opacity: .3; } }
+
+/* ---------- Turnos ---------- */
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.slot { background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; text-align: left; }
+.slot:hover { border-color: var(--muted); }
+.slot.on { border-color: var(--verde); }
+.slot.lleno { opacity: .75; }
+.slotHora { font-family: var(--f-mono); font-size: 12.5px; }
+.slotDots { display: flex; gap: 3px; margin-top: 5px; }
+.slotDots i { width: 100%; height: 5px; border-radius: 2px; background: var(--panel-3); }
+.slotDots i.full { background: var(--celeste); }
+.slot.lleno .slotDots i.full { background: var(--warn); }
+
+/* ---------- Pre-armado ---------- */
+.pick { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.pick:last-child { border-bottom: 0; }
+.pick input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--verde); flex: none; }
+.pick.done .pickTxt { text-decoration: line-through; color: var(--muted); }
+.pickTxt { flex: 1; min-width: 0; }
+
+/* ---------- Umbral de stock ---------- */
+.umbral { position: relative; height: 8px; background: var(--panel-3); border-radius: 4px; }
+.umbral i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+.umbral b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--fg); opacity: .7; }
+
+/* ---------- Frascos de curado ---------- */
+.frascos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.frasco { border: 1px solid var(--line); border-radius: 10px 10px 14px 14px; padding: 10px 8px 8px; text-align: center; background: var(--panel-2); position: relative; }
+.frasco::before { content: ""; position: absolute; top: -5px; left: 22%; right: 22%; height: 6px; border-radius: 3px 3px 0 0; background: var(--line-2); }
+.frasco .v { font-family: var(--f-mono); font-size: 17px; }
+
+/* ---------- Vitrina mini ---------- */
+.miniTv { background: #000; border: 1px solid var(--line-2); border-radius: 10px; padding: 12px; }
+.miniTv .gen { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 13px; }
+
+/* ---------- Finanzas ---------- */
+.stack3 { display: flex; height: 12px; border-radius: 4px; overflow: hidden; background: var(--panel-3); }
+.stack3 i { display: block; height: 100%; }
+.ticketDrop { border: 1px dashed var(--line-2); border-radius: 10px; padding: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--panel-2); }
+.ticketImg { width: 84px; height: 108px; border-radius: 6px; object-fit: cover; background: #f2f2ee; flex: none; border: 1px solid var(--line-2); }
+.ticketFake { width: 84px; height: 108px; border-radius: 6px; background: #ecebe4; color: #333; font-family: var(--f-mono); font-size: 7.5px; padding: 8px 7px; line-height: 1.45; flex: none; overflow: hidden; }
+.leyendo { position: relative; overflow: hidden; }
+.leyendo::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--celeste); box-shadow: 0 0 10px var(--celeste); animation: scan2 1s ease-in-out infinite alternate; }
+@keyframes scan2 { from { top: 4px; } to { top: calc(100% - 6px); } }
+.delta { font-size: 12px; font-weight: 600; }
+.csv { font-family: var(--f-mono); font-size: 11.5px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; white-space: pre; overflow-x: auto; color: var(--muted); }
+.bigNum { font-family: var(--f-display); font-weight: 800; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+/* ---------- Columnas por mes (HTML, sin deformar el texto) ---------- */
+.cols { display: flex; gap: 10px; align-items: stretch; }
+.col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.colArea { position: relative; flex: 1; border-bottom: 1px solid var(--line-2); }
+.colArea i { position: absolute; left: 16%; right: 16%; bottom: 0; border-radius: 4px 4px 0 0; }
+.colVal { position: absolute; left: -4px; right: -4px; text-align: center; font-size: 11.5px; font-family: var(--f-mono); white-space: nowrap; }
+.colLab { text-align: center; font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 600px) { .cols { gap: 4px; } .colVal { font-size: 10px; } }
+
+/* ---------- Asistente ---------- */
+.chatBox { max-height: 560px; overflow-y: auto; padding: 4px 2px 8px; }
+.chatRows { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+.chatRow { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 3px 0; border-bottom: 1px dashed var(--verde-line); }
+.chatRow:last-child { border-bottom: 0; }
+.chatRow span:first-child { flex: 1 1 45%; min-width: 0; }
+.chatRow span:last-child { font-family: var(--f-mono); text-align: right; }
+.typing { display: inline-flex; gap: 4px; }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--verde); animation: blink 1s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; }
+.typing i:nth-child(3) { animation-delay: .4s; }
+.chatForm { display: flex; gap: 8px; margin-top: 12px; }
+.chatForm input { flex: 1; min-width: 0; }
+.wa { background: #0b1410; border: 1px solid #1f3a2c; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.waHead { display: flex; gap: 10px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #1f3a2c; }
+.waAvatar { width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: #0b0c0b; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.waMsg { max-width: 88%; font-size: 12.5px; padding: 7px 10px; border-radius: 8px; white-space: pre-line; }
+.waMsg.me { align-self: flex-end; background: #1d3a2b; }
+.waMsg.ai { align-self: flex-start; background: #17201b; }
+
+@media (max-width: 600px) {
+  .frascos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scanner { width: 112px; height: 112px; }
+}

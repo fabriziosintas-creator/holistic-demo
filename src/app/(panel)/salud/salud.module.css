@@ -1,0 +1,36 @@
+.aviso {
+  display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(94, 200, 232, 0.12), rgba(94, 200, 232, 0.03)); border: 1px solid var(--info-line);
+}
+.aviso b { display: block; color: var(--info); font-size: 15px; margin-bottom: 2px; }
+.aviso span { color: var(--muted); font-size: 13px; }
+.avisoIcono {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: var(--info); color: #0b0c0b !important; font-family: var(--f-display); font-weight: 800; font-style: italic; font-size: 15px !important;
+}
+
+.entrada { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
+
+.heat th { text-align: center; padding: 6px 4px; font-size: 11px; }
+.heat th:first-child { text-align: left; }
+.heat td { padding: 3px; border-bottom: 0; }
+.celda { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 44px; min-width: 58px; border-radius: 6px; background: var(--panel-2); }
+.celda b { font-size: 14px; color: #fff; }
+.celda small { font-size: 10px; color: rgba(255, 255, 255, 0.7); }
+
+.grafHoja { background: #eef1ec; border-radius: 6px; padding: 6px 8px; }
+
+.medico { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
+
+.perfilFila { display: grid; grid-template-columns: 120px minmax(0, 1fr) 48px; gap: 10px; align-items: center; }
+
+.pasos { display: flex; flex-direction: column; gap: 6px; }
+.paso { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); width: 100%; }
+.pasoOk { border-color: var(--verde-line); background: var(--verde-bg); }
+.pasoNum { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-3); font-size: 12px; font-weight: 700; flex: none; }
+.pasoOk .pasoNum { background: var(--verde); color: #0b0c0b; }
+
+.dataset { font-size: 12px; }
+.dataset td, .dataset th { padding: 6px 6px; }
+.dataset td { white-space: normal; }
+.solicitud { margin-top: 10px; padding: 10px; border-radius: 8px; border: 1px dashed var(--violeta); display: flex; flex-direction: column; gap: 2px; }

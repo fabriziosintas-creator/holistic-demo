@@ -1,0 +1,191 @@
+/* Academia y comunidad: cursos, certificado, entradas QR y posteos para redes. */
+
+.cursos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1100px) { .cursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cursos { grid-template-columns: 1fr; } }
+
+.curso {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.portada {
+  height: 92px;
+  position: relative;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: #0d0f0e;
+}
+.portada b {
+  font-family: var(--f-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 15px;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+}
+.cursoBody {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.leccion {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.leccion i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  flex: none;
+  font-style: normal;
+  font-size: 9px;
+  display: grid;
+  place-items: center;
+}
+.leccion.ok { color: var(--fg); }
+.leccion.ok i { background: var(--verde); border-color: var(--verde); color: #0b0c0b; }
+.leccion.play { color: var(--celeste); }
+
+/* Certificado */
+.certificado {
+  background: #f6f4ec;
+  color: #141414;
+  border-radius: 8px;
+  padding: 28px 26px;
+  text-align: center;
+  position: relative;
+  border: 10px solid #fff;
+  outline: 1px solid #d9d4c2;
+}
+.certificado h3 {
+  font-family: var(--f-display);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #555;
+  margin: 0 0 8px;
+}
+.certNombre {
+  font-family: var(--f-display);
+  font-size: 30px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 6px 0;
+}
+.raceBar { display: flex; height: 4px; margin: 14px auto; max-width: 220px; }
+.raceBar i { flex: 1; }
+
+/* Entrada QR */
+.ticket {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+}
+.ticketInfo { padding: 14px; border-right: 2px dashed var(--line-2); min-width: 0; }
+.ticketQr { padding: 12px; display: grid; place-items: center; }
+
+/* Posteo para redes */
+.post {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 360px;
+  background: #080808;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px;
+}
+.postGlow {
+  position: absolute;
+  inset: auto -30% -40% -30%;
+  height: 80%;
+  filter: blur(40px);
+  opacity: 0.35;
+  border-radius: 50%;
+}
+.postMarca {
+  font-family: var(--f-display);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 13px;
+  position: relative;
+}
+.postTitulo {
+  font-family: var(--f-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 34px;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  position: relative;
+}
+.postDatos {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  position: relative;
+}
+.postDatos b { display: block; font-family: var(--f-display); font-size: 18px; }
+.postBar { display: flex; height: 6px; position: relative; }
+.postBar i { flex: 1; }
+@media (max-width: 560px) {
+  .postTitulo { font-size: 26px; }
+  .post { padding: 16px; }
+}
+
+.estrellas { color: var(--warn); letter-spacing: 1px; font-size: 12px; }
+
+.timeline { display: flex; flex-direction: column; gap: 0; }
+.tlItem {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  position: relative;
+  padding-bottom: 12px;
+}
+.tlItem::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
+.tlItem:last-child::before { display: none; }
+.tlDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0b0c0b;
+}

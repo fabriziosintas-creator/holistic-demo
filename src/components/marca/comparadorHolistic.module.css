@@ -1,0 +1,460 @@
+/* Comparador 3D Holistic (portado del HTML). Invernadero de ensayo: dos macetas
+   lado a lado bajo la misma luz, colores Race y tipografía de la app. */
+
+.cmp {
+  --gen: #b9a97a;
+  color: var(--fg);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.pagina {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(18px, 3vw, 36px) max(4vw, 14px);
+}
+.cmp * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.cmp button {
+  font: 600 14.5px var(--f-body);
+  color: var(--fg);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 0 16px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.cmp button:hover {
+  border-color: #3a403c;
+}
+.cmp button.on {
+  background: var(--fg);
+  color: #080808;
+  border-color: var(--fg);
+}
+
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  align-items: end;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.titulo {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(26px, 4vw, 46px);
+  line-height: 1.05;
+  margin: 0;
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+.sub {
+  color: var(--muted);
+  margin: 8px 0 0;
+  max-width: 60ch;
+}
+.kpis {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 16px;
+}
+.kpi b {
+  display: block;
+  font: 800 26px/1.1 var(--f-display);
+  white-space: nowrap;
+  letter-spacing: -0.02em;
+}
+.kpi span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Escena */
+.stage {
+  position: relative;
+  height: min(68vh, 640px);
+  min-height: 420px;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 30%, #141a16 0, #080808 70%);
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.stage canvas:active {
+  cursor: grabbing;
+}
+.sinWebgl {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  padding: 20px;
+  text-align: center;
+}
+.sinWebgl[hidden] {
+  display: none;
+}
+.tag {
+  position: absolute;
+  top: 14px;
+  max-width: 44%;
+  background: rgba(8, 8, 8, 0.72);
+  backdrop-filter: blur(6px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px;
+  pointer-events: none;
+}
+.tagL {
+  left: 14px;
+}
+.tagR {
+  right: 14px;
+  text-align: right;
+  border-color: rgba(95, 211, 141, 0.45);
+}
+.tag h3 {
+  font: 700 18px/1.2 var(--f-display);
+  margin: 0;
+}
+.st {
+  font-size: 14px;
+  color: var(--muted);
+}
+.st b {
+  color: var(--fg);
+  font-weight: 600;
+}
+.chip {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #080808;
+  white-space: nowrap;
+  transition: background 0.4s;
+}
+.done {
+  display: none;
+  margin-top: 6px;
+  font: 700 14px var(--f-display);
+  color: var(--verde);
+}
+.ok .done {
+  display: block;
+  animation: aparece-cmp 0.4s ease;
+}
+@keyframes aparece-cmp {
+  from { opacity: 0; transform: translateY(4px); }
+}
+.vistas {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: max-content;
+  max-width: 94%;
+}
+.hint {
+  position: absolute;
+  left: 14px;
+  bottom: 70px;
+  font-size: 13px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* Línea de tiempo */
+.tiempo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  margin: 16px 0 6px;
+}
+.cmp button.play {
+  background: var(--verde);
+  color: #06150c;
+  border-color: var(--verde);
+  min-width: 120px;
+}
+.dia {
+  font: 800 28px/1 var(--f-display);
+  white-space: nowrap;
+  min-width: 5.5em;
+  text-align: right;
+  letter-spacing: -0.02em;
+}
+.dia small {
+  display: block;
+  font: 500 13px var(--f-body);
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.track {
+  position: relative;
+  padding-top: 24px;
+}
+.track input[type="range"] {
+  width: 100%;
+  accent-color: var(--verde);
+  height: 28px;
+  margin: 0;
+}
+.mark {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--muted);
+}
+.mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 19px;
+  width: 2px;
+  height: 12px;
+  background: currentColor;
+}
+.markH {
+  color: var(--verde);
+}
+.velocidad {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+.cmp .velocidad button {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 13.5px;
+}
+
+/* Métricas y plan */
+.grilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 10px;
+}
+.tarjeta {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px;
+}
+details.tarjeta {
+  margin-top: 16px;
+}
+.tarjeta h3 {
+  font: 700 19px/1.2 var(--f-display);
+  margin: 0 0 12px;
+}
+.tarjeta summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+.leyenda {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.leyenda span::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+  background: var(--c);
+}
+.fila {
+  margin: 0 0 14px;
+}
+.lb {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.lb b {
+  color: var(--fg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bar {
+  height: 10px;
+  background: #1c201e;
+  border-radius: 99px;
+  overflow: hidden;
+  margin: 3px 0;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.2s;
+}
+.barG i {
+  background: var(--gen);
+}
+.barH i {
+  background: linear-gradient(90deg, var(--verde), var(--celeste));
+}
+.plan {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.plan li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14.5px;
+  color: var(--muted);
+  transition: color 0.3s;
+}
+.plan li:first-child {
+  border-top: 0;
+}
+.plan li.now {
+  color: var(--fg);
+  font-weight: 600;
+}
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.plan small {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.porque {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14.5px;
+}
+.porque li {
+  padding: 6px 0 6px 18px;
+  position: relative;
+  color: #d6d8d2;
+}
+.porque li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--verde);
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.form label {
+  font-size: 13.5px;
+  color: var(--muted);
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+.form input {
+  font: 16px var(--f-body);
+  color: var(--fg);
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 42px;
+  width: 100%;
+}
+.nota {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 14px;
+}
+
+@media (max-width: 860px) {
+  .grilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .stage {
+    height: 62vh;
+    min-height: 380px;
+  }
+  .tag {
+    padding: 8px 10px;
+  }
+  .tag h3 {
+    font-size: 15px;
+  }
+  .st {
+    font-size: 13px;
+  }
+  .hint {
+    display: none;
+  }
+  .tiempo {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .dia {
+    grid-column: 1 / -1;
+    text-align: left;
+    order: -1;
+  }
+  .cmp .vistas button {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}

@@ -1,0 +1,71 @@
+/* Vitrina de la sede: pantalla que ven los socios. Fondo negro, letra grande,
+   rota sola entre vistas. Sin toasts internos del panel. */
+
+.root { min-height: 100vh; background: #000; color: var(--fg); display: flex; flex-direction: column; padding: clamp(16px, 3vw, 48px); gap: clamp(14px, 2vw, 28px); overflow: hidden; }
+.root ~ :global(.toasts) { display: none !important; }
+
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.brand { font-family: var(--f-display); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: clamp(22px, 2.6vw, 40px); line-height: 1; }
+.brand small { display: block; font-family: var(--f-mono); font-weight: 400; font-size: clamp(11px, 1vw, 14px); letter-spacing: .18em; color: var(--muted); margin-top: 8px; }
+.brandDer { text-align: right; }
+.titulo { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-size: clamp(30px, 5vw, 84px); line-height: 1; margin: 0; }
+.kicker { font-family: var(--f-mono); font-size: clamp(12px, 1.1vw, 16px); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+
+.vista { flex: 1; display: flex; flex-direction: column; gap: clamp(14px, 2vw, 28px); animation: entra .6s ease-out both; }
+@keyframes entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* Menú */
+.menu { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 22px); flex: 1; max-height: 780px; }
+.gen { background: #0b0c0b; border: 1px solid var(--line); border-radius: 16px; padding: clamp(14px, 1.6vw, 26px); display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; min-width: 0; }
+.gen::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--c); }
+.genNom { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(22px, 2.3vw, 40px); line-height: 1.02; letter-spacing: .02em; }
+.genTipo { font-family: var(--f-mono); font-size: clamp(12px, 1vw, 15px); letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
+.genTxt { font-size: clamp(14px, 1.15vw, 18px); color: #cfd2cf; }
+.terps { display: flex; flex-wrap: wrap; gap: 6px; }
+.terp { border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 10px; font-size: clamp(12px, .95vw, 15px); }
+.radar { flex: 1; display: grid; place-items: center; min-height: 0; }
+.radar svg { width: 100%; height: auto; max-width: 300px; }
+.estado { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: clamp(14px, 1.15vw, 18px); }
+.estado i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+
+/* Las que vienen */
+.vienen { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(12px, 1.6vw, 24px); flex: 1; max-height: 780px; }
+.hero { justify-content: center; border-radius: 20px; padding: clamp(20px, 3vw, 48px); background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 30%, #000) 0%, #0b0c0b 60%); border: 1px solid var(--line-2); display: flex; flex-direction: column; gap: 14px; }
+.heroNom { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(40px, 6vw, 110px); line-height: .95; }
+.card { background: #0b0c0b; border: 1px solid var(--line); border-radius: 16px; padding: clamp(16px, 2vw, 28px); display: flex; flex-direction: column; gap: 8px; }
+.cardTit { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(20px, 2vw, 34px); line-height: 1.05; }
+
+/* Talleres */
+.talleres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); flex: 1; max-height: 640px; }
+.talleres .card { justify-content: center; }
+.fecha { font-family: var(--f-display); font-weight: 800; font-size: clamp(44px, 5vw, 90px); line-height: 1; color: var(--verde); }
+.fecha small { display: block; font-size: .32em; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
+
+/* Avisos */
+.avisos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: clamp(12px, 1.6vw, 24px); align-items: stretch; flex: 1; max-height: 700px; }
+.avisos .card { justify-content: center; }
+.avisos .cardTit { font-size: clamp(22px, 2.4vw, 44px); }
+.avisos .genTxt { font-size: clamp(15px, 1.4vw, 24px); }
+.avisosLista { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
+.qr { background: #0b0c0b; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+
+/* Pie y navegación */
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: clamp(12px, 1vw, 15px); }
+.dots { display: flex; gap: 8px; align-items: center; }
+.dot { width: 46px; height: 6px; border-radius: 3px; background: #1d201e; border: 0; padding: 0; overflow: hidden; position: relative; }
+.dot i { position: absolute; inset: 0; background: var(--verde); transform-origin: left; transform: scaleX(0); }
+.dot.on i { animation: llena var(--dur) linear forwards; }
+.dot.pasado i { transform: scaleX(1); opacity: .35; }
+@keyframes llena { to { transform: scaleX(1); } }
+
+@media (max-width: 1100px) {
+  .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .menu, .vienen, .talleres, .avisos { max-height: none; }
+  .radar svg { max-width: 200px; }
+  .menu, .vienen, .talleres, .avisos, .avisosLista { grid-template-columns: 1fr; }
+  .avisosLista { grid-column: auto; }
+  .dot { width: 30px; }
+  .brandDer { text-align: left; }
+}
