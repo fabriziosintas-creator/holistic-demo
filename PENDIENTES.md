@@ -8,6 +8,10 @@ Zip: `club canabico/Holistic-propuesta (1).zip` = propuesta + 160 ideas (16 nich
 - Desde el celular en la misma Wi-Fi: http://192.168.1.43:3000
 - Para desarrollar: `npm run dev`. Después de cambiar código: `npm run build` (el .bat usa el último build).
 
+## Código en GitHub
+- Repo privado: https://github.com/fabriziosintas-creator/holistic-demo (rama main).
+- Para subir cambios: `git add -A && git commit -m "..." && git push`. Para publicarlos: `npx vercel deploy --prod`.
+
 ## Versión publicada (servidor de prueba)
 - https://holistic-demo-kappa.vercel.app (Vercel, equipo "yunque2", proyecto holistic-demo).
 - Pide contraseña (variable DEMO_PASSWORD en Vercel, solo producción). En la compu local no pide.
@@ -33,6 +37,14 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
 - Reemplazar dosis y precios de ejemplo (`src/lib/data.ts`: PRODUCTOS y dosisEtapa) por la tabla oficial.
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
+
+## Últimos cambios (28/11/2026)
+- Login con bidones Race de 20 L (imágenes de hgrowshop.com, en public/marca), logo grande y animaciones.
+- Barra lateral con íconos, colores por grupo, contadores en vivo, grupos plegables y widget "En vivo".
+- Tipografía de Apple: SF Pro en Mac/iPhone, Inter de respaldo en Windows/Android.
+- Inicio rediseñado: saludo con reloj, indicadores animados, avisos accionables, dona interactiva, salas con anillo de humedad, informe que se escribe solo.
+- Comparador 3D nuevo (del HTML "Comparador-3D-Holistic"): /comparador y dentro de /fertilizantes.
+- Corregido: la temperatura simulada ya no deriva con las horas.
 
 ## Atajos útiles para la demo
 - `/dispensa`: "Escanear carnet" trae a Diego A. y bloquea por cupo agotado.
