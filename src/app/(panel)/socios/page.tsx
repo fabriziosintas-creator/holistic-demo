@@ -204,7 +204,10 @@ export default function SociosPage() {
               );
             })}
           </div>
-          <p className="tiny muted" style={{ margin: "10px 0 0" }}>Orden: primero REPROCANN vigente, después con padrino, después por fecha de pedido.</p>
+          <div className="row between" style={{ marginTop: 10, gap: 8 }}>
+            <p className="tiny muted" style={{ margin: 0 }}>Orden: primero REPROCANN vigente, después con padrino, después por fecha de pedido.</p>
+            <a href="/sumate" target="_blank" rel="noopener" className="btn ghost sm">Ver el formulario para sumarse ↗</a>
+          </div>
         </div>
 
         <div className="card">

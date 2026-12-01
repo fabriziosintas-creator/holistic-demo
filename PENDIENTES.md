@@ -34,12 +34,25 @@ Zip: `club canabico/Holistic-propuesta (1).zip` = propuesta + 160 ideas (16 nich
 Panel: / · /asistente · /ideas · /socios · /socios/alta · /dispensa · /fidelizacion · /salud · /comunicacion ·
 /cultivo · /automatizacion · /cosechas · /calidad · /trazabilidad · /finanzas · /cumplimiento · /equipo ·
 /seguridad · /academia · /growshop · /fertilizantes · /logistica
-Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
+Pantallas: /socio · /sumate · /vitrina · /tv · /lote/L-2610-GG · /comparador
 
 ## Antes de mostrarlo a Holistic
 - Reemplazar dosis y precios de ejemplo (`src/lib/data.ts`: PRODUCTOS y dosisEtapa) por la tabla oficial.
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
+
+## Sumate a Holistic (01/12/2026) — primera versión, "arranquemos así y luego vemos"
+- Pantalla nueva `/sumate` (menú Pantallas → "Sumate a Holistic", se abre aparte como la app del socio; también
+  desde Socios → Lista de espera). Celular con "Lo que recibe Holistic" al costado, que se llena en vivo.
+- Preguntas (cambian según la primera respuesta): cómo se suma (club, cultivar yo, cultivar para otros,
+  growshop) · REPROCANN (estado, modalidad y vencimiento) · edad y zona · experiencia · cultivo (lugar, m²,
+  plantas, sustrato) · fertilizantes (marca, línea Holistic, qué bidón compra y cada cuánto → litros por mes).
+  Growshop: edad y zona + local (si ya vende Holistic y unidades por mes). Club sin cultivo: termina en experiencia.
+- Perfil al final: línea sugerida con el motivo, consumo por mes según la tabla y lo que compra, aviso de
+  recompra, kit para un ciclo (al carrito del growshop), "Cómo seguís" y guardar con nombre y WhatsApp.
+- Lógica y opciones en `src/lib/data/sumate.ts`. Usa las dosis, precios y tramos de ejemplo.
+- Falta / para charlar: que las respuestas lleguen al panel (lista de espera, CRM); preguntas para después
+  (luz, riego y controlador, dónde compra, para qué lo usa, quién lo recomendó).
 
 ## Inicio simplificado (01/12/2026) — `../REFORMA-inicio-simplificado.md`
 - De 10 bloques a 6: saludo compacto (sin reloj ni pastillas; "Lo urgente está primero: empezá por …" sale

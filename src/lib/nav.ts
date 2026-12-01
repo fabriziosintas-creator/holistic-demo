@@ -72,6 +72,7 @@ export const NAV: { grupo: string; color: string; items: NavItem[] }[] = [
     color: "#c9cdc9",
     items: [
       { href: "/socio", label: "App del socio", roles: TODOS, externa: true, icono: "socio" },
+      { href: "/sumate", label: "Sumate a Holistic", roles: TODOS, externa: true, icono: "sumate" },
       { href: "/vitrina", label: "Vitrina de la sede", roles: TODOS, externa: true, icono: "vitrina" },
       { href: "/tv", label: "Tablero en la TV", roles: ["presidencia", "tesoreria"], externa: true, icono: "tv" },
       { href: "/comparador", label: "Comparador 3D", roles: TODOS, externa: true, icono: "fertilizantes" },
