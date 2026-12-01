@@ -23,7 +23,7 @@ const coma = (v: number, d = 1) => fmt(v, d);
 /** Acabado del cuerpo: grafito brillante (por defecto) o plata (aluminio cepillado). */
 export type Acabado = "plata" | "grafito";
 
-export function ControladorH({ sala, ayuda = true, acabado = "grafito" }: { sala: Sala; ayuda?: boolean; acabado?: Acabado }) {
+export function ControladorH({ sala, ayuda = true, acabado = "grafito", onZonas }: { sala: Sala; ayuda?: boolean; acabado?: Acabado; /** Avisa el estado de las zonas (válvulas de la estación) */ onZonas?: (z: ZonaRiego[]) => void }) {
   const { historial, setObjetivo, setDevice } = useStore();
   const hora = useHora();
   const [vista, setVista] = useState<Vista>("inicio");
@@ -41,6 +41,9 @@ export function ControladorH({ sala, ayuda = true, acabado = "grafito" }: { sala
     zonasRef.current = zonas;
     horaRef.current = hora;
   }, [zonas, hora]);
+  useEffect(() => {
+    onZonas?.(zonas);
+  }, [zonas, onZonas]);
   const hayRiego = zonas.some((z) => z.resta > 0);
   useEffect(() => {
     if (!hayRiego) return;

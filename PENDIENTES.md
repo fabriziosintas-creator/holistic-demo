@@ -79,6 +79,10 @@ clave en `referencias/`). La plaqueta violeta es un prototipo viejo: no se usa c
 - Datos de ejemplo en `src/lib/data/controlador.ts` (códigos H-0142…, firmware, Wi-Fi, zonas, estación de
   tomas). Nueva acción del store `setObjetivo` (el objetivo fijado con la perilla cambia el rango de la sala).
 - En el celular la pantalla de la réplica pasa a 5:4 (en el equipo es 3:2) para que entre legible.
+- 01/12: panel del equipo según las láminas de hardware (`../plaqueta holistic/referencias/08` y `09`):
+  estación de potencia con 6 tomas (Luz, Riego, Extractor, Intractor, Humedad, Aux), 4 válvulas de 12 V
+  (una por zona, en vivo con la pantalla de Riego), sensores Clima / Luz / Sustrato, enlace por cable y
+  reloj con pila. Pendiente: confirmar qué mide el conector "Tierra" para sumarlo.
 - Growcast (competencia) analizado en el prompt: no tiene pantalla en el equipo (4 LEDs), editor de nodos,
   apunta a agroindustria. Lo que mostramos distinto: misma pantalla en la sala y en el celular, etapa del
   cultivo siempre visible, reglas en castellano que corren en el equipo sin internet.

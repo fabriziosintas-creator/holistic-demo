@@ -28,19 +28,27 @@ export function senal(dbm: number): { txt: string; barras: number } {
   return { txt: "Baja", barras: 1 };
 }
 
-/** Estación de tomas (220 V), unida al controlador por un solo cable. */
-export const ESTACION: { toma: number; dev: Dispositivo }[] = [
-  { toma: 1, dev: "luces" },
-  { toma: 2, dev: "extractor" },
-  { toma: 3, dev: "deshum" },
-  { toma: 4, dev: "humidificador" },
-];
+/** Estación de potencia (210 × 90 mm): 6 relés de 10–16 A con una toma de 220 V cada uno y 4 salidas
+ *  de 12 V para las válvulas de riego (una por zona). Se une al controlador por un solo cable
+ *  (12 V + RS-485). Según la lámina del 01/12/2026; el diseño final lo define el ingeniero. */
+export type DevToma = Dispositivo | "intractor";
+export interface TomaEstacion { n: number; nombre: string; dev: DevToma }
 
-/** Salidas de 12 V del controlador. */
-export const SALIDAS_12V: { dev: Dispositivo; nombre: string }[] = [
-  { dev: "riego", nombre: "Bomba y electroválvulas de riego" },
-  { dev: "co2", nombre: "Válvula de CO₂" },
-];
+export function tomasDe(sala: Sala): TomaEstacion[] {
+  const madres = sala.etapa === "Madres";
+  return [
+    { n: 1, nombre: "Luz", dev: "luces" },
+    { n: 2, nombre: "Riego · bomba", dev: "riego" },
+    { n: 3, nombre: "Extractor", dev: "extractor" },
+    { n: 4, nombre: "Intractor", dev: "intractor" },
+    { n: 5, nombre: madres ? "Humedad · humidificador" : "Humedad · deshumidificador", dev: madres ? "humidificador" : "deshum" },
+    { n: 6, nombre: "Aux · CO₂", dev: "co2" },
+  ];
+}
+
+/** El intractor (entrada de aire) no está en el modelo de equipos del club: se maneja acá. */
+export const WATTS_INTRACTOR = 150;
+export const INTRACTOR_INICIAL: Record<string, boolean> = { s1: true, s2: true, s3: false, s4: true };
 
 export interface ZonaRiego {
   n: number;
