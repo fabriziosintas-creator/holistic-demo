@@ -208,7 +208,7 @@ export interface Persona {
 }
 
 export const EQUIPO: Persona[] = [
-  { id: "laura", nombre: "Laura P.", rol: "presidencia", puesto: "Presidenta de la comisión", telefono: "11 •••• 2210" },
+  { id: "gonzalo", nombre: "Gonzalo P.", rol: "presidencia", puesto: "Presidente de la comisión", telefono: "11 •••• 2210" },
   { id: "gaston", nombre: "Gastón R.", rol: "cultivo", puesto: "Cultivador responsable", telefono: "11 •••• 7781" },
   { id: "mariela", nombre: "Mariela S.", rol: "cultivo", puesto: "Cultivadora", telefono: "11 •••• 3390" },
   { id: "ivan", nombre: "Iván T.", rol: "dispensa", puesto: "Dispensa y atención", telefono: "11 •••• 5126" },
@@ -419,7 +419,7 @@ export const LOTES_INICIALES: Lote[] = [
 for (const l of LOTES_INICIALES) {
   const extra: EventoLote[] = [];
   if (l.analisis) extra.push({ fecha: l.analisis.fecha, paso: "Análisis", detalle: `${l.analisis.laboratorio}: THC ${l.analisis.thc}%, CBD ${l.analisis.cbd}%`, responsable: "Bruno A." });
-  if (l.estado === "Disponible") extra.push({ fecha: l.envasado ? sumarDias(l.envasado, 2) : l.cosecha, paso: "Liberado", detalle: "Pasa todos los controles y queda disponible para dispensa", responsable: "Laura P." });
+  if (l.estado === "Disponible") extra.push({ fecha: l.envasado ? sumarDias(l.envasado, 2) : l.cosecha, paso: "Liberado", detalle: "Pasa todos los controles y queda disponible para dispensa", responsable: "Gonzalo P." });
   if (l.estado === "Cuarentena") extra.push({ fecha: sumarDias(l.envasado!, 1), paso: "Cuarentena", detalle: l.motivoEstado!, responsable: "Bruno A." });
   l.eventos = eventosLote({ ...l, plan: l.plan }, extra);
 }
@@ -480,7 +480,7 @@ function armarRetiros(socios: Socio[]): Retiro[] {
         while (total > 0) {
           const g = Math.min(total, r() < 0.5 ? 5 : 10);
           const gen = s.fav[Math.floor(r() * s.fav.length)];
-          out.push({ id: `R${++k}`, fecha: `2026-${mes}-${String(1 + Math.floor(r() * 28)).padStart(2, "0")}`, hora: hora(), socio: s.n, gen, gramos: g, lote: LOTE_POR_GEN[gen] || "L-2608-CR", operador: r() < 0.7 ? "Iván T." : "Laura P." });
+          out.push({ id: `R${++k}`, fecha: `2026-${mes}-${String(1 + Math.floor(r() * 28)).padStart(2, "0")}`, hora: hora(), socio: s.n, gen, gramos: g, lote: LOTE_POR_GEN[gen] || "L-2608-CR", operador: r() < 0.7 ? "Iván T." : "Gonzalo P." });
           total -= g;
         }
       }
@@ -680,7 +680,7 @@ export const AUDITORIA_INICIAL: Auditoria[] = [
   { id: "A6", fecha: HOY, hora: "14:31", usuario: "Carla D.", accion: "Consulta de ficha de salud", detalle: "Ficha de Rosa M. (#1123)", sensible: true },
   { id: "A5", fecha: HOY, hora: "13:55", usuario: "Iván T.", accion: "Retiro", detalle: "5 g de Amnesia Haze a Martín R. (#1041), lote L-2610-AH" },
   { id: "A4", fecha: "2026-11-27", hora: "18:05", usuario: "Bruno A.", accion: "Cuarentena", detalle: "Lote L-2611-AH2 bloqueado: posible botrytis", sensible: true },
-  { id: "A3", fecha: "2026-11-27", hora: "11:40", usuario: "Laura P.", accion: "Alta de socio", detalle: "Aprobó a Micaela R. (#1150), padrino Lucía F. (#1023)" },
+  { id: "A3", fecha: "2026-11-27", hora: "11:40", usuario: "Gonzalo P.", accion: "Alta de socio", detalle: "Aprobó a Micaela R. (#1150), padrino Lucía F. (#1023)" },
   { id: "A2", fecha: "2026-11-26", hora: "17:12", usuario: "Iván T.", accion: "Anulación", detalle: "Retiro R-8812 anulado. Motivo: gramos mal cargados (10 en vez de 5)", sensible: true },
   { id: "A1", fecha: "2026-11-26", hora: "09:02", usuario: "Carla D.", accion: "Gasto", detalle: "Factura de energía eléctrica $ 620.000, cargada con foto" },
 ];

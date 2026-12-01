@@ -135,7 +135,7 @@ export function BotonPanico() {
             <button type="button" className={`${s.panico} ${s.activo}`} aria-label="Alarma activa">{String(Math.floor(seg / 60)).padStart(2, "0")}:{String(seg % 60).padStart(2, "0")}</button>
           </div>
           <div className="stack tight small">
-            <div className="row between"><span>Laura P. (presidenta)</span><Pill tone="ok">Avisada · WhatsApp y llamada</Pill></div>
+            <div className="row between"><span>Gonzalo P. (presidente)</span><Pill tone="ok">Avisado · WhatsApp y llamada</Pill></div>
             <div className="row between"><span>Carla D. (tesorera)</span><Pill tone="ok">Avisada</Pill></div>
             <div className="row between"><span>Servicio de seguridad</span><Pill tone="ok">En camino</Pill></div>
             <div className="muted tiny">Ubicación enviada: sede del club (coordenadas de ejemplo) · activada a las {activa.hora} por {usuario}</div>

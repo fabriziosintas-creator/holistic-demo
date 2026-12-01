@@ -22,7 +22,7 @@ export default function Equipo() {
   const [manual, setManual] = useState<string | null>(null);
   const [turnos, setTurnos] = useState<Turnos>(TURNOS_INICIALES);
 
-  const yo = EQUIPO.find((p) => p.nombre === usuario)?.id ?? "laura";
+  const yo = EQUIPO.find((p) => p.nombre === usuario)?.id ?? "gonzalo";
   // Presidencia no tiene tareas de sala: arranca mostrando las del cultivador responsable
   const persona = elegida ?? (rol === "presidencia" ? "gaston" : yo);
   const hechas = tareas.filter((t) => t.hecha).length;

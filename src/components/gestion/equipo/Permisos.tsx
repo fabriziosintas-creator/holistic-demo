@@ -131,7 +131,7 @@ export function DelegacionTemporal() {
   const { addAudit, toast } = useStore();
   const [lista, setLista] = useState<Delegacion[]>(DELEGACIONES_INICIALES);
   const [de, setDe] = useState("ivan");
-  const [a, setA] = useState("laura");
+  const [a, setA] = useState("gonzalo");
   const [desde, setDesde] = useState(HOY);
   const [hasta, setHasta] = useState(sumarDias(HOY, 7));
   const [motivo, setMotivo] = useState("Licencia");

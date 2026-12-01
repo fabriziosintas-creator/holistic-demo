@@ -239,7 +239,7 @@ export function CarpetaDocumento({ hora, docs, limites, onCerrar }: { hora: stri
         <p>El sistema no permite superar estos valores: cupo máximo de {limites.cupoMaxMensual} g por socio por mes, {limites.maxPorRetiro} g por retiro, {limites.plantasPorSala} plantas por sala y {fmt(limites.stockMaxSede)} g de stock en la sede. Cada acción queda en el registro inalterable con usuario, fecha y hora.</p>
 
         <div className={s.firmas}>
-          <div>Laura P. · Presidenta</div>
+          <div>Gonzalo P. · Presidente</div>
           <div>Carla D. · Tesorera</div>
         </div>
         <p className="muted" style={{ marginTop: 18, fontSize: 10.5 }}>Documento generado automáticamente por el sistema Holistic. Código de verificación {codigo}. Prototipo con datos de ejemplo.</p>

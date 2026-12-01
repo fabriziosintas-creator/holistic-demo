@@ -325,11 +325,11 @@ function Alarmas() {
   useEffect(() => () => { if (iv.current) window.clearInterval(iv.current); }, []);
   const gaston = EQUIPO.find((p) => p.id === "gaston")!;
   const bruno = EQUIPO.find((p) => p.id === "bruno")!;
-  const laura = EQUIPO.find((p) => p.id === "laura")!;
+  const gonzalo = EQUIPO.find((p) => p.id === "gonzalo")!;
   const niveles = [
     { a: 0, quien: gaston, como: "WhatsApp" },
     { a: 10, quien: bruno, como: "WhatsApp" },
-    { a: 20, quien: laura, como: "Llamada telefónica" },
+    { a: 20, quien: gonzalo, como: "Llamada telefónica" },
   ];
   const parar = () => { if (iv.current) window.clearInterval(iv.current); iv.current = null; };
 
@@ -344,7 +344,7 @@ function Alarmas() {
       m++;
       setMin(m);
       if (m === 10) { addEvento("s1", "crit", `Sin respuesta en 10 minutos: aviso a ${bruno.nombre}`); toast(`Nadie respondió: ahora se avisa a ${bruno.nombre}`); }
-      if (m === 20) { addEvento("s1", "crit", `Sin respuesta en 20 minutos: llamada a ${laura.nombre}`); toast(`Llamando por teléfono a ${laura.nombre}`); }
+      if (m === 20) { addEvento("s1", "crit", `Sin respuesta en 20 minutos: llamada a ${gonzalo.nombre}`); toast(`Llamando por teléfono a ${gonzalo.nombre}`); }
       if (m >= 25) parar();
     }, 450);
   };
@@ -461,7 +461,7 @@ function Apagon() {
     setEncendidos([]);
     setEstado("corte");
     iv.current = window.setInterval(() => setSeg(Math.round((Date.now() - inicio.current) / 1000)), 500);
-    addEvento("s1", "crit", "Corte de luz en la sede. Aviso por WhatsApp a Gastón R. y Laura P.");
+    addEvento("s1", "crit", "Corte de luz en la sede. Aviso por WhatsApp a Gastón R. y Gonzalo P.");
     toast("Se cortó la luz: aviso enviado al instante");
   };
   const volver = () => {

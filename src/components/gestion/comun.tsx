@@ -73,7 +73,7 @@ export function Avatar({ nombre, color = "var(--panel-3)", size = 28 }: { nombre
 
 /** Color estable por persona del equipo. */
 export const COLOR_PERSONA: Record<string, string> = {
-  laura: "#3b2f5c",
+  gonzalo: "#3b2f5c",
   gaston: "#1f4a32",
   mariela: "#1d3f4a",
   ivan: "#5a2a40",

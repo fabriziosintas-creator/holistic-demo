@@ -20,13 +20,13 @@ export interface DocOng {
 }
 
 export const DOCS_ONG: DocOng[] = [
-  { id: "personeria", nombre: "Personería jurídica", detalle: "Asociación civil sin fines de lucro. Resolución de ejemplo N.º 0000/2023", tipo: "Institucional", emitido: "2023-05-10", vence: null, responsable: "Laura P." },
-  { id: "estatuto", nombre: "Estatuto social", detalle: "Reforma aprobada en la asamblea de abril de 2025", tipo: "Institucional", emitido: "2025-04-12", vence: null, responsable: "Laura P." },
-  { id: "comision", nombre: "Mandato de la comisión directiva", detalle: "Presidenta, tesorera y vocal, elegidos por dos años", tipo: "Institucional", emitido: "2025-04-12", vence: "2027-04-12", responsable: "Laura P." },
-  { id: "reprocann", nombre: "Vinculación del club con REPROCANN", detalle: "Cultivo solidario para los socios autorizados (Ley 27.350)", tipo: "Habilitación", emitido: "2026-02-14", vence: "2027-02-14", responsable: "Laura P." },
+  { id: "personeria", nombre: "Personería jurídica", detalle: "Asociación civil sin fines de lucro. Resolución de ejemplo N.º 0000/2023", tipo: "Institucional", emitido: "2023-05-10", vence: null, responsable: "Gonzalo P." },
+  { id: "estatuto", nombre: "Estatuto social", detalle: "Reforma aprobada en la asamblea de abril de 2025", tipo: "Institucional", emitido: "2025-04-12", vence: null, responsable: "Gonzalo P." },
+  { id: "comision", nombre: "Mandato de la comisión directiva", detalle: "Presidente, tesorera y vocal, elegidos por dos años", tipo: "Institucional", emitido: "2025-04-12", vence: "2027-04-12", responsable: "Gonzalo P." },
+  { id: "reprocann", nombre: "Vinculación del club con REPROCANN", detalle: "Cultivo solidario para los socios autorizados (Ley 27.350)", tipo: "Habilitación", emitido: "2026-02-14", vence: "2027-02-14", responsable: "Gonzalo P." },
   { id: "balance", nombre: "Memoria y balance 2025-2026", detalle: "Se presenta dentro de los 120 días del cierre del ejercicio", tipo: "Contable", emitido: "2026-08-31", vence: "2026-12-29", responsable: "Carla D." },
-  { id: "asamblea", nombre: "Asamblea ordinaria anual", detalle: "Aprobación de memoria, balance y cuota social 2027", tipo: "Institucional", emitido: "2025-12-14", vence: "2026-12-20", responsable: "Laura P." },
-  { id: "habilitacion", nombre: "Habilitación municipal de la sede", detalle: "Uso: asociación civil con cultivo bajo techo", tipo: "Habilitación", emitido: "2024-03-01", vence: "2027-03-01", responsable: "Laura P." },
+  { id: "asamblea", nombre: "Asamblea ordinaria anual", detalle: "Aprobación de memoria, balance y cuota social 2027", tipo: "Institucional", emitido: "2025-12-14", vence: "2026-12-20", responsable: "Gonzalo P." },
+  { id: "habilitacion", nombre: "Habilitación municipal de la sede", detalle: "Uso: asociación civil con cultivo bajo techo", tipo: "Habilitación", emitido: "2024-03-01", vence: "2027-03-01", responsable: "Gonzalo P." },
   { id: "seguro-rc", nombre: "Seguro de responsabilidad civil", detalle: "Cubre a socios, visitas y equipo dentro de la sede", tipo: "Seguro", emitido: "2025-12-05", vence: "2026-12-05", responsable: "Carla D." },
   { id: "matafuegos", nombre: "Matafuegos y plan de evacuación", detalle: "Recarga anual y simulacro con el equipo", tipo: "Habilitación", emitido: "2025-12-12", vence: "2026-12-12", responsable: "Gastón R." },
   { id: "seguro-inc", nombre: "Seguro contra incendio y robo", detalle: "Incluye equipos de las salas y stock de la bóveda", tipo: "Seguro", emitido: "2026-05-10", vence: "2027-05-10", responsable: "Carla D." },
@@ -54,7 +54,7 @@ export const CONTRATOS: Contrato[] = [
   { id: "laboratorio", nombre: "Análisis de laboratorio", contraparte: "Laboratorio de ejemplo", tipo: "Proveedor", inicio: "2026-04-01", vence: "2027-03-31", monto: 0, avisoDias: 30 },
 ];
 
-export const COMISION = ["Laura P.", "Carla D.", "Gastón R."] as const;
+export const COMISION = ["Gonzalo P.", "Carla D.", "Gastón R."] as const;
 
 export interface Acta {
   id: string;
@@ -70,22 +70,22 @@ export const ACTAS_INICIALES: Acta[] = [
   {
     id: "acta-58", libro: "actas", numero: 58, fecha: "2026-11-26", titulo: "Reunión de comisión de noviembre",
     resumen: "Se informa la cuarentena del lote L-2611-AH2 hasta tener el análisis microbiológico. Se aprueban las altas del mes y la compra de un segundo deshumidificador para la Sala 1.",
-    firmas: { "Laura P.": "26/11 19:40", "Carla D.": null, "Gastón R.": null },
+    firmas: { "Gonzalo P.": "26/11 19:40", "Carla D.": null, "Gastón R.": null },
   },
   {
     id: "acta-57", libro: "actas", numero: 57, fecha: "2026-11-12", titulo: "Reunión de comisión extraordinaria",
     resumen: "Se aprueba el plan de siembra de diciembre según la demanda de los socios y la renovación del contrato con el laboratorio.",
-    firmas: { "Laura P.": "12/11 20:05", "Carla D.": "12/11 20:07", "Gastón R.": "13/11 08:30" },
+    firmas: { "Gonzalo P.": "12/11 20:05", "Carla D.": "12/11 20:07", "Gastón R.": "13/11 08:30" },
   },
   {
     id: "acta-56", libro: "actas", numero: 56, fecha: "2026-10-29", titulo: "Reunión de comisión de octubre",
     resumen: "Balance trimestral, costo por gramo y propuesta de nuevas genéticas para votar.",
-    firmas: { "Laura P.": "29/10 19:15", "Carla D.": "29/10 19:16", "Gastón R.": "29/10 19:20" },
+    firmas: { "Gonzalo P.": "29/10 19:15", "Carla D.": "29/10 19:16", "Gastón R.": "29/10 19:20" },
   },
   {
     id: "asam-6", libro: "asambleas", numero: 6, fecha: "2025-12-14", titulo: "Asamblea ordinaria 2025",
     resumen: "Aprobación de memoria y balance 2024-2025 y de la cuota social 2026. Presentes: 58 socios.",
-    firmas: { "Laura P.": "14/12 21:00", "Carla D.": "14/12 21:01", "Gastón R.": "14/12 21:03" },
+    firmas: { "Gonzalo P.": "14/12 21:00", "Carla D.": "14/12 21:01", "Gastón R.": "14/12 21:03" },
   },
 ];
 
@@ -146,9 +146,9 @@ export const TAREAS_INICIALES: Tarea[] = [
   { id: "t13", persona: "carla", sala: "Oficina", hora: "10:00", titulo: "Conciliar los cobros de MercadoPago", detalle: "Cruzar los pagos del día con las cuotas.", hecha: "10:20" },
   { id: "t14", persona: "carla", sala: "Oficina", hora: "17:00", titulo: "Revisar las cuotas pendientes", detalle: "El sistema ya mandó el link de pago. Llamar a quien debe 2 meses." },
   { id: "t15", persona: "carla", sala: "Oficina", hora: "18:00", titulo: "Firmar el acta 58 de la comisión", detalle: "Está en Legal y cumplimiento, libros digitales." },
-  { id: "t16", persona: "laura", sala: "Sala 1", hora: "18:00", titulo: "Recorrida por la Sala 1 con el ingeniero", detalle: "Ver la humedad y las plantas marcadas." },
-  { id: "t17", persona: "laura", sala: "Oficina", hora: "12:00", titulo: "Aprobar altas de socios", detalle: "Las fichas llegan completas desde el celular.", hecha: "12:10" },
-  { id: "t18", persona: "laura", sala: "Oficina", hora: "17:30", titulo: "Correr el simulacro de auditoría", detalle: "Revisar qué falta antes de cualquier control." },
+  { id: "t16", persona: "gonzalo", sala: "Sala 1", hora: "18:00", titulo: "Recorrida por la Sala 1 con el ingeniero", detalle: "Ver la humedad y las plantas marcadas." },
+  { id: "t17", persona: "gonzalo", sala: "Oficina", hora: "12:00", titulo: "Aprobar altas de socios", detalle: "Las fichas llegan completas desde el celular.", hecha: "12:10" },
+  { id: "t18", persona: "gonzalo", sala: "Oficina", hora: "17:30", titulo: "Correr el simulacro de auditoría", detalle: "Revisar qué falta antes de cualquier control." },
   { id: "t19", persona: "bruno", sala: "Sala 1", hora: "11:00", titulo: "Mandar muestra de L-2611-AH2 al laboratorio", detalle: "Análisis microbiológico por posible botrytis.", hecha: "11:15" },
   { id: "t20", persona: "bruno", sala: "Sala 1", hora: "17:00", titulo: "Diagnóstico de las puntas quemadas", detalle: "Revisar EC y proponer ajuste de dosis Race.", manual: "ec" },
   { id: "t21", persona: "bruno", sala: "Oficina", hora: "18:30", titulo: "Seguimiento de mentoría de cultivo en casa", detalle: "Responder las fotos que mandaron los socios esta semana." },
@@ -167,7 +167,7 @@ export const COMENTARIOS_INICIALES: Record<string, Comentario[]> = {
     { quien: "Gastón R.", hora: "16:12", texto: "Dale, lo mido a las 17 y subo la foto acá." },
   ],
   t3: [{ quien: "Sistema", hora: "16:20", texto: "Humedad 61% en Sala 1. Deshumidificador encendido automáticamente." }],
-  t15: [{ quien: "Laura P.", hora: "19:41", texto: "Ya firmé. Faltan Carla y Gastón." }],
+  t15: [{ quien: "Gonzalo P.", hora: "19:41", texto: "Ya firmé. Faltan Carla y Gastón." }],
 };
 
 export interface Manual {
@@ -201,12 +201,12 @@ export const FICHAJES_INICIALES: Fichaje[] = [
   { persona: "carla", entrada: "09:47" },
   { persona: "bruno", entrada: "10:41" },
   { persona: "ivan", entrada: "10:52" },
-  { persona: "laura", entrada: "11:41" },
+  { persona: "gonzalo", entrada: "11:41" },
 ];
 
 /** Horas trabajadas en la semana (lunes a viernes) por persona. */
 export const HORAS_SEMANA: Record<string, number[]> = {
-  laura: [4, 5, 3.5, 6, 4],
+  gonzalo: [4, 5, 3.5, 6, 4],
   gaston: [8, 8.5, 8, 9, 8],
   mariela: [8, 8, 7.5, 8, 8.5],
   ivan: [8, 8, 8, 8, 8.5],
@@ -229,9 +229,9 @@ export const TURNOS_INICIALES: { manana: string[]; tarde: string[]; guardia: str
   { manana: ["mariela", "gaston"], tarde: ["ivan", "carla"], guardia: "gaston" },
   { manana: ["mariela", "gaston"], tarde: ["ivan", "bruno"], guardia: "mariela" },
   { manana: ["mariela", "gaston"], tarde: ["ivan", "carla"], guardia: "bruno" },
-  { manana: ["mariela", "gaston"], tarde: ["ivan", "laura"], guardia: "gaston" },
+  { manana: ["mariela", "gaston"], tarde: ["ivan", "gonzalo"], guardia: "gaston" },
   { manana: ["mariela", "gaston"], tarde: ["ivan", "carla"], guardia: "mariela" },
-  { manana: ["mariela", "gaston"], tarde: ["ivan", "laura", "bruno"], guardia: "gaston" },
+  { manana: ["mariela", "gaston"], tarde: ["ivan", "gonzalo", "bruno"], guardia: "gaston" },
   { manana: ["mariela"], tarde: [], guardia: "mariela" },
 ];
 
@@ -296,7 +296,7 @@ export const ACCESOS_INICIALES: Acceso[] = [
   { id: "ac20", fecha: "2026-11-28", hora: "16:18", persona: "gaston", puerta: "s1", metodo: "Celular", ok: true },
   { id: "ac19", fecha: "2026-11-28", hora: "15:02", persona: "gaston", puerta: "s4", metodo: "Celular", ok: true },
   { id: "ac18", fecha: "2026-11-28", hora: "13:20", persona: "carla", puerta: "boveda", metodo: "Tarjeta", ok: false, nota: "Tesorería no tiene acceso a la bóveda" },
-  { id: "ac17", fecha: "2026-11-28", hora: "11:41", persona: "laura", puerta: "ingreso", metodo: "Celular", ok: true },
+  { id: "ac17", fecha: "2026-11-28", hora: "11:41", persona: "gonzalo", puerta: "ingreso", metodo: "Celular", ok: true },
   { id: "ac16", fecha: "2026-11-28", hora: "11:05", persona: "bruno", puerta: "s1", metodo: "Tarjeta", ok: true },
   { id: "ac15", fecha: "2026-11-28", hora: "11:00", persona: "ivan", puerta: "dispensa", metodo: "Tarjeta", ok: true },
   { id: "ac14", fecha: "2026-11-28", hora: "10:55", persona: "ivan", puerta: "boveda", metodo: "Tarjeta", ok: true },
@@ -360,7 +360,7 @@ export const BACKUPS = [
 export const DESTINOS_BACKUP = ["Nube cifrada, región A", "Disco cifrado en la sede"];
 
 export const DOBLE_FACTOR: Record<string, { metodo: string; activo: boolean; ultimo: string }> = {
-  laura: { metodo: "App de códigos", activo: true, ultimo: "28/11 11:42" },
+  gonzalo: { metodo: "App de códigos", activo: true, ultimo: "28/11 11:42" },
   gaston: { metodo: "App de códigos", activo: true, ultimo: "28/11 08:22" },
   mariela: { metodo: "SMS", activo: true, ultimo: "28/11 07:56" },
   ivan: { metodo: "App de códigos", activo: true, ultimo: "28/11 10:53" },

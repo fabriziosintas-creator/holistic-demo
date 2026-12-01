@@ -150,11 +150,11 @@ export function AsambleaOnline({ convocada, setConvocada, onGuardarActa }: { con
 
   const texto = `ACTA DE ASAMBLEA ORDINARIA N.º 7
 
-En la sede del club y en forma virtual, a los 20 días de diciembre de 2026, siendo las 19:00, se reúnen ${presentes} socios con derecho a voto sobre un padrón de ${conVoto}. Con quórum de ${quorum} socios alcanzado, preside Laura P.
+En la sede del club y en forma virtual, a los 20 días de diciembre de 2026, siendo las 19:00, se reúnen ${presentes} socios con derecho a voto sobre un padrón de ${conVoto}. Con quórum de ${quorum} socios alcanzado, preside Gonzalo P.
 
 ${PUNTOS.map((p, i) => `${i + 1}. ${p}: ${votos[i].si > votos[i].no ? "APROBADO" : "RECHAZADO"} con ${votos[i].si} votos a favor, ${votos[i].no} en contra y ${votos[i].abs} abstenciones.`).join("\n")}
 
-Sin más temas, se levanta la sesión. Firman la presidenta, la tesorera y el vocal.`;
+Sin más temas, se levanta la sesión. Firman el presidente, la tesorera y el vocal.`;
 
   const guardar = () => {
     onGuardarActa({ id: "asam-7", libro: "asambleas", numero: 7, fecha: "2026-12-20", titulo: "Asamblea ordinaria 2026 (simulación)", resumen: PUNTOS.map((p, i) => `${p}: ${votos[i].si > votos[i].no ? "aprobado" : "rechazado"}`).join(". ") + ".", firmas: Object.fromEntries(COMISION.map((n) => [n, null])) });

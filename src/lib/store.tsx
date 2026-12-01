@@ -71,7 +71,7 @@ const inicial = (): Estado => ({
 });
 
 export const USUARIO_POR_ROL: Record<Rol, string> = {
-  presidencia: "Laura P.",
+  presidencia: "Gonzalo P.",
   cultivo: "Gastón R.",
   dispensa: "Iván T.",
   tesoreria: "Carla D.",
