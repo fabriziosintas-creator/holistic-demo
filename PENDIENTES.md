@@ -38,6 +38,16 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
 
+## Inicio simplificado (01/12/2026) — `../REFORMA-inicio-simplificado.md`
+- De 10 bloques a 6: saludo compacto (sin reloj ni pastillas; "Lo urgente está primero: empezá por …" sale
+  del primer aviso amarillo o rojo) con 3 accesos en fila · 4 KPI (Salas con gráfico de salas en rango, sin
+  chips S1-S4) · Necesita atención (4 avisos + "Ver N más") | Retiros de hoy + Lo más elegido en barras ·
+  Salas en vivo con encabezado · Informe IA a todo el ancho.
+- Movidos, no borrados: "Actividad de las salas" → /cultivo; la dona con "90 días" → /cosechas (#elegidos).
+- La pastilla "N salas con alerta" de la barra superior no se muestra en el Inicio.
+- No vino `maqueta-inicio.html` (la referencia visual que nombra el md); se aplicó según el texto.
+- Visto aparte (no es de esta reforma): en /cosechas a ~1000 px, "Clustering de socios" desborda 8 px.
+
 ## Tipos de planta: personajes de cogollo (01/12/2026)
 - Página nueva `/tipos` (menú Marca Holistic → "Tipos de planta"): Sativa, Indica, Ruderalis e Híbrida con
   su personaje, la planta, el efecto, el personaje, qué genéticas del club son de ese tipo y "Descargar PNG";

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { Icono } from "@/components/Icono";
 import { AreaSpark, Contador } from "@/components/inicio/anim";
-import { Atencion } from "@/components/inicio/Atencion";
-import { Actividad, Dona, Informe, RetirosVivos, SalaViva, Saludo } from "@/components/inicio/Paneles";
-import { FINANZAS_MESES, GEN, GENETICAS_DISPONIBLES, PROYECCION, totalGastos } from "@/lib/data";
+import { Atencion, primerUrgente, useAvisos } from "@/components/inicio/Atencion";
+import { ElegidosMes, Informe, RetirosVivos, SalaViva, Saludo } from "@/components/inicio/Paneles";
+import { FINANZAS_MESES, GEN, GENETICAS_DISPONIBLES, PROYECCION, enRango, totalGastos } from "@/lib/data";
 import { HOY, fmt, money, sumarDias } from "@/lib/format";
 import { salaEnAlerta, useStore } from "@/lib/store";
 import s from "./inicio.module.css";
@@ -30,7 +30,9 @@ const MESES = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"]
 
 export default function Inicio() {
   const { socios, retiros, salas, lotes, stock, historial, usuario } = useStore();
-  const [periodo, setPeriodo] = useState<"mes" | "90">("mes");
+  // Lo resuelto en "Necesita atención" vive acá: así el saludo nombra lo que sigue pendiente
+  const [resueltos, setResueltos] = useState<string[]>([]);
+  const urgente = primerUrgente(useAvisos(resueltos));
 
   const validos = retiros.filter((r) => !r.anulado);
   const hoy = validos.filter((r) => r.fecha === HOY);
@@ -46,10 +48,12 @@ export default function Inicio() {
   const promedio = retirosPorDia.slice(0, 13).reduce((a, b) => a + b, 0) / 13;
   const maxStock = Math.max(...GENETICAS_DISPONIBLES.map((g) => stock[g.id]), 1);
 
-  // Dona: noviembre o últimos 90 días
-  const desde = periodo === "mes" ? HOY.slice(0, 7) + "-01" : sumarDias(HOY, -90);
-  const enPeriodo = validos.filter((r) => r.fecha >= desde);
-  const porGen = GENETICAS_DISPONIBLES.map((g) => ({ id: g.id, label: g.nombre, color: g.color, value: enPeriodo.filter((r) => r.gen === g.id).reduce((a, r) => a + r.gramos, 0) }));
+  // Salas en rango en cada lectura (para el gráfico de la tarjeta de salas)
+  const lecturas = Math.min(...salas.map((x) => historial[x.id]?.h.length ?? 0));
+  const salasEnRango = Array.from({ length: lecturas }, (_, k) => salas.filter((x) => {
+    const h = historial[x.id].h;
+    return enRango(h[h.length - lecturas + k], x.obj.h);
+  }).length);
 
   // Informe semanal
   const mes = validos.filter((r) => r.fecha.startsWith(HOY.slice(0, 7)));
@@ -67,27 +71,17 @@ export default function Inicio() {
 
   return (
     <div className={s.inicio}>
-      {/* ---------- Encabezado vivo ---------- */}
+      {/* ---------- Saludo compacto + 3 accesos ---------- */}
       <section className={s.hero}>
         <div className={s.orbes} aria-hidden="true"><i /><i /><i /></div>
         <div className={s.heroTexto}>
           <span className="demo-flag">Datos de ejemplo</span>
           <Saludo nombre={nombre} />
-          <p className={s.heroLead}>
-            Hoy van <b>{hoy.length} retiros</b>, {enAlerta ? <b className="warn-text">{enAlerta} {enAlerta === 1 ? "sala con alerta" : "salas con alerta"}</b> : <b className="ok-text">todas las salas en rango</b>} y <b>{deudores} cuotas pendientes</b>. Lo urgente está primero.
-          </p>
-          <div className={s.estado}>
-            <span className={s.estadoChip}><span className={s.vivo} /> Sistema en vivo</span>
-            <span className={s.estadoChip}>Sábado 28 de noviembre</span>
-            <span className={s.estadoChip}>{socios.length} socios · {salas.length} salas</span>
-          </div>
+          <p className={s.heroLead}>{urgente ? <>Lo urgente está primero: empezá por <b>{urgente.corto}</b>.</> : "Todo en orden por hoy."}</p>
         </div>
         <div className={s.atajos}>
           <Link href="/dispensa" className={s.atajo} style={{ "--c": "#96e4c0" } as CSSProperties}>
             <Icono nombre="dispensa" size={18} /><span><b>Registrar retiro</b><small>Retiro express con QR</small></span>
-          </Link>
-          <Link href="/cultivo" className={s.atajo} style={{ "--c": "#a98bf0" } as CSSProperties}>
-            <Icono nombre="cultivo" size={18} /><span><b>Salas en vivo</b><small>Sensores y equipos</small></span>
           </Link>
           <Link href="/asistente" className={s.atajo} style={{ "--c": "#5ec8e8" } as CSSProperties}>
             <Icono nombre="asistente" size={18} /><span><b>Preguntarle a la IA</b><small>&ldquo;¿Quiénes deben la cuota?&rdquo;</small></span>
@@ -120,48 +114,34 @@ export default function Inicio() {
           extra={<AreaSpark values={retirosPorDia} color="#a98bf0" id="k-retiros" height={34} />} />
         <Kpi i={3} href="/cultivo" icono="cultivo" color={enAlerta ? "#f2c25e" : "#96e4c0"} label="Salas monitoreadas"
           valor={<Contador value={salas.length} />}
-          sub={enAlerta ? <><span className="warn-text">{enAlerta} con alerta</span> · {salas.length} Controladores H conectados</> : `Todas en rango · ${salas.length} Controladores H conectados`}
-          extra={
-            <span className={s.salasMini}>
-              {salas.map((x) => (
-                <span key={x.id} className={salaEnAlerta(x) ? s.miniWarn : s.miniOk} title={`${x.nombre}: ${x.t.toFixed(1)} °C, ${x.h}%`}>
-                  {x.nombre.split(" · ")[0].replace("Sala ", "S")}
-                </span>
-              ))}
-            </span>
-          } />
+          sub={enAlerta ? <><span className="warn-text">{enAlerta} con alerta</span> · {salas.length} controladores conectados</> : `Todas en rango · ${salas.length} controladores conectados`}
+          extra={<AreaSpark values={salasEnRango} color={enAlerta ? "#f2c25e" : "#96e4c0"} id="k-salas" height={34} />} />
       </div>
 
-      {/* ---------- Atención + elegidos + retiros ---------- */}
+      {/* ---------- Atención | Retiros + Lo más elegido ---------- */}
       <div className={s.fila}>
-        <Atencion />
+        <Atencion resueltos={resueltos} onResuelto={(id) => setResueltos((x) => [...x, id])} />
         <div className={s.columna}>
-          <div className={`card ${s.panel}`}>
-            <div className={s.panelHead}>
-              <h2>Lo más elegido</h2>
-              <div className={s.filtros} style={{ margin: 0 }}>
-                <button type="button" className={`${s.filtro} ${periodo === "mes" ? s.filtroOn : ""}`} onClick={() => setPeriodo("mes")}>Noviembre</button>
-                <button type="button" className={`${s.filtro} ${periodo === "90" ? s.filtroOn : ""}`} onClick={() => setPeriodo("90")}>90 días</button>
-              </div>
-            </div>
-            <Dona key={periodo} data={porGen} />
-          </div>
           <RetirosVivos />
+          <ElegidosMes />
         </div>
       </div>
 
-      {/* ---------- Salas ---------- */}
-      <div className={s.salas}>
-        {salas.map((x, i) => (
-          <SalaViva key={x.id} sala={x} hist={historial[x.id]?.h ?? []} i={i} />
-        ))}
-      </div>
+      {/* ---------- Salas en vivo ---------- */}
+      <section>
+        <div className={s.seccionHead}>
+          <h2>Salas en vivo</h2>
+          <Link href="/cultivo" className="small muted">Ver actividad y reglas en Salas y cultivo →</Link>
+        </div>
+        <div className={s.salas}>
+          {salas.map((x, i) => (
+            <SalaViva key={x.id} sala={x} hist={historial[x.id]?.h ?? []} i={i} />
+          ))}
+        </div>
+      </section>
 
-      {/* ---------- Informe + actividad ---------- */}
-      <div className={s.fila2}>
-        <Informe partes={partes} />
-        <Actividad />
-      </div>
+      {/* ---------- Informe IA, a todo el ancho ---------- */}
+      <Informe partes={partes} />
     </div>
   );
 }

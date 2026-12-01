@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { SalasControlador } from "@/components/controlador/SalasControlador";
 import { Calendario } from "@/components/cultivo/Calendario";
+import { Actividad } from "@/components/inicio/Paneles";
 import { DiagnosticoFoto, Timelapse } from "@/components/cultivo/Diagnostico";
 import { Gemelo } from "@/components/cultivo/Gemelo";
 import { BlockHead, IdeaCard, LoteTimeline, css } from "@/components/cultivo/piezas";
@@ -41,6 +42,8 @@ export default function CultivoPage() {
       </div>
 
       <div className="mt"><SalasControlador /></div>
+      {/* Salió del Inicio (reforma 01/12): la actividad de las salas vive acá */}
+      <div className="mt"><Actividad /></div>
 
       <div className="mt"><Gemelo /></div>
       <div className="mt"><Calendario /></div>

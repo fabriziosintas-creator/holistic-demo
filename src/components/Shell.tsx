@@ -130,7 +130,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
           <div className="top-der">
           <span className="muted small top-fecha-movil">{HOY_LARGO}</span>
-          {enAlerta > 0 && (
+          {/* En el Inicio no: ahí la alerta ya está en el KPI de salas, en "Necesita atención" y en la tarjeta de la sala */}
+          {enAlerta > 0 && path !== "/" && (
             <Link href="/cultivo" className="pill warn" style={{ textDecoration: "none" }}>
               {enAlerta} {enAlerta === 1 ? "sala con alerta" : "salas con alerta"}
             </Link>

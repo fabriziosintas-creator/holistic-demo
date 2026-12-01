@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { BarrasDobles, BlockHead, IdeaCard, LineaChart, css } from "@/components/cultivo/piezas";
 import { AlertBox, BarsH, GenDot, IdeaTag, Kpi, PageHead, Pill, Spark } from "@/components/ui";
+import { MasElegido } from "@/components/inicio/Paneles";
 import { CUOTA_MENSUAL, FINANZAS_MESES, GEN, GENETICAS_DISPONIBLES, OBJETIVOS, PROYECCION, enRango, totalGastos, vpd, type GeneticaId, type Sala } from "@/lib/data";
 import { APRENDIZAJE, merma } from "@/lib/data/cultivo";
 import { HOY, fechaDiaMes, fmt, mesNombre, money, sumarDias } from "@/lib/format";
@@ -29,6 +30,8 @@ export default function CosechasPage() {
       </div>
 
       <div className="mt"><Planificador /></div>
+      {/* Lo más elegido con la vista de 90 días (antes estaba en el Inicio) */}
+      <div className="mt"><MasElegido /></div>
 
       <div className="grid g2 mt">
         <Prediccion />

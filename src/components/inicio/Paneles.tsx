@@ -1,31 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Icono } from "@/components/Icono";
-import { GEN, enRango, vpd, type Dispositivo, type GeneticaId, type Sala } from "@/lib/data";
-import { HOY, fmt } from "@/lib/format";
+import { GEN, GENETICAS_DISPONIBLES, enRango, vpd, type Dispositivo, type GeneticaId, type Sala } from "@/lib/data";
+import { HOY, fmt, sumarDias } from "@/lib/format";
 import { salaEnAlerta, useStore } from "@/lib/store";
 import s from "@/app/(panel)/inicio.module.css";
 import { AreaSpark, Contador } from "./anim";
 
-/* ---------- Saludo con reloj ---------- */
+/* ---------- Saludo (depende de la hora; sin reloj) ---------- */
+const sinSuscripcion = () => () => {};
 export function Saludo({ nombre }: { nombre: string }) {
-  const [ahora, setAhora] = useState<Date | null>(null);
-  useEffect(() => {
-    const t0 = setTimeout(() => setAhora(new Date()), 0);
-    const id = setInterval(() => setAhora(new Date()), 1000);
-    return () => { clearTimeout(t0); clearInterval(id); };
-  }, []);
-  const h = ahora?.getHours() ?? 12;
-  const saludo = !ahora ? "Hola" : h < 6 ? "Buenas noches" : h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
-  const hora = ahora ? ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--:--:--";
-  return (
-    <>
-      <span className={s.reloj}><Icono nombre="reloj" size={14} /> {hora}</span>
-      <h1 className={s.saludo}>{saludo}, {nombre}</h1>
-    </>
-  );
+  // La hora se lee una vez en el navegador; en el servidor dice "Hola" (sin desajuste al hidratar)
+  const h = useSyncExternalStore(sinSuscripcion, () => new Date().getHours(), () => -1);
+  const saludo = h < 0 ? "Hola" : h < 6 ? "Buenas noches" : h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
+  return <h1 className={s.saludo}>{saludo}, {nombre}</h1>;
 }
 
 /* ---------- Dona interactiva ---------- */
@@ -81,16 +71,70 @@ export function Dona({ data }: { data: { id: GeneticaId; label: string; value: n
   );
 }
 
+/* ---------- Lo más elegido ---------- */
+/** Gramos retirados por genética desde una fecha. */
+function useElegidos(desde: string) {
+  const { retiros } = useStore();
+  const validos = retiros.filter((r) => !r.anulado && r.fecha >= desde);
+  return GENETICAS_DISPONIBLES.map((g) => ({ id: g.id, label: g.nombre, color: g.color, value: validos.filter((r) => r.gen === g.id).reduce((a, r) => a + r.gramos, 0) }));
+}
+
+/** Versión compacta para el Inicio: solo las barras del mes. */
+export function ElegidosMes() {
+  const data = useElegidos(HOY.slice(0, 7) + "-01");
+  const tot = data.reduce((a, d) => a + d.value, 0) || 1;
+  const orden = [...data].sort((a, b) => b.value - a.value);
+  return (
+    <div className={`card ${s.panel}`}>
+      <div className={s.panelHead}>
+        <h2>Lo más elegido</h2>
+        <span className={`${s.filtro} ${s.filtroOn}`}>Noviembre</span>
+      </div>
+      <div className={s.elegidos}>
+        {orden.map((d) => (
+          <div key={d.id} className={s.elegido}>
+            <span className="row between nowrap">
+              <span><i style={{ background: d.color }} />{d.label}</span>
+              <b>{Math.round((d.value / tot) * 100)}%</b>
+            </span>
+            <span className={s.donaBarra}><i style={{ width: `${Math.round((d.value / tot) * 1000) / 10}%`, background: d.color }} /></span>
+          </div>
+        ))}
+      </div>
+      <Link href="/cosechas#elegidos" className={s.notaLink}>El detalle por 90 días queda en Cosechas y datos.</Link>
+    </div>
+  );
+}
+
+/** Versión completa (dona, mes o 90 días). Vive en Cosechas y datos. */
+export function MasElegido() {
+  const [periodo, setPeriodo] = useState<"mes" | "90">("90");
+  const data = useElegidos(periodo === "mes" ? HOY.slice(0, 7) + "-01" : sumarDias(HOY, -90));
+  return (
+    <div className={`card ${s.panel}`} id="elegidos">
+      <div className={s.panelHead}>
+        <h2>Lo más elegido por los socios</h2>
+        <div className={s.filtros} style={{ margin: 0 }}>
+          <button type="button" className={`${s.filtro} ${periodo === "mes" ? s.filtroOn : ""}`} onClick={() => setPeriodo("mes")}>Noviembre</button>
+          <button type="button" className={`${s.filtro} ${periodo === "90" ? s.filtroOn : ""}`} onClick={() => setPeriodo("90")}>90 días</button>
+        </div>
+      </div>
+      <Dona key={periodo} data={data} />
+    </div>
+  );
+}
+
 /* ---------- Retiros de hoy en vivo ---------- */
 export function RetirosVivos() {
   const { retiros, socios } = useStore();
-  const hoy = retiros.filter((r) => r.fecha === HOY && !r.anulado).slice(0, 5);
-  const g = hoy.reduce((a, r) => a + r.gramos, 0);
+  const deHoy = retiros.filter((r) => r.fecha === HOY && !r.anulado);
+  const hoy = deHoy.slice(0, 5);
+  const g = deHoy.reduce((a, r) => a + r.gramos, 0);
   return (
     <div className={`card ${s.panel}`}>
       <div className={s.panelHead}>
         <h2>Retiros de hoy</h2>
-        <span className="muted small"><Contador value={g} suf=" g" /> dispensados</span>
+        <span className="muted small">{deHoy.length} {deHoy.length === 1 ? "retiro" : "retiros"} · <Contador value={g} suf=" g" /></span>
       </div>
       <div className={s.feed}>
         {hoy.map((r, i) => {
@@ -108,7 +152,7 @@ export function RetirosVivos() {
           );
         })}
       </div>
-      <Link href="/dispensa" className={`btn ghost sm ${s.feedBoton}`}>Registrar un retiro →</Link>
+      <Link href="/dispensa" className={`btn green ${s.feedBoton}`}>Registrar un retiro →</Link>
     </div>
   );
 }
