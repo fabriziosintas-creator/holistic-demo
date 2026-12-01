@@ -20,7 +20,10 @@ interface Aviso { titulo: string; sub: string; icono: "ok" | "gota" }
 
 const coma = (v: number, d = 1) => fmt(v, d);
 
-export function ControladorH({ sala, ayuda = true }: { sala: Sala; ayuda?: boolean }) {
+/** Acabado del cuerpo: plata (aluminio cepillado) o grafito (como el video). */
+export type Acabado = "plata" | "grafito";
+
+export function ControladorH({ sala, ayuda = true, acabado = "plata" }: { sala: Sala; ayuda?: boolean; acabado?: Acabado }) {
   const { historial, setObjetivo, setDevice } = useStore();
   const hora = useHora();
   const [vista, setVista] = useState<Vista>("inicio");
@@ -157,7 +160,7 @@ export function ControladorH({ sala, ayuda = true }: { sala: Sala; ayuda?: boole
   const nombreSala = sala.nombre.split(" · ")[0];
 
   return (
-    <div className={s.equipo}>
+    <div className={s.equipo} data-acabado={acabado}>
       <div className={s.cuerpo}>
         <div className={s.vidrio}>
           <div className={s.pantalla} aria-live="polite">

@@ -11,7 +11,7 @@ import { DISPOSITIVOS, EQUIPO, type Sala } from "@/lib/data";
 import { ESTACION, SALIDAS_12V, equipoDe, senal } from "@/lib/data/controlador";
 import { fmt } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { ControladorH, EstadoH, estadoDeSala } from "./ControladorH";
+import { ControladorH, EstadoH, estadoDeSala, type Acabado } from "./ControladorH";
 import s from "./controlador.module.css";
 
 export function SalasControlador() {
@@ -19,6 +19,8 @@ export function SalasControlador() {
   // Arranca en la Sala 2: es la que muestra el video del prototipo (Vegetativo · semana 3)
   const [sel, setSel] = useState(salas[1]?.id ?? salas[0].id);
   const sala = salas.find((x) => x.id === sel) ?? salas[0];
+  // El acabado final del equipo todavía no está decidido: se pueden mostrar los dos
+  const [acabado, setAcabado] = useState<Acabado>("plata");
 
   return (
     <div className="card">
@@ -27,7 +29,14 @@ export function SalasControlador() {
           <h2 style={{ margin: 0 }}>Controladores H</h2>
           <p className="muted small" style={{ margin: "2px 0 0" }}>Una plaqueta por sala. Lo que ves acá es lo mismo que muestra la pantalla del equipo, al mismo tiempo.</p>
         </div>
-        <Link href="/automatizacion" className="btn ghost sm">Reglas del controlador</Link>
+        <div className="row" style={{ gap: 10 }}>
+          <div className={s.acabado} role="group" aria-label="Acabado del equipo">
+            <span>Acabado</span>
+            <button type="button" aria-pressed={acabado === "plata"} onClick={() => setAcabado("plata")}><i style={{ background: "linear-gradient(150deg, #f0f2f4, #aeb5bb)" }} />Plata</button>
+            <button type="button" aria-pressed={acabado === "grafito"} onClick={() => setAcabado("grafito")}><i style={{ background: "#0b0f13" }} />Grafito</button>
+          </div>
+          <Link href="/automatizacion" className="btn ghost sm">Reglas del controlador</Link>
+        </div>
       </div>
 
       <div className={s.salas} role="group" aria-label="Elegí la sala">
@@ -43,7 +52,7 @@ export function SalasControlador() {
       </div>
 
       <div className={s.duo}>
-        <ControladorH key={sala.id} sala={sala} />
+        <ControladorH key={sala.id} sala={sala} acabado={acabado} />
         <PanelEquipo sala={sala} />
       </div>
     </div>

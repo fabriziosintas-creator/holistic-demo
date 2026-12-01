@@ -288,3 +288,31 @@
   .vidrio { padding: 1.8cqw; }
   .pantalla { aspect-ratio: 5 / 4; }
 }
+
+/* ---------- Acabado plata: aluminio cepillado (como los renders de la lámina de puertos) ---------- */
+.equipo[data-acabado="plata"] .cuerpo {
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .10) 0 1px, rgba(0, 0, 0, .035) 1px 2px),
+    linear-gradient(150deg, #f0f2f4 0%, #d2d7db 32%, #aeb5bb 70%, #c8ced2 100%);
+  border-color: #8c949b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), inset 0 -1.5px 0 rgba(0, 0, 0, .18), inset -1.5px 0 0 rgba(150, 228, 192, .35), 0 3cqw 7cqw rgba(0, 0, 0, .55);
+}
+.equipo[data-acabado="plata"] .vidrio { box-shadow: 0 0 0 1px rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .6); }
+.equipo[data-acabado="plata"] .logoCuerpo { color: #858d94; text-shadow: 0 1px 0 rgba(255, 255, 255, .65); }
+/* perilla de aluminio: canal oscuro entre el aro de luz y la tapa, y la tapa con brillo radial */
+.equipo[data-acabado="plata"] .perilla { background: #161b20; }
+.equipo[data-acabado="plata"] .tapa {
+  border-color: #7e878e;
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 46%),
+    conic-gradient(from 20deg, #eef1f3, #a7afb5, #f5f7f8, #9aa3a9, #e3e7ea, #a3abb1, #eef1f3);
+}
+.equipo[data-acabado="plata"] .tapa::after { background: #1b2228; }
+.equipo[data-acabado="plata"] .conectores span { background: #20262b; border-color: #646d74; }
+
+/* Selector de acabado (Plata / Grafito) */
+.acabado { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.acabado span { margin-right: 4px; }
+.acabado button { border: 1px solid var(--line-2); background: transparent; color: var(--fg); border-radius: 99px; padding: 4px 11px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.acabado button i { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); }
+.acabado button[aria-pressed="true"] { border-color: var(--verde-line); background: var(--verde-bg); }
