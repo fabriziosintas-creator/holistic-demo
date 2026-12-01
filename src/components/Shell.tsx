@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Icono } from "@/components/Icono";
+import { LogoHolistic3D } from "@/components/LogoHolistic3D";
 import { Spark } from "@/components/ui";
 import { ROLES, enRango, type Rol } from "@/lib/data";
 import { HOY, HOY_LARGO, fmt } from "@/lib/format";
@@ -124,7 +125,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           {/* Logo grande, centrado en la barra */}
           <Link href="/" className="top-logo" aria-label="Holistic, ir al inicio">
-            <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={206} height={42} preload />
+            {/* Variantes: "resina", "tricoma", "etapas", "brote" o "bidon" */}
+            <LogoHolistic3D variante="resina" />
           </Link>
           <div className="top-der">
           <span className="muted small top-fecha-movil">{HOY_LARGO}</span>

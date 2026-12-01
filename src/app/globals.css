@@ -204,6 +204,7 @@ p { margin: 0 0 8px; }
 /* El logo grande, en el centro exacto de la barra */
 .top-logo { display: block; line-height: 0; transition: filter .25s, transform .25s; }
 .top-logo img { height: 42px; width: 206px; display: block; }
+.top-logo .hl3d { height: 50px; width: auto; overflow: visible; }
 .top-logo:hover { filter: drop-shadow(0 0 14px rgba(150, 228, 192, .35)); transform: translateY(-1px); }
 .top-logo:focus-visible { outline: 2px solid var(--verde); outline-offset: 6px; border-radius: 4px; }
 .menu-btn { display: none; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
@@ -217,6 +218,8 @@ main.page { padding: 24px 24px 64px; max-width: 1240px; width: 100%; }
   .topbar { padding: 10px 16px; }
   .top-izq .top-fecha { display: none; }
   .top-logo img { height: 30px; width: auto; }
+  .top-logo .hl3d { height: 30px; }
+  .menu-btn { white-space: nowrap; }
   .top-der { grid-column: 1 / -1; justify-content: flex-start; }
   .top-fecha-movil { display: inline; margin-right: auto; }
   main.page { padding: 18px 16px 56px; }
@@ -357,4 +360,29 @@ svg text { font-family: var(--f-body); }
   .side, .topbar, .toasts, .no-print { display: none !important; }
   .app { display: block; }
   body { background: #fff; color: #000; }
+}
+
+/* ---------- Logo 3D de HOLISTIC (de Logo-3D-Holistic-5-variantes.html) ---------- */
+.hl3d { display: block; overflow: visible; }
+.hl3d-lt { font-family: var(--font-archivo-it), "Arial Black", sans-serif; font-style: italic; font-weight: 900; font-stretch: 125%; font-size: 100px; letter-spacing: -1px; }
+.hl3d-drip { transform-box: fill-box; transform-origin: 50% 0; animation: hl3d-drip 7s cubic-bezier(.45, 0, .3, 1) infinite; }
+.hl3d-drop { transform-box: fill-box; animation: hl3d-drop 7s cubic-bezier(.55, 0, 1, .45) infinite; opacity: 0; }
+@keyframes hl3d-drip { 0%, 100% { transform: scaleY(.7); } 55% { transform: scaleY(1.08); } 62% { transform: scaleY(.8); } }
+@keyframes hl3d-drop { 0%, 56% { opacity: 0; transform: translateY(0); } 58% { opacity: 1; } 80% { opacity: 0; transform: translateY(40px); } 100% { opacity: 0; } }
+.hl3d-tw { transform-box: fill-box; transform-origin: center; animation: hl3d-tw 3.2s ease-in-out infinite; opacity: 0; }
+@keyframes hl3d-tw { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: 1; transform: scale(1); } }
+.hl3d-sweep { animation: hl3d-sweep 6s cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes hl3d-sweep { 0%, 35% { transform: translateX(-260px); } 75%, 100% { transform: translateX(900px); } }
+.hl3d-wave { animation: hl3d-wave 3.4s linear infinite; }
+@keyframes hl3d-wave { to { transform: translateX(-120px); } }
+.hl3d-level { animation: hl3d-level 9s ease-in-out infinite alternate; }
+@keyframes hl3d-level { from { transform: translateY(74px); } to { transform: translateY(40px); } }
+.hl3d-bub { transform-box: fill-box; animation: hl3d-bub 4s linear infinite; opacity: 0; }
+@keyframes hl3d-bub { 0% { opacity: 0; transform: translateY(0); } 15% { opacity: .8; } 100% { opacity: 0; transform: translateY(-55px); } }
+.hl3d-leaf { transform-box: fill-box; transform-origin: 50% 100%; animation: hl3d-grow 8s cubic-bezier(.3, 1.5, .5, 1) infinite; }
+@keyframes hl3d-grow { 0% { transform: scale(0) rotate(-20deg); } 12% { transform: scale(1) rotate(0); } 40% { transform: scale(1) rotate(4deg); } 65% { transform: scale(1) rotate(-3deg); } 90%, 100% { transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .hl3d-drop { opacity: 0; }
+  .hl3d-tw { opacity: .7; }
+  .hl3d-level { transform: translateY(60px); }
 }

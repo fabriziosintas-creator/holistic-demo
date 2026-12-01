@@ -38,6 +38,13 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
 
+## Logo 3D en la barra superior (01/12/2026)
+- Barra superior: logo HOLISTIC grande y centrado. Es el logo 3D de `../Logo-3D-Holistic-5-variantes.html`
+  pasado a componente (`src/components/LogoHolistic3D.tsx`, SVG + CSS, sigue al mouse). Están las 5 variantes;
+  en `Shell.tsx` se elige con `variante="resina" | "tricoma" | "etapas" | "brote" | "bidon"` (hoy: resina).
+- Usa Archivo itálica expandida (next/font, variable `--font-archivo-it`). Mientras carga la fuente se ve el PNG.
+- La barra lateral sigue con el logo plano (PNG).
+
 ## Controlador H: panel y plaqueta con el mismo diseño (01/12/2026) — hecho
 Guía: `../PROMPT-controlador-H.md`. Referencias: `../plaqueta holistic/` (video del Controlador H y cuadros
 clave en `referencias/`). La plaqueta violeta es un prototipo viejo: no se usa como referencia.
