@@ -1,71 +1,227 @@
-/* Vitrina de la sede: pantalla que ven los socios. Fondo negro, letra grande,
-   rota sola entre vistas. Sin toasts internos del panel. */
+/* Vitrina de la sede: una transmisión de carrera en la TV de la entrada.
+   Arriba la barra de la transmisión (marca, sesión, fecha); al medio la escena
+   (foto duotono de la línea cortada por la ola, con la torre de posiciones y la
+   telemetría como placas encima, y la banda negra con el nombre gigante); abajo
+   los sectores de la rotación y la letra chica. Todo se lee a 3 metros. */
 
-.root { min-height: 100vh; background: #000; color: var(--fg); display: flex; flex-direction: column; padding: clamp(16px, 3vw, 48px); gap: clamp(14px, 2vw, 28px); overflow: hidden; }
-.root ~ :global(.toasts) { display: none !important; }
-
-.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
-.brand { font-family: var(--f-display); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; font-size: clamp(22px, 2.6vw, 40px); line-height: 1; }
-.brand small { display: block; font-family: var(--f-mono); font-weight: 400; font-size: clamp(11px, 1vw, 14px); letter-spacing: .18em; color: var(--muted); margin-top: 8px; }
-.brandDer { text-align: right; }
-.titulo { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-size: clamp(30px, 5vw, 84px); line-height: 1; margin: 0; }
-.kicker { font-family: var(--f-mono); font-size: clamp(12px, 1.1vw, 16px); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-
-.vista { flex: 1; display: flex; flex-direction: column; gap: clamp(14px, 2vw, 28px); animation: entra .6s ease-out both; }
-@keyframes entra { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-
-/* Menú */
-.menu { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 22px); flex: 1; max-height: 780px; }
-.gen { background: #0b0c0b; border: 1px solid var(--line); border-radius: 16px; padding: clamp(14px, 1.6vw, 26px); display: flex; flex-direction: column; gap: 10px; position: relative; overflow: hidden; min-width: 0; }
-.gen::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: var(--c); }
-.genNom { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(22px, 2.3vw, 40px); line-height: 1.02; letter-spacing: .02em; }
-.genTipo { font-family: var(--f-mono); font-size: clamp(12px, 1vw, 15px); letter-spacing: .1em; text-transform: uppercase; color: var(--c); }
-.genTxt { font-size: clamp(14px, 1.15vw, 18px); color: #cfd2cf; }
-.terps { display: flex; flex-wrap: wrap; gap: 6px; }
-.terp { border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 10px; font-size: clamp(12px, .95vw, 15px); }
-.radar { flex: 1; display: grid; place-items: center; min-height: 0; }
-.radar svg { width: 100%; height: auto; max-width: 300px; }
-.estado { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: clamp(14px, 1.15vw, 18px); }
-.estado i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
-
-/* Las que vienen */
-.vienen { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(12px, 1.6vw, 24px); flex: 1; max-height: 780px; }
-.hero { justify-content: center; border-radius: 20px; padding: clamp(20px, 3vw, 48px); background: radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--c) 30%, #000) 0%, #0b0c0b 60%); border: 1px solid var(--line-2); display: flex; flex-direction: column; gap: 14px; }
-.heroNom { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(40px, 6vw, 110px); line-height: .95; }
-.card { background: #0b0c0b; border: 1px solid var(--line); border-radius: 16px; padding: clamp(16px, 2vw, 28px); display: flex; flex-direction: column; gap: 8px; }
-.cardTit { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(20px, 2vw, 34px); line-height: 1.05; }
-
-/* Talleres */
-.talleres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); flex: 1; max-height: 640px; }
-.talleres .card { justify-content: center; }
-.fecha { font-family: var(--f-display); font-weight: 800; font-size: clamp(44px, 5vw, 90px); line-height: 1; color: var(--verde); }
-.fecha small { display: block; font-size: .32em; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 6px; }
-
-/* Avisos */
-.avisos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; gap: clamp(12px, 1.6vw, 24px); align-items: stretch; flex: 1; max-height: 700px; }
-.avisos .card { justify-content: center; }
-.avisos .cardTit { font-size: clamp(22px, 2.4vw, 44px); }
-.avisos .genTxt { font-size: clamp(15px, 1.4vw, 24px); }
-.avisosLista { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 24px); }
-.qr { background: #0b0c0b; border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
-
-/* Pie y navegación */
-.foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: clamp(12px, 1vw, 15px); }
-.dots { display: flex; gap: 8px; align-items: center; }
-.dot { width: 46px; height: 6px; border-radius: 3px; background: #1d201e; border: 0; padding: 0; overflow: hidden; position: relative; }
-.dot i { position: absolute; inset: 0; background: var(--verde); transform-origin: left; transform: scaleX(0); }
-.dot.on i { animation: llena var(--dur) linear forwards; }
-.dot.pasado i { transform: scaleX(1); opacity: .35; }
-@keyframes llena { to { transform: scaleX(1); } }
-
-@media (max-width: 1100px) {
-  .menu { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.root {
+  /* 1% de la pantalla según la dimensión que limita (en 16:9 es 1vw): la
+     transmisión entra entera también en una ventana más baja que la TV. */
+  --u: min(1vw, 1.78vh);
+  --m: clamp(14px, calc(1.9 * var(--u)), 40px);       /* margen de la transmisión */
+  --banda-gen: 42%;                    /* banda negra en las genéticas */
+  --banda-alta: 60%;                   /* banda negra en talleres y avisos */
+  position: relative; display: flex; flex-direction: column;
+  height: 100vh; height: 100dvh; overflow: hidden;
+  background: var(--bg); color: var(--fg);
 }
-@media (max-width: 760px) {
-  .menu, .vienen, .talleres, .avisos { max-height: none; }
-  .radar svg { max-width: 200px; }
-  .menu, .vienen, .talleres, .avisos, .avisosLista { grid-template-columns: 1fr; }
-  .avisosLista { grid-column: auto; }
-  .dot { width: 30px; }
-  .brandDer { text-align: left; }
+/* La vitrina es para los socios: sin avisos internos del panel */
+.root ~ :global(.toasts), .root ~ :global(.barrido) { display: none !important; }
+
+/* ---------- Barra de la transmisión ---------- */
+.barra {
+  position: relative; z-index: 5; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: clamp(12px, calc(2 * var(--u)), 40px); padding: clamp(10px, calc(1 * var(--u)), 20px) var(--m); border-bottom: 1px solid var(--line); background: var(--bg);
+}
+.marca { display: flex; align-items: center; gap: clamp(8px, calc(.8 * var(--u)), 16px); }
+.logo { display: block; width: clamp(110px, calc(10 * var(--u)), 210px); height: auto; }
+.club {
+  padding-left: clamp(8px, calc(.8 * var(--u)), 16px); border-left: 1px solid var(--line-2);
+  font-family: var(--f-mono); font-size: clamp(11px, calc(.85 * var(--u)), 17px); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+}
+/* La sesión, como el rótulo de la transmisión: un paralelogramo a 15° */
+.sesion {
+  position: relative; display: flex; align-items: baseline; gap: clamp(10px, calc(1.2 * var(--u)), 24px); min-width: 0;
+  padding: clamp(4px, calc(.4 * var(--u)), 8px) clamp(16px, calc(1.6 * var(--u)), 32px);
+}
+.sesion::before { content: ""; position: absolute; inset: 0; z-index: -1; border: 1px solid var(--line-2); border-left: 4px solid var(--verde); transform: skewX(-15deg); }
+.kicker { flex: none; font-family: var(--f-mono); font-size: clamp(11px, calc(.85 * var(--u)), 17px); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.titulo {
+  margin: 0; min-width: 0; font-size: clamp(20px, calc(2.2 * var(--u)), 46px); font-weight: 900; letter-spacing: -0.02em; line-height: 1;
+  font-stretch: 122%; font-variation-settings: "wdth" 122; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.hoy { font-family: var(--f-mono); font-size: clamp(11px, calc(.9 * var(--u)), 18px); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-align: right; }
+
+/* ---------- Escena ---------- */
+.escenario { position: relative; flex: 1; min-height: 0; display: flex; }
+.escena { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; }
+/* La foto ocupa todo lo que no es banda; la ola de la banda la corta por abajo */
+.foto { position: absolute; top: 0; left: 0; right: 0; bottom: calc(var(--banda) - 2px); z-index: -1; overflow: hidden; background: var(--tinta); }
+.push { position: absolute; inset: 0; transform-origin: 50% 40%; }
+.fotoZoom { width: 100%; height: 100%; transform: scale(var(--z, 1)) scaleX(var(--espejo, 1)); transform-origin: var(--o, 50% 50%); }
+
+/* Placas de la transmisión encima de la foto: sólidas, sin vidrio ni brillo */
+.izq, .der {
+  position: absolute; top: var(--m); z-index: 2; overflow: hidden;
+  max-height: calc(100% - var(--banda) - clamp(48px, calc(5.5 * var(--u)), 110px) - var(--m));
+}
+.izq { left: var(--m); width: clamp(230px, 21vw, 430px); }
+.der { right: var(--m); width: clamp(290px, 29vw, 580px); }
+.placa { background: var(--tinta); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+.placaCab {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  padding: clamp(6px, calc(.5 * var(--u)), 10px) clamp(18px, calc(1.4 * var(--u)), 28px) clamp(6px, calc(.5 * var(--u)), 10px) clamp(10px, calc(.9 * var(--u)), 18px);
+  background: var(--c, var(--verde)); color: var(--tinta);
+  font-family: var(--f-mono); font-size: clamp(11px, calc(.8 * var(--u)), 16px); font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+.placaPie { margin: 0; padding: clamp(6px, calc(.6 * var(--u)), 12px) clamp(10px, calc(.9 * var(--u)), 18px); border-top: 1px solid var(--line); font-family: var(--f-mono); font-size: clamp(11px, calc(.8 * var(--u)), 16px); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* Torre de posiciones */
+.torre { list-style: none; margin: 0; padding: 0; font-size: clamp(14px, calc(1.2 * var(--u)), 26px); }
+.torre li {
+  position: relative; display: grid; grid-template-columns: 1.5em minmax(0, 1fr); column-gap: .55em; row-gap: .12em; align-items: center;
+  padding: .36em .7em .36em .75em; border-top: 1px solid var(--line);
+}
+.torre li:first-child { border-top: 0; }
+.torre li::before { content: ""; position: absolute; left: 0; top: .35em; bottom: .35em; width: 5px; background: var(--c); }
+.torrePos {
+  grid-row: span 2; text-align: center; color: var(--muted);
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118; font-size: 1.3em;
+}
+.torreNom {
+  font-family: var(--f-display); font-style: italic; font-weight: 850; font-stretch: 112%; font-variation-settings: "wdth" 112;
+  text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.05; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.torreEst { display: flex; align-items: center; gap: .4em; font-family: var(--f-mono); font-size: .66em; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.torreBandera { display: block; flex: none; width: 1.4em; height: 1.4em; }
+/* La que está en pantalla: la fila se pinta con la luz de su línea, como el piloto seguido por la cámara */
+.torreOn { --fg: var(--tinta); background: var(--luz); color: var(--tinta); }
+.torreOn .torrePos, .torreOn .torreEst { color: var(--tinta); }
+
+/* Telemetría */
+.telemetria { --sec-fs: clamp(13px, calc(1.05 * var(--u)), 22px); --sec-rot: 7.6em; --sec-val: 3.2em; --sec-alto: 1em; --sec-gap: .55em; padding: clamp(10px, calc(.9 * var(--u)), 18px) clamp(10px, calc(.9 * var(--u)), 18px); }
+
+/* Nuevas tandas (próximamente) */
+.tandas { list-style: none; margin: 0; padding: 0; }
+.tandas li { display: flex; flex-direction: column; gap: .15em; padding: clamp(8px, calc(.7 * var(--u)), 14px) clamp(10px, calc(.9 * var(--u)), 18px); border-top: 1px solid var(--line); border-left: 5px solid var(--c); }
+.tandas li:first-child { border-top: 0; }
+.tandaRot { font-family: var(--f-mono); font-size: clamp(11px, calc(.8 * var(--u)), 16px); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.tandaNom {
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112;
+  font-size: clamp(16px, calc(1.4 * var(--u)), 28px); text-transform: uppercase; line-height: 1.05;
+}
+.tandaTxt { font-size: clamp(13px, calc(.95 * var(--u)), 19px); color: #cfd2cf; }
+
+/* ---------- Banda negra: la mitad sin foto de la etiqueta ---------- */
+.banda { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; height: var(--banda); background: var(--bg); }
+.bandaOla { position: absolute; left: 0; bottom: calc(100% - 1px); display: block; width: 100%; height: clamp(46px, calc(6 * var(--u)), 120px); transform: scaleY(-1); }
+.bandaIn { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--m) clamp(14px, calc(1.6 * var(--u)), 34px); }
+
+.ficha {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .35em .9em; margin: 0 0 clamp(6px, calc(.6 * var(--u)), 12px);
+  font-family: var(--f-mono); font-size: clamp(13px, calc(1.05 * var(--u)), 22px); letter-spacing: .08em; text-transform: uppercase; color: var(--c);
+}
+.ficha b {
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118;
+  font-size: 1.45em; letter-spacing: -0.01em; color: var(--fg); font-variant-numeric: tabular-nums;
+}
+.ficha b span { font-size: .62em; color: var(--muted); }
+/* El nombre en display gigante, como HOLISTIC y RACE en el bidón */
+.nombre {
+  margin: 0; font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 125%; font-variation-settings: "wdth" 125;
+  font-size: clamp(44px, calc(7 * var(--u)), 164px); line-height: .9; letter-spacing: -0.025em; text-transform: uppercase; text-wrap: balance; color: var(--fg);
+}
+.lecturas { display: flex; align-items: stretch; flex-wrap: wrap; gap: clamp(12px, calc(1.8 * var(--u)), 40px); margin-top: clamp(10px, calc(1.2 * var(--u)), 26px); }
+.lectura { display: flex; flex-direction: column; justify-content: center; padding-left: clamp(10px, calc(.8 * var(--u)), 16px); border-left: 4px solid var(--c); }
+.lectura small { font-family: var(--f-mono); font-size: clamp(11px, calc(.8 * var(--u)), 16px); letter-spacing: .12em; color: var(--muted); }
+.lectura b { font-family: var(--f-mono); font-weight: 600; font-size: clamp(26px, calc(2.5 * var(--u)), 54px); line-height: 1; font-variant-numeric: tabular-nums; }
+.lectura em { margin-left: .12em; font-style: normal; font-size: .5em; color: var(--muted); }
+.estado {
+  display: inline-flex; align-items: center; gap: .45em; align-self: center; padding: .2em .9em .2em .55em;
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112;
+  font-size: clamp(20px, calc(2 * var(--u)), 44px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.1;
+  border: 2px solid currentColor;
+}
+.estado[data-tono="ok"] { color: var(--ok); }
+.estado[data-tono="warn"] { color: var(--warn); }
+.estado[data-tono="crit"] { color: var(--crit); }
+.estadoBandera { display: block; flex: none; width: 1.45em; height: 1.45em; }
+.diario { margin: clamp(8px, calc(1 * var(--u)), 20px) 0 0; max-width: 70ch; font-size: clamp(14px, calc(1.2 * var(--u)), 25px); color: #cfd2cf; }
+.bajada {
+  margin: clamp(8px, calc(.9 * var(--u)), 18px) 0 0; font-family: var(--f-display); font-style: italic; font-weight: 800; font-stretch: 110%; font-variation-settings: "wdth" 110;
+  font-size: clamp(18px, calc(1.9 * var(--u)), 40px); line-height: 1.1; color: var(--luz);
+}
+
+/* ---------- Talleres: calendario de fechas ---------- */
+.fechas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, calc(2.2 * var(--u)), 48px); }
+.fecha { display: flex; flex-direction: column; gap: clamp(4px, calc(.5 * var(--u)), 10px); min-width: 0; padding-left: clamp(12px, calc(1.2 * var(--u)), 26px); border-left: 5px solid var(--c); }
+.fechaRot { font-family: var(--f-mono); font-size: clamp(12px, calc(.95 * var(--u)), 20px); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.fechaDia {
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 125%; font-variation-settings: "wdth" 125;
+  font-size: clamp(46px, calc(6 * var(--u)), 136px); line-height: .9; letter-spacing: -0.02em; text-transform: uppercase;
+}
+.fechaTit { margin: 0; font-size: clamp(19px, calc(1.9 * var(--u)), 42px); font-weight: 900; line-height: 1.02; letter-spacing: -0.01em; font-stretch: 112%; font-variation-settings: "wdth" 112; }
+.fecha p { margin: 0; font-size: clamp(15px, calc(1.3 * var(--u)), 27px); color: #cfd2cf; }
+.fecha .fechaApp { color: var(--muted); font-size: clamp(13px, calc(1.05 * var(--u)), 22px); }
+
+/* ---------- Avisos: comunicados + QR ---------- */
+.avisos { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(14px, calc(2.2 * var(--u)), 48px); align-items: end; }
+.comunicados { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, calc(1.8 * var(--u)), 38px) clamp(14px, calc(2.2 * var(--u)), 48px); }
+.comunicado { min-width: 0; padding-top: clamp(8px, calc(.8 * var(--u)), 16px); border-top: 2px solid var(--line-2); }
+.comRot { font-family: var(--f-mono); font-size: clamp(11px, calc(.85 * var(--u)), 17px); letter-spacing: .1em; text-transform: uppercase; color: var(--verde); }
+.comTit { margin: .2em 0 0; font-size: clamp(20px, calc(2.1 * var(--u)), 46px); font-weight: 900; line-height: 1.02; letter-spacing: -0.01em; font-stretch: 112%; font-variation-settings: "wdth" 112; }
+.comunicado p { margin: .35em 0 0; font-size: clamp(15px, calc(1.35 * var(--u)), 28px); color: #cfd2cf; }
+/* El QR va en una etiqueta blanca pegada, como en el bidón ("Escaneá el QR") */
+.qr {
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: clamp(12px, calc(1.2 * var(--u)), 24px); text-align: center;
+  border-radius: 10px; background: #fbfaf6; box-shadow: 0 1px 0 rgba(0, 0, 0, .4), 0 3px 0 -1px rgba(0, 0, 0, .5);
+}
+.qr svg { display: block; width: clamp(120px, calc(10 * var(--u)), 210px); height: auto; }
+.qr p { margin: 0; font-size: clamp(13px, calc(1 * var(--u)), 20px); line-height: 1.3; }
+.qrRot {
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118;
+  font-size: clamp(16px, calc(1.4 * var(--u)), 30px); text-transform: uppercase; letter-spacing: -0.01em;
+}
+.qrHueco { display: block; width: clamp(136px, calc(11 * var(--u)), 226px); aspect-ratio: 1; border-radius: 8px; background: #fff; }
+
+/* ---------- Pie: sectores de la rotación y letra chica ---------- */
+.pie {
+  position: relative; z-index: 5; display: flex; align-items: center; flex-wrap: wrap; gap: 10px clamp(14px, calc(2 * var(--u)), 40px);
+  padding: clamp(10px, calc(.9 * var(--u)), 18px) var(--m); border-top: 1px solid var(--line); background: var(--bg);
+}
+.vistas { display: flex; gap: clamp(8px, calc(1 * var(--u)), 20px); }
+.vistaBtn {
+  display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; border: 0; background: none; text-align: left; color: var(--muted);
+  font-family: var(--f-mono); font-size: clamp(10px, calc(.75 * var(--u)), 15px); letter-spacing: .1em; text-transform: uppercase; transition: color .2s;
+}
+.vistaBtn:hover, .vistaBtn.on { color: var(--fg); }
+.mini { display: flex; gap: 4px; }
+.mini i { position: relative; display: block; width: clamp(16px, calc(1.5 * var(--u)), 32px); height: clamp(5px, calc(.4 * var(--u)), 8px); overflow: hidden; background: var(--panel-3); transform: skewX(-15deg); }
+.mini i:only-child { width: clamp(48px, calc(4.6 * var(--u)), 96px); }
+.mini b { position: absolute; inset: 0; background: var(--fg); transform: scaleX(0); transform-origin: left; }
+.mini .pasado b { transform: scaleX(1); opacity: .35; }
+.mini .ahora b { background: var(--verde); animation: llena var(--dur) linear forwards; }
+@keyframes llena { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.aviso {
+  margin: 0 0 0 auto; font-family: var(--f-display); font-style: italic; font-weight: 850; font-stretch: 112%; font-variation-settings: "wdth" 112;
+  font-size: clamp(14px, calc(1.3 * var(--u)), 28px); text-transform: uppercase; letter-spacing: -0.005em; line-height: 1.1;
+}
+.demo { display: inline-flex; align-items: center; gap: 10px; font-family: var(--f-mono); font-size: clamp(10px, calc(.7 * var(--u)), 14px); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Pantallas chicas o bajas: todo en columna y con scroll ---------- */
+@media (max-width: 999px), (max-height: 599px) {
+  .root { height: auto; min-height: 100vh; overflow: visible; }
+  .barra { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; }
+  .sesion { grid-column: 1 / -1; order: 3; flex-wrap: wrap; row-gap: 4px; margin-left: 6px; }
+  .titulo { white-space: normal; }
+  .escena { display: flex; flex-direction: column; overflow: visible; }
+  .foto { position: relative; inset: auto; order: 0; height: 46vh; min-height: 240px; }
+  .banda { position: relative; order: 1; height: auto; }
+  .bandaIn { padding-top: 6px; }
+  .der { order: 2; }
+  .izq { order: 3; }
+  .izq, .der { position: relative; top: auto; left: auto; right: auto; width: auto; max-height: none; margin: 0 var(--m) var(--m); }
+  .fechas, .comunicados, .avisos { grid-template-columns: minmax(0, 1fr); }
+  .qr { justify-self: start; }
+  .aviso { margin-left: 0; flex-basis: 100%; }
+}
+@media (max-width: 480px) {
+  .club, .kicker { display: none; }
+  .hoy { font-size: 10px; letter-spacing: .06em; }
+  .telemetria { --sec-rot: 6.6em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini .ahora b { transform: scaleX(1); }
 }

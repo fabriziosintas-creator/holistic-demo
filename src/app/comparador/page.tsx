@@ -5,20 +5,30 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { Ola } from "@/components/marca2/Ola";
+import { PanelFoto } from "@/components/marca2/PanelFoto";
+import { FOTOS } from "@/lib/fotos";
+import p from "./comparador.module.css";
 
 const ComparadorHolistic = dynamic(() => import("@/components/marca/ComparadorHolistic"), {
   ssr: false,
-  loading: () => <div style={{ minHeight: "70vh", display: "grid", placeItems: "center", color: "var(--muted)" }}>Cargando el comparador 3D…</div>,
+  loading: () => <div className={p.cargando}>Cargando el comparador 3D…</div>,
 });
 
 export default function PaginaComparador() {
   return (
-    <main className="oscuro oscuro-pagina" style={{ minHeight: "100vh", background: "var(--bg)" }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "16px max(4vw, 14px) 0", maxWidth: 1320, margin: "0 auto" }}>
-        <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={140} height={29} priority />
+    <main className={`oscuro oscuro-pagina ${p.pagina}`}>
+      <div className={p.fondo} aria-hidden="true">
+        <PanelFoto foto={FOTOS.asfalto} linea="etiqueta" sizes="100vw" enfoque="50% 62%" className={p.fondoFoto} />
+        <Ola sentido="horizontal" color="var(--bg)" className={p.fondoOla} />
+      </div>
+      <div className={p.barra}>
+        <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={140} height={29} preload style={{ height: "auto" }} />
         <Link href="/fertilizantes" className="btn ghost sm">← Volver al panel</Link>
       </div>
-      <ComparadorHolistic modo="pagina" />
+      <div className={p.contenido}>
+        <ComparadorHolistic modo="pagina" />
+      </div>
     </main>
   );
 }

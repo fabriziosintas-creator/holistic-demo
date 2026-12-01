@@ -1,0 +1,130 @@
+/* Trazabilidad, "La etiqueta, con volumen": el recorrido de semilla a socio.
+   Arriba, los estados de los lotes como banderas de carrera. Cada lote es una
+   etiqueta de frasco con su QR al pasaporte. El recorrido del lote elegido
+   baja por la página con la ola como hilo. La etiqueta del frasco repite la
+   del bidón: mitad color de la genética, mitad blanca, cortadas por la ola. */
+
+.pagina { display: flex; flex-direction: column; }
+.pagina > * + * { margin-top: 18px; }
+.pagina > header + * { margin-top: 0; }
+
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } }
+@keyframes flamear { 50% { transform: skewY(-7deg) scaleX(.9); } }
+
+.bloque { min-width: 0; padding: 18px 20px; animation: subir .5s var(--curva) .1s both; }
+.bloqueHead { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; margin-bottom: 12px; }
+.bloqueHead h2 { margin: 0; }
+
+/* ---------- Estados como banderas ---------- */
+.banderas { display: grid; grid-template-columns: 1.15fr repeat(4, minmax(0, 1fr)) 1.15fr; overflow: hidden; }
+.celda { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 15px 16px 14px; border-left: 1px solid var(--line); animation: subir .5s var(--curva) both; }
+.celda:first-child { border-left: 0; }
+.celda svg { transform-origin: 3px 50%; }
+.celdaFila { display: flex; align-items: flex-end; gap: 10px; }
+.celdaFila :global(.numero) { font-size: 38px; }
+.celdaTexto { font-size: 12.5px; color: var(--muted); }
+.celdaTexto b { display: block; color: var(--fg); font-size: 13px; }
+.celda:hover svg { animation: flamear 1.1s ease-in-out infinite; }
+
+/* ---------- Lotes: etiquetas de frasco con QR ---------- */
+.lotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(262px, 1fr)); gap: 10px; }
+.lote {
+  position: relative; display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; min-width: 0; overflow: hidden;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  transition: border-color .2s, box-shadow .2s, transform .25s var(--curva); animation: subir .45s var(--curva) both;
+}
+.lote:hover { border-color: var(--line-2); }
+/* El elegido se despega: etiqueta pegada con sombra de contacto */
+.loteOn, .loteOn:hover { border-color: var(--fg); box-shadow: var(--sombra-etiqueta), inset 0 1px 0 #fff; transform: translateY(-2px); }
+.loteBanda { background: var(--c); }
+.loteSel {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 10px 10px 10px 12px;
+  background: none; border: 0; color: inherit; text-align: left;
+}
+.loteSel:focus-visible { outline-offset: -3px; }
+.loteId { font-family: var(--f-mono); font-size: 13px; font-weight: 600; letter-spacing: .02em; }
+.loteGen {
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: var(--f-display); font-style: italic; font-weight: 850; font-stretch: 112%; font-variation-settings: "wdth" 112;
+  text-transform: uppercase; font-size: 14.5px; line-height: 1.2;
+}
+.loteEstado { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 650; }
+.loteEstado svg { flex: none; }
+.loteCrit { color: var(--crit); }
+.loteDatos { font-family: var(--f-mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.loteQR { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 10px 6px 0; font-family: var(--f-mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Recorrido + merma ---------- */
+.recorridoFila { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.recHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 18px; align-items: start; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.recHead :global(.card-head) { margin-bottom: 8px; }
+.recQR { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--muted); font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; transition: transform .25s var(--curva); }
+.recQR:hover { transform: translateY(-2px); color: var(--fg); }
+.aviso { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: var(--crit-bg); }
+.aviso b { display: block; }
+.aviso span { font-size: 12.5px; color: var(--muted); }
+/* La balanza necesita ~220 px para que entre una lectura como 3.480,0 g */
+.pesajes { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: center; }
+
+/* ---------- Recall ---------- */
+.recall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
+.mensaje { position: relative; padding: 10px 14px; border-radius: 10px 10px 10px 2px; background: var(--verde-bg); border: 1px solid var(--verde-line); font-size: 13px; }
+.mensaje .rotulo { display: block; margin-bottom: 4px; }
+.hecho { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; }
+.hecho b { font-family: var(--f-mono); }
+
+/* ---------- Etiqueta del frasco: la etiqueta del bidón, en chico ---------- */
+.frascoFila { display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: flex-start; }
+.frasco {
+  display: grid; grid-template-columns: 118px minmax(0, 1fr) auto; flex: 1 1 360px; max-width: 470px; min-width: 0; overflow: hidden;
+  background: #fff; color: var(--fg); border: 1px solid var(--line-2); border-radius: 10px; box-shadow: var(--sombra-etiqueta);
+}
+.frascoColor { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; padding: 12px 28px 12px 12px; background: var(--c); color: var(--tc); }
+.frascoMarca { font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118; text-transform: uppercase; font-size: 18px; letter-spacing: -.02em; line-height: 1; }
+.frascoGen { font-family: var(--f-display); font-style: italic; font-weight: 850; text-transform: uppercase; font-size: 19px; line-height: 1.05; }
+.frascoOla { position: absolute; top: 0; right: -1px; width: 26px; height: 100%; transform: scaleX(-1); }
+.frascoDatos { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 12px 6px 12px 14px; font-size: 12px; }
+.frascoDatos b { font-size: 13px; }
+.frascoLegal { font-size: 10px; color: var(--muted); }
+.frascoQR { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 8px 10px 8px 0; font-size: 10px; }
+.frascoAcciones { display: flex; flex-direction: column; gap: 10px; flex: 1 1 170px; min-width: 0; }
+.segmento { display: inline-flex; align-self: flex-start; border: 1px solid var(--line-2); border-radius: 4px; overflow: hidden; }
+.segmento button { background: transparent; border: 0; padding: 5px 12px; font-size: 12.5px; font-weight: 600; color: var(--muted); transition: background .2s, color .2s; }
+.segmento button + button { border-left: 1px solid var(--line-2); }
+.segmento button:hover { color: var(--fg); }
+.segmento .segOn, .segmento .segOn:hover { background: var(--etiqueta); color: var(--etiqueta-fg); }
+
+/* ---------- Precinto ---------- */
+.resultado { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 16px; margin-top: 14px; padding: 12px 14px; border-radius: 8px; animation: subir .4s var(--curva) both; }
+.resultado b { display: block; }
+.resultado span { font-size: 12.5px; color: var(--muted); }
+.resOk { background: var(--verde-bg); }
+.resCrit { background: var(--crit-bg); }
+
+@media (max-width: 1200px) {
+  .banderas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .celda:nth-child(4) { border-left: 0; }
+  .celda:nth-child(n + 4) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 1100px) {
+  .recorridoFila { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+  .recall { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .bloque { padding: 16px 14px; }
+  .banderas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .celda { padding: 12px; }
+  .celda:nth-child(n) { border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+  .celda:nth-child(odd) { border-left: 0; }
+  .celda:nth-child(-n + 2) { border-top: 0; }
+  .celdaFila :global(.numero) { font-size: 30px; }
+  .recHead { grid-template-columns: minmax(0, 1fr); }
+  .recQR { flex-direction: row; justify-self: start; gap: 10px; }
+  .pesajes { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .pesajes > :last-child { justify-self: stretch; }
+  .frasco { grid-template-columns: 100px minmax(0, 1fr); }
+  .frascoQR { grid-column: 1 / -1; flex-direction: row; gap: 10px; padding: 8px 12px 10px; border-top: 1px dashed var(--line-2); }
+  .resultado { grid-template-columns: minmax(0, 1fr); }
+}

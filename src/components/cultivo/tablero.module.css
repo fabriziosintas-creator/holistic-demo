@@ -1,0 +1,44 @@
+/* Tablero de instrumentos (Cultivo, Automatización): etiqueta pegada con los
+   indicadores separados por filetes, como el tablero de un auto de carrera. */
+
+@keyframes subir { from { opacity: 0; transform: translateY(8px); } }
+
+.tablero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; }
+.instr {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 15px 18px 14px;
+  border-left: 1px solid var(--line); animation: subir .5s var(--curva) both;
+}
+.instr:first-child { border-left: 0; }
+.cuerpo { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 58px; }
+.valor { font-size: 40px; white-space: nowrap; }
+.valor small { font-size: .42em; margin-left: .15em; letter-spacing: 0; }
+.warn { color: var(--warn); }
+.indicador { display: flex; align-items: flex-end; justify-content: flex-end; flex: 0 1 116px; min-width: 64px; }
+.detalle { font-size: 12.5px; color: var(--muted); }
+.detalle b { color: var(--fg); }
+.detalleWarn { color: var(--warn); }
+
+/* Sensor como reloj: el reloj arriba y la lectura en mono abajo */
+.sensor { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.sensorReloj { display: block; width: 100%; max-width: 118px; }
+.sensorTxt { display: flex; flex-direction: column; align-items: center; gap: 1px; text-align: center; min-width: 0; }
+.sensorTxt b {
+  font-family: var(--f-mono); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums;
+  white-space: nowrap; line-height: 1.25;
+}
+.sensorTxt > span:last-child { font-family: var(--f-mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+.sensorFuera .sensorTxt b { color: var(--warn); }
+
+@media (max-width: 1060px) {
+  .tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .instr:nth-child(3) { border-left: 0; }
+  .instr:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .instr { padding: 13px 14px; }
+  .valor { font-size: 30px; }
+  .cuerpo { flex-direction: column; align-items: flex-start; min-height: 0; }
+  .indicador { flex: none; width: 100%; justify-content: flex-start; }
+  .sensorTxt b { font-size: 13px; }
+  .sensorTxt > span:last-child { white-space: normal; }
+}

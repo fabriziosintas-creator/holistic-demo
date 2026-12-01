@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Bandera } from "@/components/carrera";
 import { Bar, Spark } from "@/components/ui";
 import {
   ALIADOS, BULTO, SKU, cobertura, distancia, esAmba, precioMayorista, skuNombre, sugerido,
@@ -74,6 +75,7 @@ export function Reposicion() {
 
   return (
     <Bloque
+      etq
       idea="Reposición automática a growshops"
       titulo="Reposición automática a los locales aliados"
       sub="El sistema mira la venta de cada local, calcula cuántos días le dura el stock y le propone el pedido antes de que se quede sin Holistic. El local solo confirma."
@@ -168,9 +170,10 @@ export function Reposicion() {
           </div>
           {conf && (
             <div className={`${s.confirmado} mt`}>
+              <Bandera tipo="cuadros" size={18} />
               <span className="pill ok">Registrado</span>
               <span className="small">
-                <b>{conf.numero}</b> confirmado por el local a las {conf.hora}: {conf.unidades} unidades, {money(conf.total)}. Sale {aliado.demora === 1 ? `mañana (${fechaDiaMes(sumarDias(HOY, 1))})` : "hoy hacia el depósito regional"} con remito y factura automáticos.
+                <b className="mono">{conf.numero}</b> confirmado por el local a las {conf.hora}: {conf.unidades} unidades, {money(conf.total)}. Sale {aliado.demora === 1 ? `mañana (${fechaDiaMes(sumarDias(HOY, 1))})` : "hoy hacia el depósito regional"} con remito y factura automáticos.
               </span>
             </div>
           )}

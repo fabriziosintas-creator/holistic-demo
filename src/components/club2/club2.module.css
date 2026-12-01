@@ -1,0 +1,67 @@
+/* Piezas del área Club en el sistema "La etiqueta, con volumen":
+   medallas propias, escala de caras dibujada, diario y comunicados. */
+
+/* ---------- Medalla ---------- */
+.medalla { display: block; flex: none; overflow: visible; }
+/* Las ganadas se estampan: entran grandes, inclinadas a 15°, y asientan */
+.medallaGanada { animation: estampar .46s cubic-bezier(.3, 1.45, .5, 1) both; transform-origin: 50% 66%; }
+@keyframes estampar { from { opacity: 0; transform: scale(1.35) rotate(-15deg); } }
+.medallaNum {
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 16px;
+  font-stretch: 118%; font-variation-settings: "wdth" 118;
+}
+
+/* ---------- Diario con caras dibujadas ---------- */
+.diario { display: flex; flex-direction: column; gap: 12px; }
+.diarioCampo { display: flex; flex-direction: column; gap: 5px; margin: 0; }
+.carasCampo { margin: 0; padding: 0; border: 0; min-width: 0; }
+.carasCampo legend { padding: 0; margin-bottom: 6px; }
+.caras { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.caraBtn {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 6px;
+  border-radius: 12px; background: var(--panel); border: 1px solid var(--line-2); color: var(--muted);
+  transition: color .2s, border-color .2s, background .2s, transform .25s var(--curva);
+}
+.caraBtn span { font-size: 10.5px; }
+.caraBtn:hover { color: var(--etiqueta); border-color: var(--verde-line); }
+.caraOn, .caraOn:hover { color: var(--etiqueta); background: var(--verde-bg); border-color: var(--verde); transform: translateY(-2px); }
+.reglas { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 10px; }
+.reglas label { margin: 0; }
+.reglas b { color: var(--fg); font-weight: 600; float: right; font-size: 11.5px; }
+
+/* ---------- Comunicado de dirección de carrera ---------- */
+.comunicado {
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: 6px; padding: 14px 16px 12px;
+}
+.comHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.comTitulo { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.comNumero {
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+  font-family: var(--f-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.comNumero b { font-size: 22px; color: var(--fg); letter-spacing: -0.02em; text-transform: uppercase; }
+/* Sello de estado con el corte de la H */
+.comSello {
+  flex: none; padding: 3px 12px; font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); border: 1px dashed var(--line-2); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.comSelloOk { color: var(--etiqueta-fg); background: var(--etiqueta); border-color: var(--etiqueta); border-style: solid; }
+.comSelloOk b { font-weight: 600; }
+.comDatos {
+  display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 0; padding-bottom: 9px; border-bottom: 1.5px solid var(--fg);
+  font-family: var(--f-mono); font-size: 11px; font-variant-numeric: tabular-nums;
+}
+.comDatos div { display: flex; gap: 6px; min-width: 0; }
+.comDatos dt { color: var(--muted); letter-spacing: .08em; text-transform: uppercase; font-size: 10px; padding-top: 1px; }
+.comDatos dd { margin: 0; color: var(--fg); min-width: 0; overflow-wrap: anywhere; }
+.comAsunto { display: flex; align-items: baseline; gap: 8px; padding: 8px 0 0; font-weight: 700; font-size: 13.5px; }
+.comCuerpo { padding-top: 10px; min-width: 0; font-size: 13.5px; line-height: 1.55; }
+.comCuerpo textarea { font-size: 13px; line-height: 1.55; }
+.comPie { display: flex; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--line-2); font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .04em; color: var(--muted); }
+
+@media (max-width: 520px) {
+  .comunicado { padding: 12px 12px 10px; }
+  .comHead { flex-direction: column-reverse; }
+  .comNumero b { font-size: 19px; }
+}

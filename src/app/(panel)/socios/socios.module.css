@@ -1,29 +1,256 @@
+/* Padrón de socios, "La etiqueta, con volumen".
+   Tablero = instrumentos (odómetro, bidón del cupo, aguja). Padrón = etiqueta con
+   una fila por socio y su mini-carnet; la ficha crece desde la fila. Lista de
+   espera como grilla de largada. Alta = plantín en duotono cortado por la ola. */
+
+@keyframes subir { from { opacity: 0; transform: translateY(8px); } }
+@keyframes tramo { from { transform: skewX(var(--angulo)) scaleX(0); } }
+@keyframes marca { from { transform: skewX(var(--angulo)) scaleY(0); } }
+
+.pagina { display: flex; flex-direction: column; gap: 18px; }
+/* El encabezado ya trae su aire: la separación la pone el gap */
+.pagina > header :global(.lead) { margin-bottom: 6px; }
+
+/* ---------- Tablero de instrumentos ---------- */
+.tablero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; animation: subir .5s var(--curva) both; }
+.instr {
+  position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; padding: 16px 18px 15px;
+  background: transparent; border: 0; border-left: 1px solid var(--line); color: inherit; text-align: left;
+  transition: background .2s; animation: subir .5s var(--curva) both;
+}
+.instr:first-child { border-left: 0; }
+.instr:hover { background: rgba(20, 25, 20, .025); }
+.instr:focus-visible { outline-offset: -3px; }
+/* El instrumento que está filtrando lleva la barra cortada a 15°, como la pestaña activa */
+.instr::after {
+  content: ""; position: absolute; left: 14px; right: 14px; top: 0; height: 3px; background: var(--etiqueta);
+  transform: skewX(var(--angulo)) scaleX(0); transform-origin: 0 50%; transition: transform .3s var(--curva);
+}
+.instrOn::after { transform: skewX(var(--angulo)) scaleX(1); }
+.instrRot { display: flex; align-items: center; gap: 6px; }
+.instrHint { margin-left: auto; color: var(--fg); opacity: 0; transition: opacity .2s; white-space: nowrap; }
+.instr:hover .instrHint, .instrOn .instrHint { opacity: 1; }
+.instrCuerpo { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 70px; }
+.instrVal { font-size: 46px; }
+.instrInd { display: flex; align-items: flex-end; justify-content: flex-end; flex: 0 1 122px; min-width: 72px; }
+.instrDet { font-size: 12.5px; color: var(--muted); }
+.instrDet b { color: var(--fg); }
+.bidon { width: 60px; }
+
+/* Reparto del semáforo: tres tramos a 15° */
+.reparto { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 122px; }
+.repartoBarra { display: flex; gap: 3px; height: 14px; padding: 0 3px; }
+.repartoBarra i {
+  display: block; min-width: 4px; height: 100%; transform: skewX(var(--angulo)); transform-origin: 0 50%;
+  box-shadow: inset 0 0 0 1px rgba(20, 25, 20, .12); animation: tramo .8s var(--curva) .3s both;
+}
+.repartoBarra i:nth-child(2) { animation-delay: .4s; }
+.repartoBarra i:nth-child(3) { animation-delay: .5s; }
+.repartoNums { display: flex; justify-content: space-between; gap: 4px; font-family: var(--f-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
+.repartoNums b { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.repartoNums b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(20, 25, 20, .2); }
+
+/* Próximos 60 días como una recta, una marca por vencimiento */
+.pista { display: flex; flex-direction: column; gap: 4px; width: 100%; max-width: 122px; }
+.pistaRiel { position: relative; display: block; height: 16px; border-bottom: 2px solid var(--fg); }
+.pistaZona { position: absolute; left: 0; bottom: 0; width: 50%; height: 7px; background: var(--warn-bg); }
+.pistaRiel i {
+  position: absolute; bottom: 0; width: 3px; height: 11px; margin-left: -1.5px; background: var(--celeste);
+  transform: skewX(var(--angulo)); transform-origin: 50% 100%; animation: marca .45s var(--curva) both;
+}
+.pistaRiel i.pistaWarn { height: 13px; background: var(--warn); }
+.pistaRiel i.pistaCrit { height: 15px; background: var(--roja); }
+.pistaEje { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .04em; color: var(--muted); }
+
+/* ---------- Padrón ---------- */
+.padron { min-width: 0; padding: 18px 20px 16px; animation: subir .55s var(--curva) .1s both; }
+.padronHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.padronHead h2 { margin: 3px 0 0; font-size: 24px; font-weight: 900; line-height: 1; }
 .barra { display: flex; gap: 10px; flex-wrap: wrap; }
 .barra input { flex: 1 1 260px; }
 .orden { width: auto !important; flex: 0 0 auto; }
 
-.fila { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
-.pos { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-3); font-family: var(--f-mono); font-size: 12px; flex: none; }
+.filtros { display: flex; gap: 2px; margin: 12px 0 4px; box-shadow: inset 0 -1px 0 var(--line); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.filtro {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; background: none; border: 0;
+  padding: 7px 10px 9px; font-size: 13px; font-weight: 550; color: var(--muted); transition: color .2s;
+}
+.filtro::after {
+  content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 2.5px; background: var(--etiqueta);
+  transform: skewX(var(--angulo)) scaleX(0); transition: transform .3s var(--curva);
+}
+.filtro span { font-family: var(--f-mono); font-size: 10.5px; font-weight: 600; padding: 0 5px; border-radius: 2px; background: var(--panel-2); color: var(--muted); font-variant-numeric: tabular-nums; transition: background .2s, color .2s; }
+.filtro:hover { color: var(--fg); }
+.filtro:focus-visible { outline-offset: -3px; }
+.filtroOn, .filtroOn:hover { color: var(--fg); font-weight: 700; }
+.filtroOn::after { transform: skewX(var(--angulo)) scaleX(1); }
+.filtroOn span { background: var(--etiqueta); color: var(--etiqueta-fg); }
 
+/* La lista se adapta a su propio ancho (container query), no al de la ventana */
+.lista { container: padron / inline-size; min-width: 0; }
+.cabeza, .fila {
+  display: grid; grid-template-columns: 128px minmax(0, 1.5fr) minmax(0, 1fr) 124px 98px 124px 80px 62px;
+  gap: 0 12px; align-items: center;
+}
+.cabeza {
+  padding: 10px 10px 7px; border-bottom: 1.5px solid var(--fg);
+  font-family: var(--f-mono); font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); white-space: nowrap;
+}
+.filas { list-style: none; margin: 0; padding: 0; }
+.filaItem { border-bottom: 1px solid var(--line); }
+.filaBaja > .fila { opacity: .55; }
+.fila {
+  position: relative; width: 100%; min-height: 60px; padding: 9px 10px; background: none; border: 0;
+  color: inherit; font: inherit; text-align: left;
+}
+.fila > :not(.placa), .meta > * { position: relative; z-index: 1; min-width: 0; }
+/* En escritorio el grupo no existe (sus datos son columnas de la grilla) */
+.meta { display: contents; }
+/* La placa es el fondo de la fila y lo que crece hasta ser la ficha */
+.placa { position: absolute; inset: 3px 0; z-index: 0; border-radius: 8px; border: 1px solid transparent; background: transparent; transition: background .2s, border-color .2s; }
+.fila:hover .placa { background: var(--panel-2); border-color: var(--line); }
+.fila:focus-visible { outline: none; }
+.fila:focus-visible .placa { background: var(--panel-2); border-color: var(--verde); box-shadow: 0 0 0 2px var(--verde-bg); }
+.colCarnet { display: flex; }
+
+.colSocio { display: flex; flex-direction: column; gap: 2px; }
+.nombre { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 14px; font-weight: 650; line-height: 1.25; }
+.marcaCuidador, .marcaBaja {
+  display: inline-block; padding: 0 6px; font-family: var(--f-mono); font-size: 9.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; line-height: 16px;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}
+.marcaCuidador { color: var(--violeta); background: color-mix(in srgb, var(--violeta) 12%, var(--panel)); }
+.marcaBaja { color: var(--crit); background: var(--crit-bg); }
+.marcaPausa { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 650; color: var(--azul); }
+.resumen { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.resumenCrit { color: var(--crit); }
+.objetivo { font-size: 12.5px; }
+.colCupo { display: flex; flex-direction: column; gap: 5px; }
+/* El cupo como tubo que se llena, con la punta cortada a 15° */
+.tubo { position: relative; display: block; width: 100%; height: 7px; overflow: hidden; background: var(--panel-3); clip-path: polygon(0 0, 100% 0, calc(100% - 2px) 100%, 0 100%); }
+.tubo i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--verde); clip-path: polygon(0 0, 100% 0, calc(100% - 2px) 100%, 0 100%); }
+.tuboWarn i { background: var(--amarilla); box-shadow: inset 0 0 0 1px rgba(107, 74, 0, .45); }
+.tuboCrit i { background: var(--roja); }
+.cupoTxt { font-family: var(--f-mono); font-size: 11.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cupoTxt span { color: var(--muted); font-weight: 400; }
+.repro { font-family: var(--f-mono); font-size: 11.5px; white-space: nowrap; }
+.cuota { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+.cuota svg { flex: none; }
+.cuotaOk { color: var(--muted); font-weight: 500; }
+.ultimo { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+.ultimoWarn { color: var(--warn); }
+.nivel { font-size: 12.5px; }
+
+@container padron (max-width: 1000px) {
+  .cabeza, .fila { grid-template-columns: 128px minmax(0, 1fr) 124px 98px 124px; }
+  .colObjetivo, .colUltimo, .colNivel { display: none; }
+}
+@container padron (max-width: 640px) {
+  .cabeza { display: none; }
+  .fila {
+    grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "carnet socio" "carnet meta";
+    gap: 6px 12px; padding: 10px 6px;
+  }
+  .colCarnet { grid-area: carnet; align-self: start; }
+  .colSocio { grid-area: socio; }
+  .meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; position: relative; z-index: 1; min-width: 0; }
+  .colCupo { flex: 1 1 104px; flex-direction: row; align-items: center; gap: 8px; }
+  .colCupo .tubo { flex: 1; min-width: 34px; }
+  .colRepro { display: none; }
+  .resumen { white-space: normal; }
+}
+
+.pie { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; }
+.contador { font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; color: var(--muted); }
+.contador b { color: var(--fg); font-weight: 600; }
+
+/* ---------- Lista de espera y renovaciones ---------- */
+.dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.bloque { padding: 18px 20px; }
+
+.grilla { list-style: none; margin: 0; padding: 0; }
+.puesto { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+.puesto:first-child { border-top: 0; }
+/* Puesto en la grilla de largada: chapa cortada a 15° */
+.pos {
+  display: grid; place-items: center; width: 38px; height: 28px; font-size: 17px;
+  background: var(--panel-3); color: var(--fg); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.posOn { background: var(--etiqueta); color: var(--etiqueta-fg); }
+.puestoTexto { min-width: 0; }
+.motivo { display: block; font-size: 11.5px; color: var(--muted); }
+.invitado { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; color: var(--verde); text-decoration: none; white-space: nowrap; }
+.invitado:hover { text-decoration: underline; }
+
+.renovs { list-style: none; margin: 0; padding: 0; }
+.renovs li + li { border-top: 1px solid var(--line); }
 .renov {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px;
-  background: var(--panel-2); border: 1px solid var(--line); text-align: left;
+  display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); margin: 0 -8px; padding: 9px 8px;
+  background: none; border: 0; border-radius: 6px; color: inherit; text-align: left; transition: background .2s;
 }
-.renov:hover { border-color: var(--line-2); }
+.renov:hover { background: var(--panel-2); }
+.renovTexto { flex: 1; min-width: 0; }
+.avisos { display: inline-flex; gap: 3px; flex: none; }
 .aviso {
-  min-width: 26px; height: 22px; padding: 0 5px; border-radius: 4px; display: grid; place-items: center;
-  font-family: var(--f-mono); font-size: 11px; background: var(--panel-3); color: var(--muted); border: 1px solid var(--line-2);
+  display: grid; place-items: center; min-width: 30px; height: 20px; padding: 0 7px;
+  font-family: var(--f-mono); font-size: 10.5px; font-weight: 600; background: var(--panel-3); color: var(--muted);
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
 }
-.avisoOk { background: var(--verde-bg); color: var(--verde); border-color: var(--verde-line); }
+.avisoOk { background: var(--verde); color: #fff; }
 
+/* ---------- Así funciona ---------- */
+.seccionTitulo { margin: 6px 0 12px; }
 .permisos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; font-size: 12px; margin: 10px 0 4px; }
 .padrinos { display: flex; flex-direction: column; gap: 8px; }
-
 .minihoja {
   background: #fff; color: #151715; border: 1px solid var(--line-2); border-radius: 4px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px;
-  font-size: 11px; max-width: 220px; transform: rotate(-1.5deg); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  font-size: 11px; max-width: 220px; transform: rotate(-1.5deg); box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 2px 6px -2px rgba(15, 58, 34, .18);
   margin: 4px 0 14px 4px;
 }
 .minihoja b { font-family: var(--f-display); font-weight: 900; font-style: italic; letter-spacing: 0.01em; }
 .minihoja i { display: block; height: 5px; border-radius: 3px; background: #dcded8; }
 .minihoja :global(.mono) { color: #1f7a45; }
+
+/* ---------- Alta: plantín en duotono verde | texto, separados por la ola ---------- */
+.alta { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); min-height: 184px; overflow: hidden; border-radius: 12px; }
+.altaFoto { min-height: 184px; }
+.altaFoto .altaRot {
+  position: absolute; left: 14px; bottom: 14px; z-index: 2; padding: 4px 13px 4px 10px; color: rgba(243, 241, 234, .92);
+  background: rgba(11, 13, 12, .66); clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+.altaOla { position: absolute; top: 0; right: -1px; z-index: 1; width: 60px; height: 100%; transform: scaleX(-1); }
+.altaOlaH { display: none; position: absolute; left: 0; bottom: -1px; z-index: 1; width: 100%; height: 34px; transform: scaleY(-1); }
+.altaTexto { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; padding: 22px 26px 22px 16px; }
+.altaTexto h2 { margin: 0; font-size: clamp(20px, 2.2vw, 26px); font-weight: 900; line-height: 1.05; }
+.altaAcciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 6px; }
+
+/* ---------- Pantallas chicas ---------- */
+@media (max-width: 1060px) {
+  .tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .instr:nth-child(3) { border-left: 0; }
+  .instr:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 900px) {
+  .dos { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 700px) {
+  .alta { grid-template-columns: minmax(0, 1fr); }
+  .altaFoto { min-height: 160px; }
+  .altaOla { display: none; }
+  .altaOlaH { display: block; }
+  .altaFoto .altaRot { bottom: 38px; }
+  .altaTexto { padding: 14px 18px 20px; }
+}
+@media (max-width: 600px) {
+  .instr { padding: 14px; }
+  .instrVal { font-size: 36px; }
+  .instrCuerpo { flex-direction: column; align-items: flex-start; min-height: 0; }
+  .instrInd { flex: none; width: 100%; justify-content: flex-start; }
+  .instrHint { display: none; }
+  .padron { padding: 16px 14px 14px; }
+  .bloque { padding: 16px; }
+}
+@media (max-width: 480px) {
+  .puesto { grid-template-columns: 40px minmax(0, 1fr); }
+  .puesto > :last-child { grid-column: 2; justify-self: start; }
+}

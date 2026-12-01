@@ -1,36 +1,41 @@
-/* Pasaporte del lote: pantalla suelta, mobile first, con la marca Holistic. */
+/* Pasaporte del lote: pantalla suelta, mobile first. Va en claro (la mitad
+   blanca de la etiqueta) sobre el plástico del bidón: el fondo con grano y
+   la luz de los bordes vienen de globals.css. Las piezas están en
+   src/components/lote/lote.module.css. */
 
-.page { min-height: 100vh; background: #000; color: var(--fg); }
-.franjas { display: flex; height: 8px; position: sticky; top: 0; z-index: 5; }
-.franjas i { flex: 1; }
-.wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+.page { min-height: 100vh; min-height: 100svh; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 14px 14px 48px; display: flex; flex-direction: column; gap: 16px; }
 
+/* Arriba: la H inclinada del isotipo y la letra chica */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.marca { font-family: var(--f-display); font-weight: 800; letter-spacing: .1em; font-size: 22px; text-transform: uppercase; line-height: 1; }
-.marca small { display: block; font-family: var(--f-mono); font-weight: 400; font-size: 10px; letter-spacing: .16em; color: var(--muted); margin-top: 4px; }
+.marca { display: flex; align-items: center; gap: 10px; color: var(--etiqueta); }
+.marca > span {
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118;
+  font-size: 20px; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1; color: var(--fg);
+}
+.marca small {
+  display: block; margin-top: 4px; font-family: var(--f-mono); font-style: normal; font-weight: 500; font-size: 9.5px;
+  letter-spacing: .1em; color: var(--muted); font-stretch: 100%; font-variation-settings: normal;
+}
 
-.hero { border-radius: 16px; padding: 20px 18px; background: linear-gradient(160deg, #121513 0%, #0b0c0b 70%); border: 1px solid var(--line); position: relative; overflow: hidden; }
-.hero::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--gen); }
-.kicker { font-family: var(--f-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.gen { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; font-size: clamp(30px, 9vw, 42px); line-height: 1; margin: 6px 0 8px; color: var(--gen); letter-spacing: .01em; }
-.heroRow { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+/* La vuelta */
+.vuelta { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+.vueltaCab { display: flex; flex-direction: column; gap: 8px; }
+.vueltaRot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.vueltaTitulo {
+  margin: 0; font-size: clamp(30px, 9vw, 56px); font-weight: 900; font-stretch: 125%; font-variation-settings: "wdth" 125;
+  line-height: .92; letter-spacing: -0.02em; text-wrap: balance;
+}
+.vueltaLead { margin: 0; font-size: 14px; color: var(--muted); max-width: 54ch; }
 
-.sec { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-.sec h2 { font-size: 13px; margin-bottom: 10px; }
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.fact { background: var(--panel-2); border-radius: 10px; padding: 10px 12px; }
-.fact b { display: block; font-family: var(--f-mono); font-size: 15px; font-weight: 500; }
+.resto { display: flex; flex-direction: column; gap: 16px; margin-top: 10px; }
+.foot { text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.6; margin: 8px 0 0; }
 
-.cann { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; }
-.cann div { background: var(--panel-2); border-radius: 10px; padding: 10px 4px; }
-.cann b { display: block; font-family: var(--f-display); font-size: 22px; }
-
-.prods { display: flex; flex-wrap: wrap; gap: 6px; }
-.prod { border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; color: #0b0c0b; }
-.semanas { display: flex; gap: 2px; height: 26px; margin-top: 10px; }
-.semanas i { flex: 1; border-radius: 3px; display: flex; flex-direction: column; overflow: hidden; }
-.semanas i span { flex: 1; }
-
-.ok { color: var(--ok); }
-.crit { color: var(--crit); }
-.foot { text-align: center; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
+@media (min-width: 900px) {
+  .wrap { max-width: 1180px; padding: 24px 32px 72px; gap: 22px; }
+  .vuelta { margin-top: 18px; gap: 18px; }
+  /* Laboratorio a la izquierda; nutrición, sello y precinto a la derecha; el QR abajo de punta a punta */
+  .resto { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); align-items: start; gap: 20px; margin-top: 18px; }
+  .resto > :first-child { grid-row: span 3; }
+  .resto > :last-child { grid-column: 1 / -1; }
+}

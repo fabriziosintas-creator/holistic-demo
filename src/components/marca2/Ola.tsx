@@ -3,7 +3,7 @@
 // La ola de la etiqueta del bidón: la curva en S que separa la mitad foto de la
 // mitad blanca. Corta paneles, separa encabezados y puede "respirar" como líquido.
 
-import { useReducedMotion } from "motion/react";
+import { useMedia } from "@/lib/useMedia";
 
 type Sentido = "vertical" | "horizontal";
 
@@ -23,7 +23,8 @@ export function Ola({ sentido = "vertical", color = "currentColor", className, r
   respira?: boolean;
   style?: React.CSSProperties;
 }) {
-  const quieta = useReducedMotion();
+  // useMedia (useSyncExternalStore) hidrata igual que el servidor y después se ajusta: sin desajustes.
+  const quieta = useMedia("(prefers-reduced-motion: reduce)", false);
   const f = FORMAS[sentido];
   return (
     <svg className={className} style={style} viewBox={f.viewBox} preserveAspectRatio="none" aria-hidden="true">

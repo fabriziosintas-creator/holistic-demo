@@ -3,7 +3,7 @@
 // ★ Carpeta de inspección en un clic: arma un documento imprimible con el
 // padrón, los lotes, el stock, los retiros del mes y la documentación de la ONG.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import s from "@/app/(panel)/cumplimiento/cumplimiento.module.css";
 import { GEN, GENETICAS_DISPONIBLES } from "@/lib/data";
 import type { DocOng, Limites } from "@/lib/data/gestion";
@@ -11,6 +11,7 @@ import { HOY, dias, fechaCorta, fmt, horaAhora } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { QR } from "@/components/ui";
 import { huella } from "@/components/gestion/comun";
+import { Sello } from "./Sello";
 
 const PASOS = ["Padrón de socios autorizados", "Lotes y stock por genética", "Retiros del mes", "Documentación de la ONG", "Firmas y código de verificación"];
 
@@ -42,29 +43,75 @@ export function CarpetaBoton({ onAbrir, docs }: { onAbrir: (hora: string) => voi
   };
 
   const conteos = [`${socios.length} socios`, `${lotes.length} lotes`, `${mes.length} retiros`, `${docs.length} documentos`, "Código QR"];
+  const hojas = Math.max(0, paso);
 
   return (
     <div>
       <div className={s.folder}>
-        <div className={s.folderIcon} aria-hidden />
-        <div>
+        <CarpetaDibujo hojas={hojas} referencia={`INSP-${HOY.split("-").join("")}`} />
+        <div style={{ minWidth: 0 }}>
           <p style={{ margin: 0 }}>Un botón arma la carpeta completa para mostrar en cualquier control: padrón de socios autorizados con sus vencimientos, lotes, stock, retiros del mes y documentación de la ONG.</p>
-          <div className="row" style={{ marginTop: 12 }}>
+          <div className="row" style={{ marginTop: 14 }}>
             <button type="button" className="btn green" onClick={armar} disabled={paso >= 0}>{paso >= 0 ? "Armando la carpeta…" : "Armar carpeta de inspección"}</button>
             <span className="muted small">Se imprime o se guarda como PDF.</span>
           </div>
         </div>
       </div>
-      <div className={s.steps}>
+      {/* El índice de la carpeta: cada parte se tilda cuando su hoja entra */}
+      <ol className={s.indice} aria-label="Índice de la carpeta">
         {PASOS.map((p, i) => (
-          <div key={p} className={`${s.step} ${paso > i ? s.done : ""}`}>
-            <i>{paso > i ? "✓" : i + 1}</i>
-            <span>{p}</span>
-            <span className="muted tiny" style={{ marginLeft: "auto" }}>{conteos[i]}</span>
-          </div>
+          <li key={p} className={paso > i ? s.indHecho : undefined}>
+            <span className={s.indN}>{String(i + 1).padStart(2, "0")}</span>
+            <span className={s.indT}>{p}</span>
+            <span className={s.indPuntos} aria-hidden="true" />
+            <span className={s.indC}>{conteos[i]}</span>
+            <span className={s.indTilde}>
+              {paso > i && (
+                <svg viewBox="0 0 12 12" width="12" height="12" role="img" aria-label="Lista">
+                  <path d="M1.8 6.6 4.9 9.6 10.4 2.6" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" />
+                </svg>
+              )}
+            </span>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
+  );
+}
+
+/** La carpeta, en el verde de la etiqueta: las hojas entran de a una a medida que se arma cada parte.
+ *  Con las cinco adentro, el rótulo cierra con la bandera a cuadros. */
+function CarpetaDibujo({ hojas, referencia }: { hojas: number; referencia: string }) {
+  const pat = `cuadros-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const completa = hojas >= PASOS.length;
+  return (
+    <svg viewBox="0 0 132 112" className={s.carpetaSvg} aria-hidden="true">
+      <defs>
+        <pattern id={pat} width="4" height="4" patternUnits="userSpaceOnUse">
+          <rect width="4" height="4" fill="var(--panel)" />
+          <rect width="2" height="2" fill="var(--fg)" />
+          <rect x="2" y="2" width="2" height="2" fill="var(--fg)" />
+        </pattern>
+      </defs>
+      {/* Tapa de atrás, con la solapa */}
+      <path d="M8 18a4 4 0 0 1 4-4h29l7 7h72a4 4 0 0 1 4 4v79a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" fill="var(--etiqueta)" />
+      {PASOS.map((p, i) => (
+        <g key={p} className={s.hoja} style={{ transform: hojas > i ? "none" : "translateY(-26px)", opacity: hojas > i ? 1 : 0 }}>
+          <rect x={17 + i * 3} y={30 - i * 2.4} width="86" height="68" rx="1.5" fill="#fff" stroke="var(--line-2)" strokeWidth=".8" />
+          <rect x={23 + i * 3} y={35 - i * 2.4} width={30 + (i % 2) * 12} height="2.2" fill="var(--fg)" opacity=".7" />
+          <rect x={23 + i * 3} y={40 - i * 2.4} width="52" height="1.4" fill="var(--line-2)" />
+        </g>
+      ))}
+      {/* Tapa de adelante */}
+      <path d="M8 46h116v54a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4Z" fill="var(--etiqueta-2)" />
+      <path d="M8 46h116" stroke="rgba(243,241,234,.18)" strokeWidth="1" />
+      {/* Rótulo pegado en la tapa */}
+      <rect x="32" y="58" width="68" height="34" rx="2" fill="var(--panel)" />
+      <text x="66" y="70.5" textAnchor="middle" fontSize="8" fill="var(--fg)" style={{ fontFamily: "var(--f-display)", fontStyle: "italic", fontWeight: 900, letterSpacing: "-.01em" }}>INSPECCIÓN</text>
+      <text x="66" y="79" textAnchor="middle" fontSize="5.4" fill="var(--muted)" style={{ fontFamily: "var(--f-mono)", letterSpacing: ".4px" }}>{referencia}</text>
+      <text x="66" y="87" textAnchor="middle" fontSize="5" fill="var(--muted)" style={{ fontFamily: "var(--f-mono)", letterSpacing: ".4px" }}>{hojas}/{PASOS.length} PARTES</text>
+      {completa && <rect x="32" y="89" width="68" height="3" fill={`url(#${pat})`} className={s.cuadrosCierre} />}
+    </svg>
   );
 }
 
@@ -238,9 +285,13 @@ export function CarpetaDocumento({ hora, docs, limites, onCerrar }: { hora: stri
         <h2>5. Límites legales configurados</h2>
         <p>El sistema no permite superar estos valores: cupo máximo de {limites.cupoMaxMensual} g por socio por mes, {limites.maxPorRetiro} g por retiro, {limites.plantasPorSala} plantas por sala y {fmt(limites.stockMaxSede)} g de stock en la sede. Cada acción queda en el registro inalterable con usuario, fecha y hora.</p>
 
-        <div className={s.firmas}>
-          <div>Laura P. · Presidenta</div>
-          <div>Carla D. · Tesorera</div>
+        <div className={s.firmasZona}>
+          <div className={s.firmas}>
+            <div>Laura P. · Presidenta</div>
+            <div>Carla D. · Tesorera</div>
+          </div>
+          {/* El sello de la asociación, apoyado al lado de las firmas */}
+          <Sello forma="redondo" texto="Emitida" tono="ok" arriba="Carpeta" abajo={fechaCorta(HOY)} semilla={`carpeta-${codigo}`} ancho={100} etiqueta={`Sello de la asociación: carpeta emitida el ${fechaCorta(HOY)}, código ${codigo}`} />
         </div>
         <p className="muted" style={{ marginTop: 18, fontSize: 10.5 }}>Documento generado automáticamente por el sistema Holistic. Código de verificación {codigo}. Prototipo con datos de ejemplo.</p>
       </article>

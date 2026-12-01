@@ -1,18 +1,29 @@
 "use client";
 
+// Alta de socio como trámite de licencia: cada paso es una sección del formulario,
+// el avance se llena como líquido en el tubo y el último paso emite el carnet.
+
+import { motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from "react";
-import { Avatar, CarnetDigital } from "@/components/club/piezas";
+import { Bandera, type TipoBandera } from "@/components/carrera";
+import { MiniCarnet } from "@/components/club/FichaSocio";
+import { CarnetDigital } from "@/components/club/piezas";
 import { marcarEnviado } from "@/components/club/useClub";
-import { AlertBox, IdeaTag, PageHead, Pill } from "@/components/ui";
+import { Icono } from "@/components/Icono";
+import { BarraLiquida } from "@/components/marca2/Instrumentos";
+import { Ola } from "@/components/marca2/Ola";
+import { AlertBox, IdeaTag, PageHead } from "@/components/ui";
 import { GENETICAS_DISPONIBLES, OBJETIVOS, type Objetivo, type Socio } from "@/lib/data";
-import { LISTA_ESPERA, firma, ordenarEspera } from "@/lib/data/club";
+import { LISTA_ESPERA, firma, ordenarEspera, semaforo } from "@/lib/data/club";
 import { HOY, dias, fechaCorta, horaAhora } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import css from "./alta.module.css";
 
 type Paso = 0 | 1 | 2 | 3 | 4;
 const PASOS = ["DNI", "REPROCANN", "Consentimientos", "Padrino", "Aprobación"];
+// Cada paso es una sección del formulario de la licencia
+const SECCIONES = ["Identidad", "Autorización REPROCANN", "Consentimientos", "Padrinazgo y perfil", "Aprobación"];
 
 interface Dni { nombre: string; apellido: string; dni: string; nacimiento: string; domicilio: string }
 interface Repro { titular: string; dni: string; numero: string; vence: string; modalidad: string; cupo: number; medico: string }
@@ -114,6 +125,13 @@ export default function AltaPage() {
   const coincidencias = busca.trim().length >= 2 ? st.socios.filter((s) => s.nombre.toLowerCase().includes(busca.toLowerCase()) || String(s.n).includes(busca)).slice(0, 5) : [];
   const numero = Math.max(1500, ...st.socios.map((s) => s.n)) + 1;
 
+  // Avance del trámite: los pasos hechos más lo que va del actual (la lectura, las firmas…)
+  const reproMal = ocrRepro.estado === "listo" && !validado;
+  const firmas = DOCS.filter((d) => acepta[d.id]).length + (firmado ? 1 : 0);
+  const parcial = [ocrDni.prog / 100, (ocrRepro.prog / 100) * (reproMal ? 0.6 : 1), firmas / (DOCS.length + 1), padrinoSocio ? 1 : 0.6, 0.6][paso];
+  const avance = nuevo ? 1 : (paso + parcial) / PASOS.length;
+  const pct = Math.round(avance * 100);
+
   const aprobar = () => {
     const fav = GENETICAS_DISPONIBLES.find((g) => g.objetivos.includes(objetivo))?.id ?? "northern";
     const s: Socio = {
@@ -129,6 +147,9 @@ export default function AltaPage() {
   };
 
   const dur = duracion !== null ? `${Math.floor(duracion / 60000)} min ${Math.round((duracion % 60000) / 1000)} s` : null;
+  const estadoTramite: { bandera: TipoBandera; texto: string } = nuevo
+    ? { bandera: "cuadros", texto: "Aprobado" }
+    : paso === 4 ? { bandera: "amarilla", texto: "Para aprobar" } : { bandera: "azul", texto: "Se está completando" };
 
   return (
     <>
@@ -141,173 +162,226 @@ export default function AltaPage() {
       </div>
 
       <div className={css.wizard}>
-        <div className={css.cel}>
-          <div className={css.stepper}>
-            {PASOS.map((p, i) => (
-              <button key={p} type="button" className={`${css.step} ${i === paso ? css.stepOn : ""} ${i < paso || nuevo ? css.stepOk : ""}`} disabled={!!nuevo || i > paso} onClick={() => setPaso(i as Paso)}>
-                <span>{i < paso || nuevo ? "✓" : i + 1}</span>
-                <small>{p}</small>
-              </button>
-            ))}
-          </div>
+        {/* ---------- El trámite: una etiqueta con la banda verde y la ola, como el carnet ---------- */}
+        <section className={`etq ${css.tramite}`} aria-label="Trámite de licencia del aspirante">
+          <header className={css.tramiteHead}>
+            <span className={css.marca}>Holistic<sup>®</sup></span>
+            <span className={css.tramiteN}>Trámite de licencia<br />Solicitud N° {nuevo?.n ?? numero}</span>
+            <Ola className={css.tramiteOla} sentido="horizontal" color="var(--panel)" respira={false} />
+          </header>
 
-          {paso === 0 && (
-            <div className="stack">
-              <h3>Sacale una foto a tu DNI</h3>
-              <p className="small muted" style={{ margin: 0 }}>De frente, con buena luz. El sistema lee los datos solo.</p>
-              <Captura estado={ocrDni.estado} foto={ocrDni.foto} prog={ocrDni.prog} tipo="dni" onArchivo={(e) => elegirFoto(e, "dni")} onEjemplo={() => ejemplo("dni")} />
-              {ocrDni.estado !== "vacio" && (
-                <div className={css.campos}>
-                  <Campo label="Nombre" visible={ocrDni.visible(0)} value={dni.nombre} onChange={(v) => setDni({ ...dni, nombre: v })} editable={ocrDni.estado === "listo"} />
-                  <Campo label="Apellido" visible={ocrDni.visible(1)} value={dni.apellido} onChange={(v) => setDni({ ...dni, apellido: v })} editable={ocrDni.estado === "listo"} />
-                  <Campo label="DNI" visible={ocrDni.visible(2)} value={dni.dni} onChange={(v) => setDni({ ...dni, dni: v })} editable={ocrDni.estado === "listo"} />
-                  <Campo label="Nacimiento" visible={ocrDni.visible(3)} value={fechaCorta(dni.nacimiento)} editable={false} />
-                  <Campo label="Domicilio" visible={ocrDni.visible(4)} value={dni.domicilio} onChange={(v) => setDni({ ...dni, domicilio: v })} editable={ocrDni.estado === "listo"} />
-                </div>
-              )}
-            </div>
-          )}
-
-          {paso === 1 && (
-            <div className="stack">
-              <h3>Ahora tu REPROCANN</h3>
-              <p className="small muted" style={{ margin: 0 }}>La constancia en PDF o una foto. Validamos que coincida con tu DNI.</p>
-              <Captura estado={ocrRepro.estado} foto={ocrRepro.foto} prog={ocrRepro.prog} tipo="repro" onArchivo={(e) => elegirFoto(e, "repro")} onEjemplo={() => ejemplo("repro")} />
-              {ocrRepro.estado !== "vacio" && (
-                <div className={css.campos}>
-                  <Campo label="Titular" visible={ocrRepro.visible(0)} value={repro.titular} onChange={(v) => setRepro({ ...repro, titular: v })} editable={ocrRepro.estado === "listo"} />
-                  <Campo label="DNI" visible={ocrRepro.visible(1)} value={repro.dni} onChange={(v) => setRepro({ ...repro, dni: v })} editable={ocrRepro.estado === "listo"} />
-                  <Campo label="N° de autorización" visible={ocrRepro.visible(2)} value={repro.numero} editable={false} />
-                  <Campo label="Vigente hasta" visible={ocrRepro.visible(3)} value={fechaCorta(repro.vence)} editable={false} />
-                  <Campo label="Modalidad" visible={ocrRepro.visible(4)} value={repro.modalidad} editable={false} />
-                  <Campo label="Cupo mensual" visible={ocrRepro.visible(5)} value={`${repro.cupo} g`} editable={false} />
-                  <Campo label="Médico" visible={ocrRepro.visible(6)} value={repro.medico} editable={false} />
-                </div>
-              )}
-              {ocrRepro.estado === "listo" && (
-                <div className="stack tight">
-                  {checks.map((c) => <div key={c.texto} className={`small ${c.ok ? "ok-text" : "crit-text"}`}>{c.ok ? "✓" : "✕"} {c.texto}</div>)}
-                  <div className="row" style={{ marginTop: 4 }}>
-                    {validado ? (
-                      <button type="button" className="btn ghost sm" onClick={() => setRepro({ ...repro, dni: "3•.•••.847" })}>Probar con un DNI que no coincide</button>
-                    ) : (
-                      <button type="button" className="btn ghost sm" onClick={() => setRepro(OCR_REPRO)}>Volver a leer la foto</button>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-
-          {paso === 2 && (
-            <div className="stack">
-              <h3>Leé y firmá</h3>
-              {DOCS.map((d) => (
-                <div key={d.id} className={css.doc}>
-                  <div className="row between nowrap">
-                    <label className="row nowrap" style={{ margin: 0, gap: 8, color: "var(--fg)" }}>
-                      <input type="checkbox" checked={!!acepta[d.id]} onChange={(e) => setAcepta({ ...acepta, [d.id]: e.target.checked })} />
-                      <span className="small"><b>{d.titulo}</b></span>
-                    </label>
-                    <button type="button" className="btn ghost sm" onClick={() => setAbierto(abierto === d.id ? null : d.id)}>{abierto === d.id ? "Cerrar" : "Leer"}</button>
-                  </div>
-                  {abierto === d.id && <p className="small muted" style={{ margin: "8px 0 0" }}>{d.texto}</p>}
-                </div>
-              ))}
-              <label className="row nowrap" style={{ margin: 0, gap: 8, color: "var(--fg)" }}>
-                <input type="checkbox" checked={compartir} onChange={(e) => setCompartir(e.target.checked)} />
-                <span className="small">Opcional: sumar mi diario de bienestar, anónimo, a las estadísticas del club</span>
-              </label>
-              <div>
-                <div className="row between" style={{ marginBottom: 4 }}>
-                  <span className="small muted">Firmá con el dedo</span>
-                  {firmado && <span className="tiny ok-text">✓ Firma registrada</span>}
-                </div>
-                <Firma onFirmar={() => setFirmado(true)} onBorrar={() => setFirmado(false)} />
+          <div className={css.cuerpo}>
+            <div className={css.progreso}>
+              <div className={css.progresoTop}>
+                <span className="rotulo">{nuevo ? "Trámite completo" : `Paso ${paso + 1} de ${PASOS.length} · ${PASOS[paso]}`}</span>
+                <span className={`numero ${css.progresoPct}`}>{pct}<small>%</small></span>
               </div>
+              <BarraLiquida valor={avance} color={reproMal && paso === 1 ? "var(--roja)" : "var(--verde)"} titulo={`Avance del trámite: ${pct}%`} alto={12} />
+              <ol className={css.pasos}>
+                {PASOS.map((p, i) => {
+                  const hecho = i < paso || !!nuevo;
+                  const actual = i === paso && !nuevo;
+                  return (
+                    <li key={p}>
+                      <button type="button" className={`${css.paso} ${actual ? css.pasoOn : ""} ${hecho ? css.pasoOk : ""}`} disabled={!!nuevo || i > paso} onClick={() => setPaso(i as Paso)} aria-current={actual ? "step" : undefined} aria-label={`Paso ${i + 1}: ${p}${hecho ? ", hecho" : ""}`}>
+                        <span className={css.pasoN}>{hecho ? <Icono nombre="check" size={13} /> : i + 1}</span>
+                        <small>{p}</small>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
             </div>
-          )}
 
-          {paso === 3 && (
-            <div className="stack">
-              <div className="row between">
-                <h3 style={{ margin: 0 }}>¿Te recomendó un socio?</h3>
-                <IdeaTag>Padrinazgo de nuevos socios</IdeaTag>
+            {paso === 0 && (
+              <div className={css.seccion}>
+                <span className={css.seccionRot}>Sección 1 · {SECCIONES[0]}</span>
+                <h3 className={`titulo-largada ${css.titulo}`}>Sacale una foto a tu DNI</h3>
+                <p className={css.bajada}>De frente, con buena luz. El sistema lee los datos solo.</p>
+                <Captura estado={ocrDni.estado} foto={ocrDni.foto} prog={ocrDni.prog} tipo="dni" onArchivo={(e) => elegirFoto(e, "dni")} onEjemplo={() => ejemplo("dni")} />
+                {ocrDni.estado !== "vacio" && (
+                  <div className={css.campos}>
+                    <Campo label="Nombre" visible={ocrDni.visible(0)} value={dni.nombre} onChange={(v) => setDni({ ...dni, nombre: v })} editable={ocrDni.estado === "listo"} />
+                    <Campo label="Apellido" visible={ocrDni.visible(1)} value={dni.apellido} onChange={(v) => setDni({ ...dni, apellido: v })} editable={ocrDni.estado === "listo"} />
+                    <Campo label="DNI" visible={ocrDni.visible(2)} value={dni.dni} onChange={(v) => setDni({ ...dni, dni: v })} editable={ocrDni.estado === "listo"} />
+                    <Campo label="Nacimiento" visible={ocrDni.visible(3)} value={fechaCorta(dni.nacimiento)} editable={false} />
+                    <Campo label="Domicilio" visible={ocrDni.visible(4)} value={dni.domicilio} onChange={(v) => setDni({ ...dni, domicilio: v })} editable={ocrDni.estado === "listo"} />
+                  </div>
+                )}
               </div>
-              <p className="small muted" style={{ margin: 0 }}>Opcional. Tu padrino recibe un aviso para avalarte y suma puntos cuando estés activo.</p>
-              {padrinoSocio ? (
-                <div className={css.doc}>
-                  <div className="row between">
-                    <span className="row nowrap" style={{ gap: 8 }}><Avatar nombre={padrinoSocio.nombre} n={padrinoSocio.n} size={30} /><span className="small"><b>{padrinoSocio.nombre}</b> #{padrinoSocio.n} te avala</span></span>
+            )}
+
+            {paso === 1 && (
+              <div className={css.seccion}>
+                <span className={css.seccionRot}>Sección 2 · {SECCIONES[1]}</span>
+                <h3 className={`titulo-largada ${css.titulo}`}>Ahora tu REPROCANN</h3>
+                <p className={css.bajada}>La constancia en PDF o una foto. Validamos que coincida con tu DNI.</p>
+                <Captura estado={ocrRepro.estado} foto={ocrRepro.foto} prog={ocrRepro.prog} tipo="repro" onArchivo={(e) => elegirFoto(e, "repro")} onEjemplo={() => ejemplo("repro")} />
+                {ocrRepro.estado !== "vacio" && (
+                  <div className={css.campos}>
+                    <Campo label="Titular" visible={ocrRepro.visible(0)} value={repro.titular} onChange={(v) => setRepro({ ...repro, titular: v })} editable={ocrRepro.estado === "listo"} />
+                    <Campo label="DNI" visible={ocrRepro.visible(1)} value={repro.dni} onChange={(v) => setRepro({ ...repro, dni: v })} editable={ocrRepro.estado === "listo"} />
+                    <Campo label="N° de autorización" visible={ocrRepro.visible(2)} value={repro.numero} editable={false} />
+                    <Campo label="Vigente hasta" visible={ocrRepro.visible(3)} value={fechaCorta(repro.vence)} editable={false} />
+                    <Campo label="Modalidad" visible={ocrRepro.visible(4)} value={repro.modalidad} editable={false} />
+                    <Campo label="Cupo mensual" visible={ocrRepro.visible(5)} value={`${repro.cupo} g`} editable={false} />
+                    <Campo label="Médico" visible={ocrRepro.visible(6)} value={repro.medico} editable={false} />
+                  </div>
+                )}
+                {ocrRepro.estado === "listo" && (
+                  <div className="stack tight">
+                    <ul className={css.checks}>
+                      {checks.map((c) => (
+                        <li key={c.texto} className={c.ok ? css.checkOk : css.checkMal}>
+                          <Marca ok={c.ok} />
+                          <span>{c.texto}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="row" style={{ marginTop: 4 }}>
+                      {validado ? (
+                        <button type="button" className="btn ghost sm" onClick={() => setRepro({ ...repro, dni: "3•.•••.847" })}>Probar con un DNI que no coincide</button>
+                      ) : (
+                        <button type="button" className="btn ghost sm" onClick={() => setRepro(OCR_REPRO)}>Volver a leer la foto</button>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {paso === 2 && (
+              <div className={css.seccion}>
+                <span className={css.seccionRot}>Sección 3 · {SECCIONES[2]}</span>
+                <h3 className={`titulo-largada ${css.titulo}`}>Leé y firmá</h3>
+                {DOCS.map((d, i) => (
+                  <div key={d.id} className={`${css.doc} ${acepta[d.id] ? css.docOk : ""}`}>
+                    <div className={css.docFila}>
+                      <label className={css.docCheck}>
+                        <input type="checkbox" checked={!!acepta[d.id]} onChange={(e) => setAcepta({ ...acepta, [d.id]: e.target.checked })} />
+                        <span>
+                          <span className={css.docN}>Documento {i + 1} de {DOCS.length}</span>
+                          <b>{d.titulo}</b>
+                        </span>
+                      </label>
+                      <button type="button" className="btn ghost sm" aria-expanded={abierto === d.id} onClick={() => setAbierto(abierto === d.id ? null : d.id)}>{abierto === d.id ? "Cerrar" : "Leer"}</button>
+                    </div>
+                    {abierto === d.id && <p className={css.docTexto}>{d.texto}</p>}
+                  </div>
+                ))}
+                <label className={css.opcional}>
+                  <input type="checkbox" checked={compartir} onChange={(e) => setCompartir(e.target.checked)} />
+                  <span>Opcional: sumar mi diario de bienestar, anónimo, a las estadísticas del club</span>
+                </label>
+                <div>
+                  <div className={css.firmaTop}>
+                    <span className="rotulo">Firmá con el dedo</span>
+                    {firmado && <span className={css.firmaOk}><Icono nombre="check" size={13} />Firma registrada</span>}
+                  </div>
+                  <Firma onFirmar={() => setFirmado(true)} onBorrar={() => setFirmado(false)} />
+                </div>
+              </div>
+            )}
+
+            {paso === 3 && (
+              <div className={css.seccion}>
+                <span className={css.seccionRot}>Sección 4 · {SECCIONES[3]}</span>
+                <div className="row between">
+                  <h3 className={`titulo-largada ${css.titulo}`}>¿Te recomendó un socio?</h3>
+                  <IdeaTag>Padrinazgo de nuevos socios</IdeaTag>
+                </div>
+                <p className={css.bajada}>Opcional. Tu padrino recibe un aviso para avalarte y suma puntos cuando estés activo.</p>
+                {padrinoSocio ? (
+                  <div className={css.avalado}>
+                    <span className={css.avaladoSocio}>
+                      <MiniCarnet socio={padrinoSocio} luz={semaforo(padrinoSocio).luz} />
+                      <span className="small"><b>{padrinoSocio.nombre}</b> te avala<span className={css.avaladoOk}><Icono nombre="check" size={12} />Aval confirmado desde su app</span></span>
+                    </span>
                     <button type="button" className="btn ghost sm" onClick={() => setPadrino(null)}>Quitar</button>
                   </div>
-                  <div className="tiny ok-text" style={{ marginTop: 6 }}>✓ Aval confirmado desde su app</div>
-                </div>
-              ) : (
-                <>
-                  <input type="search" placeholder="Buscá por nombre o número de socio" value={busca} onChange={(e) => setBusca(e.target.value)} />
-                  <div className="stack tight">
-                    {coincidencias.map((s) => (
-                      <button key={s.n} type="button" className={css.opcion} onClick={() => { setPadrino(s.n); setBusca(""); st.toast(`Aviso enviado a ${s.nombre} para que te avale`); }}>
-                        <Avatar nombre={s.nombre} n={s.n} size={26} /><span className="small">{s.nombre} <span className="mono muted">#{s.n}</span></span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-              <div className="divider" style={{ margin: "4px 0" }} />
-              <h3 style={{ margin: 0 }}>Contanos qué buscás</h3>
-              <div className="chips">{OBJETIVOS.map((o) => <button key={o} type="button" className={`chip ${objetivo === o ? "on" : ""}`} onClick={() => setObjetivo(o)}>{o}</button>)}</div>
-              <label className="row nowrap" style={{ margin: 0, gap: 8, color: "var(--fg)" }}>
-                <input type="checkbox" checked={cultiva} onChange={(e) => setCultiva(e.target.checked)} />
-                <span className="small">Cultivo en casa (te mandamos tu plan de nutrición Holistic)</span>
-              </label>
-            </div>
-          )}
-
-          {paso === 4 && !nuevo && (
-            <div className="stack">
-              <h3>¡Listo, {dni.nombre}!</h3>
-              <p className="small muted" style={{ margin: 0 }}>Tu ficha quedó completa. La comisión directiva la revisa y te avisamos por WhatsApp. Suele tardar menos de un día.</p>
-              <div className={css.espera}>
-                <span className={css.reloj} />
-                <span className="small">Esperando aprobación de la directiva</span>
+                ) : (
+                  <>
+                    <input type="search" placeholder="Buscá por nombre o número de socio" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar padrino" />
+                    <div className="stack tight">
+                      {coincidencias.map((s) => (
+                        <button key={s.n} type="button" className={css.opcion} onClick={() => { setPadrino(s.n); setBusca(""); st.toast(`Aviso enviado a ${s.nombre} para que te avale`); }}>
+                          <MiniCarnet socio={s} luz={semaforo(s).luz} /><span className="small">{s.nombre}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
+                <span className={css.seccionRot}>Tu perfil</span>
+                <h3 className={css.titulo}>Contanos qué buscás</h3>
+                <div className="chips">{OBJETIVOS.map((o) => <button key={o} type="button" aria-pressed={objetivo === o} className={`chip ${objetivo === o ? "on" : ""}`} onClick={() => setObjetivo(o)}>{o}</button>)}</div>
+                <label className={css.opcional}>
+                  <input type="checkbox" checked={cultiva} onChange={(e) => setCultiva(e.target.checked)} />
+                  <span>Cultivo en casa (te mandamos tu plan de nutrición Holistic)</span>
+                </label>
               </div>
-              <p className="tiny muted" style={{ margin: 0 }}>A la derecha está lo que ve la directiva. Aprobá desde ahí.</p>
-            </div>
-          )}
+            )}
 
-          {nuevo && (
-            <div className="stack">
-              <h3>¡Bienvenida al club, {dni.nombre}!</h3>
-              <p className="small muted" style={{ margin: 0 }}>Este es tu carnet. Ya está en tu celular y en tu billetera.</p>
-              <CarnetDigital socio={nuevo} compact wallet qrSize={96} />
-              <div><IdeaTag>Carnet digital con QR dinámico</IdeaTag></div>
-            </div>
-          )}
+            {paso === 4 && !nuevo && (
+              <div className={css.seccion}>
+                <span className={css.seccionRot}>Sección 5 · {SECCIONES[4]}</span>
+                <h3 className={`titulo-largada ${css.titulo}`}>¡Listo, {dni.nombre}!</h3>
+                <p className={css.bajada}>Tu ficha quedó completa. La comisión directiva la revisa y te avisamos por WhatsApp. Suele tardar menos de un día.</p>
+                {/* Luces de largada en rojo: se espera la luz verde de la directiva */}
+                <div className={css.espera}>
+                  <Largada estado="roja" />
+                  <span className="small">Esperando aprobación de la directiva</span>
+                </div>
+                <p className="tiny muted" style={{ margin: 0 }}>A la derecha está lo que ve la directiva. Aprobá desde ahí.</p>
+              </div>
+            )}
 
-          {!nuevo && paso < 4 && (
-            <div className={css.nav}>
-              <button type="button" className="btn ghost" disabled={paso === 0} onClick={() => setPaso((paso - 1) as Paso)}>Atrás</button>
-              <button type="button" className="btn green" disabled={!puede[paso]} onClick={() => setPaso((paso + 1) as Paso)}>
-                {paso === 3 ? "Enviar mi solicitud" : puede[paso] ? "Siguiente" : paso === 2 ? "Aceptá y firmá" : paso === 1 && ocrRepro.estado === "listo" ? "Revisá los datos" : "Subí la foto"}
-              </button>
-            </div>
-          )}
-        </div>
+            {nuevo && (
+              <div className={css.seccion}>
+                <span className={css.seccionRot}>Licencia emitida · {fechaCorta(HOY)}</span>
+                <h3 className={`titulo-largada ${css.titulo}`}>¡Bienvenida al club, {dni.nombre}!</h3>
+                <p className={css.bajada}>Este es tu carnet. Ya está en tu celular y en tu billetera.</p>
+                {/* El carnet sale por la ranura, como una licencia recién impresa */}
+                <div className={css.emisora}>
+                  <span className={css.ranura} aria-hidden="true" />
+                  <motion.div className={css.emitido} initial={{ y: -90, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.75, ease: [0.2, 0.8, 0.2, 1], delay: 0.25 }}>
+                    <CarnetDigital socio={nuevo} compact wallet qrSize={96} />
+                  </motion.div>
+                </div>
+                <div className={css.emitidaPie}>
+                  <Bandera tipo="cuadros" size={16} />
+                  <span className="rotulo">Licencia N° {nuevo.n} activa · nivel Semilla</span>
+                </div>
+                <div><IdeaTag>Carnet digital con QR dinámico</IdeaTag></div>
+              </div>
+            )}
 
+            {!nuevo && paso < 4 && (
+              <div className={css.nav}>
+                <button type="button" className="btn ghost" disabled={paso === 0} onClick={() => setPaso((paso - 1) as Paso)}>Atrás</button>
+                <button type="button" className="btn green" disabled={!puede[paso]} onClick={() => setPaso((paso + 1) as Paso)}>
+                  {paso === 3 ? "Enviar mi solicitud" : puede[paso] ? "Siguiente" : paso === 2 ? "Aceptá y firmá" : paso === 1 && ocrRepro.estado === "listo" ? "Revisá los datos" : "Subí la foto"}
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* ---------- Lo que ve la directiva ---------- */}
         <div className="stack">
-          <div className="card">
-            <div className="card-head">
-              <h2>Lo que ve la directiva</h2>
-              {nuevo ? <Pill tone="ok">Aprobado</Pill> : paso === 4 ? <Pill tone="warn">Para aprobar</Pill> : <Pill tone="info">Se está completando</Pill>}
+          <section className={`etq ${css.directiva}`} aria-labelledby="directiva-titulo">
+            <div className={css.directivaHead}>
+              <div>
+                <span className="rotulo">Comisión directiva · revisión</span>
+                <h2 id="directiva-titulo">Lo que ve la directiva</h2>
+              </div>
+              <span className={css.estadoTramite}><Bandera tipo={estadoTramite.bandera} size={18} />{estadoTramite.texto}</span>
             </div>
             <div className={css.ficha}>
               <div className={css.miniaturas}>
                 <Miniatura titulo="DNI" foto={ocrDni.foto} tipo="dni" estado={ocrDni.estado} />
                 <Miniatura titulo="REPROCANN" foto={ocrRepro.foto} tipo="repro" estado={ocrRepro.estado} />
               </div>
-              <div className="stack tight" style={{ minWidth: 0 }}>
+              <dl className={css.datos}>
                 {[
                   ["Aspirante", ocrDni.estado === "listo" ? `${dni.nombre} ${dni.apellido}` : "—"],
                   ["Edad", ocrDni.estado === "listo" ? `${edad} años` : "—"],
@@ -317,19 +391,21 @@ export default function AltaPage() {
                   ["Padrino", padrinoSocio ? `${padrinoSocio.nombre} #${padrinoSocio.n}` : "Sin padrino"],
                   ["Origen", `Lista de espera, puesto 1 · ${ASPIRANTE.motivo}`],
                 ].map(([k, v]) => (
-                  <div key={k} className="sensor"><span className="tiny muted">{k}</span><span className="small" style={{ textAlign: "right" }}>{v}</span></div>
+                  <div key={k}><dt className="rotulo">{k}</dt><dd>{v}</dd></div>
                 ))}
-              </div>
+              </dl>
             </div>
-            <div className="divider" />
-            <div className="grid g3" style={{ gap: 8 }}>
-              <Estado ok={ocrDni.estado === "listo" && ocrRepro.estado === "listo"} texto="Datos leídos por OCR" />
-              <Estado ok={ocrRepro.estado === "listo" && validado} mal={ocrRepro.estado === "listo" && !validado} texto="DNI y REPROCANN coinciden" />
-              <Estado ok={consentOk} texto="3 documentos firmados" />
-            </div>
-            {ocrRepro.estado === "listo" && !validado && <div style={{ marginTop: 10 }}><AlertBox tone="crit" title="La validación encontró diferencias">{checks.filter((c) => !c.ok).map((c) => c.texto).join(". ")}.</AlertBox></div>}
-            <div className="row between" style={{ marginTop: 14 }}>
-              <span className="small muted">{nuevo ? `Aprobado por ${st.usuario} · socio #${nuevo.n}` : `Aprueba ${st.usuario} y se le asigna el número ${numero}`}</span>
+            <ul className={css.controles}>
+              <Control ok={ocrDni.estado === "listo" && ocrRepro.estado === "listo"} texto="Datos leídos por OCR" />
+              <Control ok={ocrRepro.estado === "listo" && validado} mal={reproMal} texto="DNI y REPROCANN coinciden" />
+              <Control ok={consentOk} texto="3 documentos firmados" />
+            </ul>
+            {reproMal && <div style={{ marginTop: 10 }}><AlertBox tone="crit" title="La validación encontró diferencias">{checks.filter((c) => !c.ok).map((c) => c.texto).join(". ")}.</AlertBox></div>}
+            <div className={css.aprobar}>
+              <span className={css.aprobarTxt}>
+                <Largada estado={nuevo ? "verde" : paso === 4 ? "roja" : "apagada"} />
+                <span className="small muted">{nuevo ? `Aprobado por ${st.usuario} · socio #${nuevo.n}` : `Aprueba ${st.usuario} y se le asigna el número ${numero}`}</span>
+              </span>
               {nuevo ? (
                 <div className="row">
                   <Link href={`/socios?n=${nuevo.n}`} className="btn ghost sm">Ver su ficha</Link>
@@ -339,7 +415,7 @@ export default function AltaPage() {
                 <button type="button" className="btn green" disabled={paso !== 4 || !validado || !consentOk} onClick={aprobar}>Aprobar con un toque</button>
               )}
             </div>
-          </div>
+          </section>
 
           {nuevo && (
             <AlertBox tone="ok" title={`Alta completa${dur ? ` en ${dur}` : ""}`}>
@@ -347,17 +423,17 @@ export default function AltaPage() {
             </AlertBox>
           )}
 
-          <div className="card flat">
+          <section className="card">
             <h2>Así llega el aspirante</h2>
             <div className="row nowrap" style={{ gap: 14, alignItems: "flex-start" }}>
               <div className={css.qrLink}>
-                <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+                <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
               </div>
               <div className="small muted">
                 El sistema le manda por WhatsApp el link del alta cuando se libera su lugar en la lista de espera. Lo completa desde el celular en 5 minutos. Firma: <span className="mono">{firma(`${dni.dni}${HOY}`)}</span>.
               </div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </>
@@ -366,27 +442,51 @@ export default function AltaPage() {
 
 /* ---------------- Piezas ---------------- */
 
+/** Cinco luces de largada: apagadas mientras se completa, rojas esperando a la directiva, verdes al aprobar. */
+function Largada({ estado }: { estado: "apagada" | "roja" | "verde" }) {
+  const texto = estado === "verde" ? "Luz verde: alta aprobada" : estado === "roja" ? "Luces rojas: esperando la aprobación" : "Luces apagadas: el trámite se está completando";
+  const clase = estado === "verde" ? css.largadaVerde : estado === "roja" ? css.largadaRoja : "";
+  return (
+    <span className={`${css.largada} ${clase}`} role="img" aria-label={texto}>
+      <i /><i /><i /><i /><i />
+    </span>
+  );
+}
+
+/** Tilde o cruz del set propio (trazo 1.75, puntas rectas). */
+function Marca({ ok }: { ok: boolean }) {
+  return ok ? (
+    <Icono nombre="check" size={15} />
+  ) : (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>
+  );
+}
+
 function Captura({ estado, foto, prog, tipo, onArchivo, onEjemplo }: { estado: EstadoOCR; foto: string | null; prog: number; tipo: "dni" | "repro"; onArchivo: (e: React.ChangeEvent<HTMLInputElement>) => void; onEjemplo: () => void }) {
   return (
     <div className={css.captura}>
-      {foto ? (
-        <div className={css.fotoWrap}>
-          {foto === "ejemplo" ? <DocMock tipo={tipo} /> : (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={foto} alt="Foto subida" className={css.foto} />
-          )}
-          {estado === "leyendo" && <div className={css.scan} />}
-          <div className={css.ocrBar}>
-            <span>{estado === "leyendo" ? "Leyendo…" : "✓ Datos leídos"}</span>
-            <span className="mono">{prog}%</span>
-          </div>
-        </div>
-      ) : (
-        <div className={css.vacio}>
-          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
-          <span className="small muted">{tipo === "dni" ? "Frente del DNI" : "Constancia REPROCANN"}</span>
-        </div>
-      )}
+      {/* Visor de cámara: esquinas de encuadre y, mientras lee, la línea láser que barre */}
+      <div className={css.visor}>
+        <span className={css.esquinas} aria-hidden="true"><i /><i /><i /><i /></span>
+        {foto ? (
+          <>
+            {foto === "ejemplo" ? <DocMock tipo={tipo} /> : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={foto} alt="Foto subida" className={css.foto} />
+            )}
+            {estado === "leyendo" && <span className={css.laser} aria-hidden="true" />}
+            <span className={css.ocrBar}>
+              <span>{estado === "leyendo" ? "Leyendo…" : "Datos leídos"}</span>
+              <span>{prog}%</span>
+            </span>
+          </>
+        ) : (
+          <span className={css.vacio}>
+            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
+            <span>{tipo === "dni" ? "Frente del DNI" : "Constancia REPROCANN"}</span>
+          </span>
+        )}
+      </div>
       <div className="row" style={{ justifyContent: "center" }}>
         <label className="btn sm" style={{ margin: 0, color: "var(--bg)" }}>
           {foto ? "Sacar otra" : "Sacar foto o elegir archivo"}
@@ -438,6 +538,7 @@ function DocMock({ tipo }: { tipo: "dni" | "repro" }) {
   );
 }
 
+/** Un renglón del formulario de la licencia: rótulo en mono y el dato leído o para corregir. */
 function Campo({ label, value, visible, editable, onChange }: { label: string; value: string; visible: boolean; editable: boolean; onChange?: (v: string) => void }) {
   return (
     <label className={css.campo}>
@@ -445,7 +546,7 @@ function Campo({ label, value, visible, editable, onChange }: { label: string; v
       {visible ? (
         editable && onChange ? <input type="text" value={value} onChange={(e) => onChange(e.target.value)} /> : <b className={css.leido}>{value}</b>
       ) : (
-        <i className={css.shimmer}>leyendo…</i>
+        <i className={css.leyendo}>leyendo</i>
       )}
     </label>
   );
@@ -458,17 +559,18 @@ function Miniatura({ titulo, foto, tipo, estado }: { titulo: string; foto: strin
         // eslint-disable-next-line @next/next/no-img-element
         <img src={foto} alt={titulo} className={css.foto} />
       )) : <div className={css.miniVacio}>{titulo}</div>}
-      <span className="tiny muted">{titulo} · {estado === "listo" ? "leído" : estado === "leyendo" ? "leyendo…" : "pendiente"}</span>
+      <span className="rotulo">{titulo} · {estado === "listo" ? "leído" : estado === "leyendo" ? "leyendo…" : "pendiente"}</span>
     </div>
   );
 }
 
-function Estado({ ok, mal, texto }: { ok: boolean; mal?: boolean; texto: string }) {
+/** Control de la directiva con su bandera: verde si está, roja si encontró un problema. */
+function Control({ ok, mal, texto }: { ok: boolean; mal?: boolean; texto: string }) {
   return (
-    <div className={css.estado} style={{ borderColor: ok ? "var(--verde-line)" : mal ? "var(--crit-line)" : undefined }}>
-      <span className={ok ? "ok-text" : mal ? "crit-text" : "muted"}>{ok ? "✓" : mal ? "✕" : "…"}</span>
-      <span className="small">{texto}</span>
-    </div>
+    <li className={`${css.control} ${ok ? css.controlOk : mal ? css.controlMal : ""}`}>
+      {ok ? <Bandera tipo="verde" size={16} /> : mal ? <Bandera tipo="roja" size={16} /> : <span className={css.pendiente} role="img" aria-label="Pendiente" />}
+      <span>{texto}</span>
+    </li>
   );
 }
 
@@ -530,7 +632,12 @@ function Firma({ onFirmar, onBorrar }: { onFirmar: () => void; onBorrar: () => v
   };
   return (
     <div>
-      <canvas ref={ref} width={460} height={130} className={css.firma} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} aria-label="Espacio para firmar" />
+      {/* Renglón de firma, como al pie de un formulario */}
+      <div className={css.firmaCaja}>
+        <canvas ref={ref} width={460} height={130} className={css.firma} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} aria-label="Espacio para firmar" />
+        <span className={css.firmaLinea} aria-hidden="true" />
+        <span className={css.firmaPie} aria-hidden="true">Firma del aspirante</span>
+      </div>
       <div className="row" style={{ marginTop: 6 }}>
         <button type="button" className="btn ghost sm" onClick={borrar}>Borrar</button>
         <button type="button" className="btn ghost sm" onClick={ejemplo}>Firmar de ejemplo</button>

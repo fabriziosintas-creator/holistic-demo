@@ -1,52 +1,120 @@
 "use client";
 
+// Cosechas, "La etiqueta, con volumen": el muro de boxes del cultivo.
+// Tablero de instrumentos (cosecha contra demanda), tiempos de vuelta (cada
+// ciclo es una vuelta, la mejor dorada), el planificador con bidones que se
+// llenan contra la raya de la demanda, y las ideas de datos e IA.
+
 import Link from "next/link";
 import { useState } from "react";
-import { BarrasDobles, BlockHead, IdeaCard, LineaChart, css, tintaSobre } from "@/components/cultivo/piezas";
-import { AlertBox, BarsH, GenDot, IdeaTag, Kpi, PageHead, Pill, Spark } from "@/components/ui";
+import { Bandera, CajaCambios, marchaDeSala } from "@/components/carrera";
+import { BidonProyeccion } from "@/components/cosecha2/BidonProyeccion";
+import { Instrumento, Tablero, flamea } from "@/components/cosecha2/Tablero";
+import { HojaDeTiempos, TiemposDeVuelta, armarVueltas } from "@/components/cosecha2/Vueltas";
+import { BlockHead, IdeaCard, LineaChart, css, tintaSobre } from "@/components/cultivo/piezas";
+import { BidonCupo, Liquido, Odometro } from "@/components/marca2/Instrumentos";
+import { BarsH, GenDot, IdeaTag, PageHead, Pill, Spark } from "@/components/ui";
 import { CUOTA_MENSUAL, FINANZAS_MESES, GEN, GENETICAS_DISPONIBLES, OBJETIVOS, PROYECCION, enRango, totalGastos, vpd, type GeneticaId, type Sala } from "@/lib/data";
 import { APRENDIZAJE, merma } from "@/lib/data/cultivo";
 import { HOY, fechaDiaMes, fmt, mesNombre, money, sumarDias } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import c from "./cosechas.module.css";
 
 export default function CosechasPage() {
+  const { lotes, salas } = useStore();
   const dem90 = PROYECCION.reduce((a, p) => a + p.demanda * 3, 0);
   const cos90 = PROYECCION.reduce((a, p) => a + p.cosecha, 0);
   const faltan = PROYECCION.filter((p) => p.cosecha < p.demanda * 3);
   const plantas = faltan.reduce((a, p) => a + Math.ceil((p.demanda * 3 - p.cosecha) / 60), 0);
+  const cubre = Math.round((cos90 / dem90) * 100);
+
+  const filas = armarVueltas(lotes, salas);
+  const [sel, setSel] = useState<GeneticaId>(filas[0]?.gen ?? "critical");
+  const fila = filas.find((f) => f.gen === sel) ?? filas[0];
+  const rapida = filas[0];
+
   return (
-    <>
+    <div className={c.pagina}>
       <PageHead
         fase="Cultivo · cosechas y datos"
         titulo="Cosechas y datos"
         lead="Qué sembrar, cuánto va a rendir cada sala y qué se sale de lo normal. Los números salen de lo que retiran los socios y de los ciclos anteriores del club."
       />
-      <div className="grid g4">
-        <Kpi lab="Cosecha proyectada a 90 días" val={`${fmt(cos90)} g`} sub="Lo que ya está sembrado" />
-        <Kpi lab="Demanda de socios a 90 días" val={`${fmt(dem90)} g`} sub="Según los retiros reales" />
-        <Kpi lab="Genéticas que van a faltar" val={faltan.length} sub={faltan.map((f) => GEN[f.gen].nombre).join(" y ")} tone={faltan.length ? "crit" : "ok"} />
-        <Kpi lab="Plantas para sembrar esta semana" val={plantas} sub="A 60 g por planta" tone="warn" />
-      </div>
 
-      <div className="mt"><Planificador /></div>
+      {/* ---------- Tablero: cosecha contra demanda ---------- */}
+      <Tablero etiqueta="Cosecha contra demanda de los próximos 90 días">
+        <Instrumento i={0} rotulo="Cosecha proyectada a 90 días"
+          valor={<Odometro valor={cos90} />} de="g"
+          indicador={<span className={c.bidonMini}><BidonCupo valor={cos90 / dem90} titulo={`Lo sembrado cubre el ${cubre}% de la demanda de 90 días`} /></span>}
+          detalle={<>Lo que ya está sembrado · cubre <b>{cubre}%</b></>} />
+        <Instrumento i={1} rotulo="Demanda de socios a 90 días"
+          valor={<Odometro valor={dem90} />} de="g"
+          indicador={
+            <Liquido alto={48} items={PROYECCION.map((p) => {
+              const r = p.cosecha / (p.demanda * 3);
+              return { id: p.gen, valor: r, color: r < 1 ? "var(--crit)" : GEN[p.gen].color, titulo: `${GEN[p.gen].nombre}: lo sembrado cubre el ${Math.round(r * 100)}% de su demanda` };
+            })} />
+          }
+          detalle="Según los retiros reales · un vaso por genética" />
+        <Instrumento i={2} rotulo="Genéticas que van a faltar"
+          valor={<Odometro valor={faltan.length} />}
+          indicador={
+            faltan.length ? (
+              <span className={c.faltan}>
+                {faltan.map((f) => (
+                  <span key={f.gen}><Bandera tipo="roja" size={17} className={flamea} />{GEN[f.gen].nombre.split(" ")[0]}</span>
+                ))}
+              </span>
+            ) : <Bandera tipo="cuadros" size={26} />
+          }
+          detalle={faltan.length ? faltan.map((f) => GEN[f.gen].nombre).join(" y ") : "Todas cubiertas"} />
+        <Instrumento i={3} rotulo="Plantas para sembrar esta semana"
+          valor={<Odometro valor={plantas} />}
+          indicador={<CajaCambios marcha={1} size={58} />}
+          detalle="A 60 g por planta · arrancan en Part 1" />
+      </Tablero>
 
-      <div className="grid g2 mt">
+      {/* ---------- Tiempos de vuelta ---------- */}
+      {rapida && fila && (
+        <section className={`etq ${c.bloque}`} aria-labelledby="vueltas-titulo">
+          <div className={c.bloqueHead}>
+            <div>
+              <h2 id="vueltas-titulo">Tiempos de vuelta</h2>
+              <p className="muted small">Cada ciclo es una vuelta al circuito: días de esqueje a cosecha. Tocá una genética para ver su hoja de tiempos.</p>
+            </div>
+            <div className={c.rapida}>
+              <span aria-hidden="true"><Bandera tipo="cuadros" size={26} /></span>
+              <span>
+                <span className="rotulo">Vuelta más rápida</span>
+                <b className="numero">{rapida.mejor.dias} d</b>
+                <span className={c.rapidaDet}>{GEN[rapida.gen].nombre} · {rapida.mejor.lote}</span>
+              </span>
+            </div>
+          </div>
+          <TiemposDeVuelta filas={filas} sel={fila.gen} onSel={setSel} />
+          <HojaDeTiempos fila={fila} />
+        </section>
+      )}
+
+      <Planificador />
+
+      <div className="grid g2">
         <Prediccion />
         <Anomalias />
       </div>
-      <div className="grid g2 mt">
+      <div className="grid g2">
         <Simulador />
         <Clustering />
       </div>
-      <div className="grid g3 mt">
+      <div className="grid g3">
         <InformeSemanal />
         <IaAprende />
         <Anonimizados />
       </div>
-      <div className="card mt">
-        <div className="row between">
+      <div className="card">
+        <div className={c.otras}>
           <div>
-            <h2 style={{ marginBottom: 4 }}>Las otras dos ideas de Datos e IA</h2>
+            <h2>Las otras dos ideas de Datos e IA</h2>
             <p className="muted small" style={{ margin: 0 }}>Tienen su propia pantalla.</p>
           </div>
           <div className="row">
@@ -57,7 +125,7 @@ export default function CosechasPage() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -74,17 +142,20 @@ function Planificador() {
   // El horizonte de 90 días termina a fin de febrero
   const horizonte = mesNombre(+sumarDias(HOY, 90).slice(5, 7));
   return (
-    <div className="card">
+    <section className={`etq ${c.bloque}`}>
       <BlockHead titulo="Planificador de siembra por demanda" idea="Planificador de siembra por demanda" />
       <p className="muted small" style={{ marginTop: -4 }}>Cruza lo que retiran los socios con el ciclo de cada genética y dice qué sembrar y cuánto para no quedarse sin stock en los próximos 3 meses.</p>
-      <div className="grid g2">
+      <div className={c.plan}>
         <div style={{ minWidth: 0 }}>
-          <BarrasDobles
-            data={filas.map((f) => ({ label: GEN[f.gen].nombre.split(" ")[0], a: f.cosecha, b: f.necesidad, color: GEN[f.gen].color }))}
-            series={["Cosecha proyectada a 90 días", "Demanda de 90 días"]}
-            height={220}
-          />
-          <div className="grid g2 mt" style={{ gap: 10 }}>
+          <div className={c.bidones}>
+            {filas.map((f, i) => (
+              <BidonProyeccion key={f.gen} i={i} nombre={GEN[f.gen].nombre} color={GEN[f.gen].color} cosecha={f.cosecha} demanda={f.necesidad} />
+            ))}
+          </div>
+          <p className={`rotulo ${c.planNota}`}>
+            Líquido: cosecha proyectada a 90 días · raya: demanda de 90 días{margen ? ` + ${margen}% de margen` : ""} · rayado rojo: lo que falta
+          </p>
+          <div className={c.controles}>
             <div>
               <label htmlFor="gpp">Rendimiento por planta: <b className="mono">{gpp} g</b></label>
               <input id="gpp" type="range" min={40} max={80} step={1} value={gpp} onChange={(e) => setGpp(+e.target.value)} />
@@ -95,43 +166,41 @@ function Planificador() {
             </div>
           </div>
         </div>
-        <div className="stack" style={{ minWidth: 0 }}>
-          {filas.filter((f) => f.plantas > 0).map((f) => {
+        <div className={c.ordenes}>
+          {filas.filter((f) => f.plantas > 0).map((f, i) => {
             const ok = agendadas.includes(f.gen);
             return (
-              <AlertBox
-                key={f.gen}
-                tone={ok ? "ok" : "crit"}
-                title={`Sembrá ${f.plantas} plantas de ${GEN[f.gen].nombre} esta semana`}
-                action={
-                  <button
-                    type="button"
-                    className={`btn sm ${ok ? "ghost" : "green"}`}
-                    disabled={ok}
-                    onClick={() => {
-                      setAgendadas((a) => [...a, f.gen]);
-                      addAudit("Siembra por demanda", `${f.plantas} plantas de ${GEN[f.gen].nombre} agendadas (${gpp} g por planta)`);
-                      toast(`Siembra agendada: ${f.plantas} plantas de ${GEN[f.gen].nombre}. Las tareas ya están en el calendario.`);
-                    }}
-                  >
-                    {ok ? "Agendada" : "Agendar siembra"}
-                  </button>
-                }
-              >
-                Así no te quedás sin stock en {horizonte}. Faltan {fmt(-f.dif)} g: la demanda es de {fmt(f.demanda)} g por mes y hoy hay {fmt(stock[f.gen])} g.
-              </AlertBox>
+              <div key={f.gen} className={`${c.orden} ${ok ? c.ordenOk : ""}`} style={{ animationDelay: `${i * 70}ms` }}>
+                <span><Bandera tipo={ok ? "cuadros" : "roja"} size={22} /></span>
+                <div className={c.ordenTexto}>
+                  <b>Sembrá {f.plantas} plantas de {GEN[f.gen].nombre} esta semana</b>
+                  <span>Así no te quedás sin stock en {horizonte}. Faltan {fmt(-f.dif)} g: la demanda es de {fmt(f.demanda)} g por mes y hoy hay {fmt(stock[f.gen])} g.</span>
+                </div>
+                <button
+                  type="button"
+                  className={`btn sm ${ok ? "ghost" : "green"} ${c.ordenAccion}`}
+                  disabled={ok}
+                  onClick={() => {
+                    setAgendadas((a) => [...a, f.gen]);
+                    addAudit("Siembra por demanda", `${f.plantas} plantas de ${GEN[f.gen].nombre} agendadas (${gpp} g por planta)`);
+                    toast(`Siembra agendada: ${f.plantas} plantas de ${GEN[f.gen].nombre}. Las tareas ya están en el calendario.`);
+                  }}
+                >
+                  {ok ? "Agendada" : "Agendar siembra"}
+                </button>
+              </div>
             );
           })}
           {filas.filter((f) => f.plantas === 0).map((f) => (
-            <div key={f.gen} className="row between small" style={{ padding: "6px 2px", borderBottom: "1px dashed var(--line)" }}>
+            <div key={f.gen} className={c.cubierta}>
               <span><GenDot gen={f.gen} />{GEN[f.gen].nombre}</span>
               <span className="ok-text">Cubierta, sobran {fmt(f.dif)} g. No hace falta sembrar más.</span>
             </div>
           ))}
-          <Link href="/cultivo" className="small muted">Ver el calendario del ciclo con el plan Holistic →</Link>
+          <Link href="/cultivo" className={c.verCal}>Ver el calendario del ciclo con el plan Holistic →</Link>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -152,18 +221,21 @@ function Prediccion() {
     <div className="card">
       <BlockHead titulo="Predicción de rendimiento" idea="Predicción de rendimiento" />
       <p className="muted small" style={{ marginTop: -4 }}>Gramos en seco que va a dar cada sala según las genéticas, el clima de ahora y los ciclos anteriores. Se recalcula con cada lectura de los sensores.</p>
-      <div className="stack">
+      <div className={c.salas}>
         {prod.map((s) => {
           const p = prediccionSala(s);
           const faltan = s.etapa === "Floración" ? (s.semanasTotal - s.semana) * 7 : (s.semanasTotal - s.semana + 9) * 7;
           return (
-            <div key={s.id} className="card flat">
-              <div className="row between">
-                <b>{s.nombre}</b>
-                <span className="mono">{fmt(p.total * 0.92)} a {fmt(p.total * 1.08)} g</span>
-              </div>
-              <div className="tiny muted" style={{ marginBottom: 8 }}>
-                {s.plantas.length} plantas · cosecha estimada {fechaDiaMes(sumarDias(HOY, faltan))} · clima {p.factor >= 1 ? "a favor" : `restando ${fmt((1 - p.factor) * 100, 0)}%`}
+            <div key={s.id} className={c.sala}>
+              <div className={c.salaHead}>
+                <CajaCambios marcha={marchaDeSala(s)} size={46} />
+                <div style={{ minWidth: 0 }}>
+                  <b className={c.salaNombre}>{s.nombre}</b>
+                  <span className={c.salaSub}>
+                    {s.plantas.length} plantas · cosecha estimada {fechaDiaMes(sumarDias(HOY, faltan))} · clima {p.factor >= 1 ? "a favor" : `restando ${fmt((1 - p.factor) * 100, 0)}%`}
+                  </span>
+                </div>
+                <span className={c.salaRango}>{fmt(p.total * 0.92)} a {fmt(p.total * 1.08)} g</span>
               </div>
               <BarsH rows={[...p.porGen.entries()].map(([g, v]) => ({ label: <><GenDot gen={g} />{GEN[g].nombre}</>, value: Math.round(v), color: GEN[g].color }))} unit=" g" max={1200} />
             </div>
@@ -173,6 +245,8 @@ function Prediccion() {
     </div>
   );
 }
+
+const BANDERA_TONO = { crit: "roja", warn: "amarilla", info: "azul" } as const;
 
 function Anomalias() {
   const { lotes, retiros, socios, historial } = useStore();
@@ -204,14 +278,15 @@ function Anomalias() {
     <div className="card">
       <BlockHead titulo="Detección de anomalías" idea="Detección de anomalías" />
       <p className="muted small" style={{ marginTop: -4 }}>Avisa cuando algo se sale del patrón de siempre: consumo, mermas o retiros.</p>
-      <div className="stack">
+      <div className={c.avisos}>
         {items.map((it, i) => (
-          <div key={i} className={`alert ${it.tono === "warn" ? "" : it.tono}`}>
-            <div style={{ flex: 1, minWidth: 0 }}>
+          <div key={i} className={c.aviso}>
+            <span className={c.avisoBandera}><Bandera tipo={BANDERA_TONO[it.tono]} size={22} /></span>
+            <div className={c.avisoTexto}>
               <b>{it.titulo}</b>
               <span>{it.detalle}</span>
             </div>
-            {it.spark && <div style={{ width: 90, flex: "none" }}><Spark values={it.spark} color={it.tono === "crit" ? "var(--crit)" : "var(--warn)"} height={30} /></div>}
+            {it.spark && <div className={c.avisoSpark}><Spark values={it.spark} color={it.tono === "crit" ? "var(--crit)" : "var(--warn)"} height={30} /></div>}
           </div>
         ))}
       </div>
@@ -248,21 +323,21 @@ function Simulador() {
           <input id="sim-salas" type="range" min={0} max={2} step={1} value={salasExtra} onChange={(e) => setSalasExtra(+e.target.value)} />
         </div>
       </div>
-      <div className="grid g3 mt" style={{ gap: 8 }}>
-        <div className="card flat">
-          <div className="tiny muted">Stock por mes</div>
-          <div className={`${css.big} ${balance < 0 ? "crit-text" : "ok-text"}`}>{balance < 0 ? "−" : "+"}{fmt(Math.abs(balance))} g</div>
-          <div className="tiny muted">{fmt(produccion)} g producidos, {fmt(demanda)} g pedidos</div>
+      <div className={c.sim}>
+        <div className={c.simCelda}>
+          <span className="rotulo">Stock por mes</span>
+          <b className={`numero ${c.simNum} ${balance < 0 ? "crit-text" : "ok-text"}`}>{balance < 0 ? "−" : "+"}{fmt(Math.abs(balance))} g</b>
+          <span className="tiny muted">{fmt(produccion)} g producidos, {fmt(demanda)} g pedidos</span>
         </div>
-        <div className="card flat">
-          <div className="tiny muted">Costo mensual</div>
-          <div className={css.big}>$ {fmt(gastos / 1e6, 2)} M</div>
-          <div className="tiny muted">Hoy {money(totalGastos(nov))}</div>
+        <div className={c.simCelda}>
+          <span className="rotulo">Costo mensual</span>
+          <b className={`numero ${c.simNum}`}>$ {fmt(gastos / 1e6, 2)} M</b>
+          <span className="tiny muted">Hoy {money(totalGastos(nov))}</span>
         </div>
-        <div className="card flat">
-          <div className="tiny muted">Cuota para cubrir costos</div>
-          <div className={`${css.big} ${cuota > CUOTA_MENSUAL ? "crit-text" : ""}`}>{money(cuota)}</div>
-          <div className="tiny muted">Cuota actual {money(CUOTA_MENSUAL)}</div>
+        <div className={c.simCelda}>
+          <span className="rotulo">Cuota para cubrir costos</span>
+          <b className={`numero ${c.simNum} ${cuota > CUOTA_MENSUAL ? "crit-text" : ""}`}>{money(cuota)}</b>
+          <span className="tiny muted">Cuota actual {money(CUOTA_MENSUAL)}</span>
         </div>
       </div>
       <p className="small" style={{ margin: "12px 0 0" }}>
@@ -281,7 +356,7 @@ function Clustering() {
   const gens = GENETICAS_DISPONIBLES;
   const cuenta = (o: string, g: GeneticaId) => socios.filter((s) => s.objetivo === o && s.fav[0] === g).length;
   const celdas = OBJETIVOS.flatMap((o) => gens.map((g) => ({ o, g: g.id, n: cuenta(o, g.id) })));
-  const max = Math.max(...celdas.map((c) => c.n), 1);
+  const max = Math.max(...celdas.map((x) => x.n), 1);
   const top = [...celdas].sort((a, b) => b.n - a.n)[0];
   const [sel, setSel] = useState<{ o: string; g: GeneticaId }>({ o: top.o, g: top.g });
   const miembros = socios.filter((s) => s.objetivo === sel.o && s.fav[0] === sel.g);

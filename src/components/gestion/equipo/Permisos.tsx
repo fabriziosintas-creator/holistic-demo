@@ -5,6 +5,7 @@
 
 import { Fragment, useState } from "react";
 import s from "@/app/(panel)/equipo/equipo.module.css";
+import { Icono } from "@/components/Icono";
 import { BarsH, Pill } from "@/components/ui";
 import { AsiFunciona, Avatar, Bloque, COLOR_PERSONA, nombrePersona, personaPorNombre } from "@/components/gestion/comun";
 import { EQUIPO, ROLES, type Rol } from "@/lib/data";
@@ -81,14 +82,14 @@ export function RolesPermisos() {
                 <tr className={s.grupo}><td colSpan={5}>{g.grupo}</td></tr>
                 {g.items.map((it) => (
                   <tr key={it.href}>
-                    <td className="small">{it.label}{SENSIBLES.includes(it.href) && <span className="warn-text" title="Cambio sensible: doble aprobación"> ●</span>}</td>
+                    <td className="small">{it.label}{SENSIBLES.includes(it.href) && <span className={s.sensible} title="Cambio sensible: doble aprobación">2 FIRMAS</span>}</td>
                     {ROLES.map((r) => {
                       const on = tiene(it.href, it.roles, r.id);
                       const p = pend.some((x) => x.href === it.href && x.rol === r.id);
                       return (
                         <td key={r.id} className={r.id === rol ? s.colOn : undefined}>
-                          <button type="button" aria-label={`${it.label} para ${r.nombre}`} className={`${s.celda} ${p ? s.pend : on ? s.si : ""} ${r.id === "presidencia" ? s.fija : ""}`} onClick={() => tocar(it.href, it.label, it.roles, r.id)}>
-                            {p ? "…" : on ? "✓" : "·"}
+                          <button type="button" aria-label={`${it.label} para ${r.nombre}: ${p ? "cambio pendiente de aprobación" : on ? "tiene acceso" : "sin acceso"}`} aria-pressed={on} className={`${s.celda} ${p ? s.pend : r.id === "presidencia" ? s.fija : on ? s.si : ""}`} onClick={() => tocar(it.href, it.label, it.roles, r.id)}>
+                            {p ? <Icono nombre="reloj" size={13} /> : on ? <Icono nombre="check" size={13} /> : null}
                           </button>
                         </td>
                       );
@@ -122,7 +123,7 @@ export function RolesPermisos() {
           })}
         </div>
       )}
-      <p className="muted tiny" style={{ marginTop: 8 }}><span className="warn-text">●</span> Módulo sensible: el cambio necesita la firma de dos integrantes de la comisión. En la demo el cambio queda en este cuadro.</p>
+      <p className="muted tiny" style={{ marginTop: 8 }}><span className={s.sensible}>2 FIRMAS</span> Módulo sensible: el cambio necesita la firma de dos integrantes de la comisión. En la demo el cambio queda en este cuadro.</p>
     </Bloque>
   );
 }
@@ -210,7 +211,7 @@ export function QuienHizoQue() {
   return (
     <Bloque titulo="Registro de quién hizo qué" idea="Registro de quién hizo qué">
       <p className="tiny muted" style={{ marginTop: -6 }}>Acciones registradas por persona</p>
-      <BarsH rows={[...conteo.map((c) => ({ label: c.p.nombre, value: c.n, color: "var(--celeste)" })), { label: "Sistema (reglas automáticas)", value: sistema, color: "var(--line-2)" }]} height={7} />
+      <BarsH rows={[...conteo.map((c) => ({ label: c.p.nombre, value: c.n, color: "var(--etiqueta)" })), { label: "Sistema (reglas automáticas)", value: sistema, color: "var(--line-2)" }]} height={7} />
       <div className="divider" />
       <div className="chips" style={{ marginBottom: 8 }}>
         <button type="button" className={`chip ${quien === "" ? "on" : ""}`} onClick={() => setQuien("")}>Todo el equipo</button>

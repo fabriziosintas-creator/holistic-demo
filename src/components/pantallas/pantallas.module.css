@@ -1,0 +1,73 @@
+/* Piezas de las pantallas de transmisión (vitrina y TV): sectores, cortina y zócalo. */
+
+/* ---------- Sectores: barras de mini-sectores a 15° ----------
+   El contenedor puede ajustar --sec-fs (tamaño), --sec-alto (alto de la barra),
+   --sec-rot y --sec-val (anchos de las columnas) y --c (color de la línea). */
+.sectores { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sec-gap, .5em); font-size: var(--sec-fs, 14px); }
+.sector {
+  display: grid; grid-template-columns: var(--sec-rot, 7em) minmax(0, 1fr) var(--sec-val, 4em);
+  align-items: center; gap: .7em; min-width: 0;
+}
+.numerados .sector { grid-template-columns: 1.9em var(--sec-rot, 7em) minmax(0, 1fr) var(--sec-val, 4em); }
+.secNum { font-family: var(--f-mono); font-size: .78em; font-weight: 600; letter-spacing: .04em; color: var(--muted); }
+.secRot { font-family: var(--f-mono); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: .45em; }
+.secBarra { display: flex; gap: max(2px, .16em); height: var(--sec-alto, .9em); padding: 0 .3em; }
+.secBarra i { flex: 1; min-width: 0; background: var(--panel-3); transform: skewX(-15deg); }
+.secBarra i.secLleno { background: var(--c, var(--verde)); }
+.secVal { font-family: var(--f-mono); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+/* Lo que no domina queda en gris (contraste suficiente sobre el negro, pero sin color de línea) */
+.apagado .secRot, .apagado .secVal { color: var(--muted); }
+.apagado .secBarra i.secLleno { background: #6d736f; }
+
+/* ---------- Cortina: la ola como placa de transmisión ---------- */
+.cortina {
+  --ola: clamp(90px, 14vw, 280px);
+  position: fixed; top: 0; bottom: 0; left: calc(var(--ola) * -1); z-index: 60;
+  width: calc(100vw + var(--ola) * 2); display: flex; visibility: hidden; pointer-events: none;
+  color: #0f3a22; will-change: transform;
+}
+.cortinaOla { flex: none; display: block; width: var(--ola); max-width: none; height: 100%; }
+.cortinaOlaAtras { transform: scaleX(-1); }
+.cortinaPano { flex: 1; margin: 0 -1px; background: currentColor; display: grid; place-items: center; }
+.cortinaH { display: block; width: clamp(90px, 13vw, 260px); max-width: none; height: auto; fill: var(--h, #0b0d0c); }
+
+/* ---------- Zócalo (ticker) ---------- */
+.ticker {
+  position: sticky; bottom: 0; z-index: 10; display: flex; align-items: stretch; min-width: 0;
+  min-height: clamp(46px, calc(3.7 * var(--u, 1vw)), 72px); background: var(--panel); border-top: 2px solid var(--etiqueta-2, #174d2f);
+  font-size: clamp(15px, calc(1.2 * var(--u, 1vw)), 24px); overflow: hidden;
+}
+.tickerRotulo {
+  flex: none; position: relative; z-index: 1; display: flex; align-items: center; gap: .55em;
+  padding: 0 1.7em 0 1em; background: var(--etiqueta); color: #f3f1ea;
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118;
+  text-transform: uppercase; letter-spacing: -0.01em; white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - .8em) 100%, 0 100%);
+}
+.tickerRotulo svg { width: 1.35em; height: 1.35em; flex: none; }
+.tickerPista { position: relative; flex: 1; min-width: 0; overflow: hidden; display: flex; align-items: center; }
+.tickerCinta { display: flex; width: max-content; animation: cinta var(--dur, 90s) linear infinite; }
+.ticker:hover .tickerCinta { animation-play-state: paused; }
+.tickerLista { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.tickerLista li { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; padding-left: 1.1em; }
+/* Separador: una barra a 15°, como la H */
+.tickerLista li::after { content: ""; flex: none; width: 3px; height: 1.05em; margin-left: 1.1em; background: var(--line-2); transform: skewX(-15deg); }
+.tickerChip { display: block; flex: none; width: .7em; height: .7em; transform: skewX(-15deg); }
+.tickerBandera { display: block; flex: none; width: 1.35em; height: 1.35em; }
+.tickerExtra {
+  flex: none; display: flex; align-items: center; gap: 10px; padding: 0 1em; border-left: 1px solid var(--line);
+  background: var(--panel); font-family: var(--f-mono); font-size: max(11px, .55em); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+@keyframes cinta { to { transform: translateX(-50%); } }
+
+@media (max-width: 760px) {
+  .tickerExtra { display: none; }
+  .tickerRotulo span { display: none; }
+  .tickerRotulo { padding-right: 1.3em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tickerCopia { display: none; }
+  .tickerCinta { width: auto; }
+  .tickerLista { flex-wrap: wrap; row-gap: 6px; padding: 8px 0; }
+}

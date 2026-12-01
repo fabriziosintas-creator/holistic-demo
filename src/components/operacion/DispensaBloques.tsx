@@ -11,6 +11,9 @@ import {
 } from "@/lib/data/operacion";
 import { HOY, dias, fechaDiaMes, fmt } from "@/lib/format";
 import { useStore } from "@/lib/store";
+import { Bandera } from "@/components/carrera";
+import { Icono } from "@/components/Icono";
+import { BarraLiquida } from "@/components/marca2/Instrumentos";
 import { IdeaTag, Spark, Toggle } from "@/components/ui";
 import type { ItemCola } from "./RetiroExpress";
 import s from "./operacion.module.css";
@@ -31,7 +34,7 @@ export function PreArmado({ onCargar }: { onCargar: (r: Reserva) => void }) {
   const hechos = preparables.filter((f) => listos[f.r.id]).length;
 
   return (
-    <div className="card">
+    <section className="card etq">
       <div className="card-head">
         <h2>Pre-armado de pedidos</h2>
         <IdeaTag>Pre-armado de pedidos</IdeaTag>
@@ -39,7 +42,11 @@ export function PreArmado({ onCargar }: { onCargar: (r: Reserva) => void }) {
       <p className="small muted" style={{ marginTop: -4 }}>
         Las reservas del día arman la lista de preparación. {hechos} de {preparables.length} frascos listos antes de que llegue el socio.
       </p>
-      <div className="bar" style={{ marginBottom: 6 }}><i style={{ width: `${preparables.length ? (hechos / preparables.length) * 100 : 100}%` }} /></div>
+      {/* Los frascos listos llenan el tubo, como el líquido del bidón */}
+      <div className={s.pickProg}>
+        <BarraLiquida valor={preparables.length ? hechos / preparables.length : 1} titulo={`${hechos} de ${preparables.length} frascos listos`} alto={12} />
+        <span className="mono">{hechos}/{preparables.length}</span>
+      </div>
       <div>
         {filas.map(({ r, so, entregado, falla, lote }) => (
           <div key={r.id} className={`${s.pick} ${listos[r.id] || entregado ? s.done : ""}`}>
@@ -50,12 +57,13 @@ export function PreArmado({ onCargar }: { onCargar: (r: Reserva) => void }) {
               onChange={(e) => setListos({ ...listos, [r.id]: e.target.checked })}
               aria-label={`Preparado ${so?.nombre}`}
             />
+            <span className={s.pickHora}>{r.franja}</span>
             <div className={s.pickTxt}>
               <div className="small">
-                <span className="mono muted">{r.franja}</span> · <b>{so?.nombre}</b> · <span className="swatch" style={{ background: GEN[r.gen].color }} />{GEN[r.gen].nombre} {r.gramos} g
+                <b>{so?.nombre}</b> · <span className="swatch" style={{ background: GEN[r.gen].color }} />{GEN[r.gen].nombre} <span className="mono">{r.gramos} g</span>
               </div>
               <div className="tiny muted">
-                {entregado ? "Entregado hoy" : falla ? <span className="crit-text">No preparar: {falla.texto.toLowerCase()}</span> : `Frasco de ${r.gramos} g del lote ${lote?.id ?? "—"}`}
+                {entregado ? "Entregado hoy" : falla ? <span className={s.pickNo}><Bandera tipo="roja" size={13} />No preparar: {falla.texto.toLowerCase()}</span> : <>Frasco de {r.gramos} g del lote <span className="mono">{lote?.id ?? "—"}</span></>}
                 {r.nota && ` · ${r.nota}`}
               </div>
             </div>
@@ -67,7 +75,7 @@ export function PreArmado({ onCargar }: { onCargar: (r: Reserva) => void }) {
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -81,7 +89,7 @@ export function Turnos() {
   const total = TURNOS_HOY.reduce((a, x) => a + x.ocupados, 0);
 
   return (
-    <div className="card">
+    <section className="card etq">
       <div className="card-head">
         <h2>Turnos para evitar filas</h2>
         <IdeaTag>Turnos para evitar filas</IdeaTag>
@@ -89,9 +97,10 @@ export function Turnos() {
       <p className="small muted" style={{ marginTop: -4 }}>Franjas de 30 minutos con 4 lugares. Hoy hay {total} turnos tomados. Cada socio recibe un recordatorio por WhatsApp una hora antes.</p>
       <div className={s.slots}>
         {TURNOS_HOY.map((x) => (
-          <button key={x.hora} type="button" className={`${s.slot} ${sel === x.hora ? s.on : ""} ${x.ocupados >= x.cupo ? s.lleno : ""}`} onClick={() => setSel(x.hora)}>
+          <button key={x.hora} type="button" className={`${s.slot} ${sel === x.hora ? s.on : ""} ${x.ocupados >= x.cupo ? s.lleno : ""}`} aria-pressed={sel === x.hora} onClick={() => setSel(x.hora)}>
             <div className={s.slotHora}>{x.hora}</div>
-            <div className={s.slotDots}>
+            {/* Cuatro lugares por franja, como las luces de largada */}
+            <div className={s.slotDots} aria-hidden="true">
               {Array.from({ length: x.cupo }, (_, i) => <i key={i} className={i < x.ocupados ? s.full : ""} />)}
             </div>
             <div className="tiny muted">{x.ocupados >= x.cupo ? "Completo" : `${x.cupo - x.ocupados} libres`}</div>
@@ -100,7 +109,7 @@ export function Turnos() {
       </div>
       <div className="divider" />
       <div className="small">
-        <b>{sel} h</b> · {t.ocupados} de {t.cupo} lugares
+        <b className="mono">{sel} h</b> · {t.ocupados} de {t.cupo} lugares
         <div className="stack tight" style={{ marginTop: 6 }}>
           {reservas.map((r) => (
             <div key={r.id} className="row between tiny">
@@ -112,7 +121,7 @@ export function Turnos() {
           {t.ocupados === 0 && <div className="tiny muted">Franja libre.</div>}
         </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -214,7 +223,7 @@ export function InventarioCiclico() {
         </div>
         {resultado && (
           <p className={`small ${resultado.dif === 0 ? "ok-text" : "warn-text"}`} style={{ margin: "8px 0 0" }}>
-            {resultado.dif === 0 ? "✓ Coincide con el sistema." : `Diferencia de ${resultado.dif > 0 ? "+" : ""}${resultado.dif} g contra ${resultado.sistema} g. Queda marcado para revisar.`}
+            {resultado.dif === 0 ? <span className={s.coincide}><Icono nombre="check" size={14} />Coincide con el sistema.</span> : `Diferencia de ${resultado.dif > 0 ? "+" : ""}${resultado.dif} g contra ${resultado.sistema} g. Queda marcado para revisar.`}
           </p>
         )}
       </div>
@@ -223,7 +232,7 @@ export function InventarioCiclico() {
           <div key={h.fecha} className="row between nowrap tiny">
             <span className="muted mono">{fechaDiaMes(h.fecha)}</span>
             <span style={{ flex: 1, minWidth: 0 }}>{h.lote}: {h.nota}</span>
-            <span className={h.diferencia === 0 ? "ok-text" : "warn-text"}>{h.diferencia === 0 ? "✓" : `${h.diferencia} g`}</span>
+            <span className={h.diferencia === 0 ? s.coincide : "warn-text mono"}>{h.diferencia === 0 ? <Icono nombre="check" size={14} /> : `${h.diferencia} g`}</span>
           </div>
         ))}
         <div className="tiny muted">Próximos: {INVENTARIO_CICLICO.proximos.map((p) => `${fechaDiaMes(p.fecha)} ${p.lote}`).join(" · ")}</div>
@@ -288,6 +297,8 @@ export function PuntoOffline({ offline, setOffline, cola, sincronizando }: { off
         Si se cae internet, la tablet sigue validando con la última copia del padrón y guarda los retiros. Al volver, sincroniza en orden y descuenta el stock.
       </p>
       <div className="row small">
+        {/* Amarilla: se sigue con precaución. Verde: pista libre. */}
+        <Bandera tipo={offline || sincronizando ? "amarilla" : "verde"} size={18} />
         <span className={`pill ${offline ? "warn" : "ok"}`}>{offline ? "Sin conexión" : sincronizando ? "Sincronizando…" : "En línea"}</span>
         <span className="muted">{cola.length} {cola.length === 1 ? "retiro" : "retiros"} en cola</span>
       </div>

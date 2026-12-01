@@ -60,7 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <aside className={`side ${open ? "open" : ""}`}>
         <Link href="/" className="side-brand" onClick={() => setOpen(false)} aria-label="Holistic, ir al inicio">
-          <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={147} height={30} priority />
+          <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={147} height={30} preload />
           <span className="side-brand-sub">Club · Panel de gestión</span>
           <span className="side-cuadros" aria-hidden="true" />
         </Link>
@@ -125,7 +125,12 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div className="main-wrap">
         <div className="topbar">
-          <button type="button" className="menu-btn" onClick={() => setOpen(true)} aria-label="Abrir menú">☰ Menú</button>
+          <button type="button" className="menu-btn" onClick={() => setOpen(true)} aria-label="Abrir menú">
+            <svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true" style={{ marginRight: 6, verticalAlign: -1 }}>
+              <path d="M1 1.5h12M1 6h12M1 10.5h12" />
+            </svg>
+            Menú
+          </button>
           <span className="top-fecha"><b>{FECHA}</b></span>
           <span className="spacer" />
           {enAlerta > 0 && (

@@ -26,15 +26,15 @@
   --menta: #dcebdd;
   --tinta: #0b0d0c;
   /* Color con significado: las cuatro partes del plan + Elite */
-  --verde: #258a4e;
-  --celeste: #217fae;
+  --verde: #1c7340;
+  --celeste: #1a6d96;
   --violeta: #7356d0;
-  --rosa: #c8447e;
+  --rosa: #ad3268;
   --elite: #c98a0e;
-  --warn: #9a6a00;
+  --warn: #845a00;
   --crit: #c23b2e;
-  --ok: #258a4e;
-  --info: #217fae;
+  --ok: #1c7340;
+  --info: #1a6d96;
   /* Duotono de las fotos: sombra --tinta, luz = la línea */
   --luz-verde: #a8e3bd;
   --luz-celeste: #a6d8f0;

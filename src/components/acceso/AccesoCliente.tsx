@@ -9,11 +9,12 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bandera, CajaCambios, type Marcha } from "@/components/carrera";
 import { Ola } from "@/components/marca2/Ola";
 import { PanelFoto } from "@/components/marca2/PanelFoto";
 import { FOTOS } from "@/lib/fotos";
+import { useMedia } from "@/lib/useMedia";
 import s from "@/app/acceso/acceso.module.css";
 
 gsap.registerPlugin(useGSAP);
@@ -28,24 +29,12 @@ const LINEAS: { src: string; linea: string; parte: Marcha; texto: string }[] = [
 function FotoBidon({ i }: { i: number }) {
   return (
     <div className={s.fotoBidon}>
-      <Image key={i} src={LINEAS[i].src} alt={`Bidón Holistic ${LINEAS[i].linea} de 20 litros`} fill sizes="(max-width: 900px) 60vw, 30vw" priority={i === 0} className={s.fotoBidonImg} />
+      <Image key={i} src={LINEAS[i].src} alt={`Bidón Holistic ${LINEAS[i].linea} de 20 litros`} fill sizes="(max-width: 900px) 60vw, 30vw" preload={i === 0} className={s.fotoBidonImg} />
     </div>
   );
 }
 
 const Bidon3D = dynamic(() => import("@/components/marca2/Bidon3D"), { ssr: false, loading: () => <FotoBidon i={0} /> });
-
-function useMedia(consulta: string, enServidor: boolean) {
-  return useSyncExternalStore(
-    (avisar) => {
-      const m = window.matchMedia(consulta);
-      m.addEventListener("change", avisar);
-      return () => m.removeEventListener("change", avisar);
-    },
-    () => window.matchMedia(consulta).matches,
-    () => enServidor,
-  );
-}
 
 function BanderasCruzadas() {
   return (
@@ -124,7 +113,7 @@ export function AccesoCliente({ volver, error, hdri }: { volver: string; error: 
         </div>
         <div className={s.cabecera}>
           <div className={s.logo}>
-            <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={2000} height={408} priority sizes="(max-width: 900px) 70vw, 440px" />
+            <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={2000} height={408} preload sizes="(max-width: 900px) 70vw, 440px" />
           </div>
           <p className={s.lema}><span>Cultivá como los pros.</span> <span>Gestioná como los pros.</span></p>
         </div>

@@ -58,7 +58,7 @@ export function PanelFoto({ foto, linea = "etiqueta", sizes, priority, enfoque =
         alt={foto.alt}
         fill
         sizes={sizes}
-        priority={priority}
+        preload={priority}
         placeholder="blur"
         blurDataURL={foto.blur}
         style={{ objectFit: "cover", objectPosition: enfoque, filter: `url(#${id})`, willChange: "transform" }}

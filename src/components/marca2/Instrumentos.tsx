@@ -4,7 +4,7 @@
 // reloj con aguja y zona verde, y nivel de líquido (columnas que se llenan
 // como el bidón, con la ola en la superficie).
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { fmt } from "@/lib/format";
 import s from "./marca2.module.css";
 
@@ -75,6 +75,70 @@ export function Reloj({ valor, zona, etiqueta, alerta, className }: { valor: num
       </g>
       <circle cx={CX} cy={CY} r="4.5" fill="var(--etiqueta)" />
     </svg>
+  );
+}
+
+/* ---------- Cupo como bidón ---------- */
+/** Silueta del bidón de 20 L con el líquido adentro: el cupo que le queda al socio.
+ *  valor entre 0 y 1; la superficie tiene la ola. */
+export function BidonCupo({ valor, color = "var(--verde)", titulo, texto, className }: { valor: number; color?: string; titulo: string; texto?: ReactNode; className?: string }) {
+  const listo = useListo();
+  const clip = `cuerpo-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const v = Math.max(0, Math.min(1, valor));
+  // El cuerpo va de y=28 a y=114 (86 de alto); el líquido sube desde abajo.
+  const y = 114 - 86 * (listo ? v : 0);
+  return (
+    <span className={`${s.bidonCupo} ${className ?? ""}`} role="img" aria-label={titulo}>
+      <svg viewBox="0 0 100 120" aria-hidden="true">
+        <defs>
+          <clipPath id={clip}><rect x="9" y="28" width="82" height="86" rx="13" /></clipPath>
+        </defs>
+        <path d="M44 27V14a8 8 0 0 1 8-8h18a8 8 0 0 1 8 8v13" fill="none" stroke="var(--line-2)" strokeWidth="5" />
+        <rect x="15" y="12" width="20" height="16" rx="3" fill="var(--panel-3)" stroke="var(--line-2)" strokeWidth="1.5" />
+        <rect x="9" y="28" width="82" height="86" rx="13" fill="var(--panel)" stroke="var(--line-2)" strokeWidth="1.5" />
+        <g clipPath={`url(#${clip})`}>
+          <g className={s.bidonNivel} style={{ transform: `translateY(${y}px)` }}>
+            <g className={s.bidonOla}>
+              <path d="M0 4Q12.5 0 25 4T50 4T75 4T100 4T125 4T150 4T175 4T200 4V100H0Z" fill={color} />
+            </g>
+          </g>
+        </g>
+        <rect x="9" y="28" width="82" height="86" rx="13" fill="none" stroke="var(--fg)" strokeOpacity=".18" strokeWidth="1.5" />
+      </svg>
+      {texto && <span className={s.bidonTexto}>{texto}</span>}
+    </span>
+  );
+}
+
+/* ---------- Barra de progreso líquida ---------- */
+/** Tubo horizontal que se llena como líquido, con la ola en el frente. valor entre 0 y 1. */
+export function BarraLiquida({ valor, color = "var(--verde)", titulo, alto = 14 }: { valor: number; color?: string; titulo: string; alto?: number }) {
+  const v = Math.max(0, Math.min(1, valor));
+  return (
+    <span className={s.barraLiq} style={{ height: alto }} role="progressbar" aria-label={titulo} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(v * 100)}>
+      <span className={s.barraLiqNivel} style={{ width: `${Math.round(v * 1000) / 10}%`, background: color }}>
+        <svg className={s.barraLiqOla} viewBox="0 0 6 40" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 0H3Q6 5 3 10T3 20T3 30T3 40H0Z" fill={color} />
+        </svg>
+      </span>
+    </span>
+  );
+}
+
+/* ---------- Balanza del mostrador ---------- */
+/** Balanza con display de gramos que ruedan (cifras parejas, mono). */
+export function Balanza({ gramos, estado, className }: { gramos: number; estado?: string; className?: string }) {
+  return (
+    <span className={`${s.balanza} ${className ?? ""}`} role="img" aria-label={`Balanza: ${fmt(gramos, 1)} gramos`}>
+      <span className={s.balanzaPlato} />
+      <span className={s.balanzaCuerpo}>
+        <span className={s.balanzaDisplay}>
+          <Odometro valor={gramos} dec={1} />
+          <small>g</small>
+        </span>
+        <span className={s.balanzaEstado}>{estado ?? "Tara 0,0 g"}</span>
+      </span>
+    </span>
   );
 }
 

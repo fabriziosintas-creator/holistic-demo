@@ -1,0 +1,189 @@
+/* Calidad, "La etiqueta, con volumen": el laboratorio.
+   La huella química es una etiqueta grande: mitad foto macro de tricomas en
+   duotono (color de la línea de la genética), mitad blanca con el resultado,
+   separadas por la ola. Las muestras se eligen como tubos de ensayo (el nivel
+   es el THC). Los resultados se estampan con sello; la cuarentena es bandera
+   roja, la liberación bandera a cuadros. */
+
+.pagina { display: flex; flex-direction: column; }
+.pagina > * + * { margin-top: 18px; }
+.pagina > header + * { margin-top: 0; }
+
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } }
+@keyframes barrerLaser { from { top: 0; } to { top: 100%; } }
+@keyframes crecerX { from { transform: scaleX(0); } }
+
+.bloque { min-width: 0; padding: 18px 20px; animation: subir .5s var(--curva) .1s both; }
+.selloMini { display: block; line-height: 0; }
+
+/* ---------- Laboratorio (huella química) ---------- */
+.lab { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); overflow: hidden; animation: subir .55s var(--curva) both; }
+.labFoto { min-height: 380px; }
+.labOla { position: absolute; top: 0; right: -1px; z-index: 1; width: 74px; height: 100%; transform: scaleX(-1); }
+.labOlaH { display: none; position: absolute; left: 0; bottom: -1px; z-index: 1; width: 100%; height: 42px; transform: scaleY(-1); }
+.labRot {
+  position: absolute; top: 16px; left: 18px; z-index: 2; padding: 5px 14px 5px 12px;
+  color: rgba(243, 241, 234, .9); background: rgba(11, 13, 12, .66);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+/* La lupa: un círculo con marcas, como el ocular del microscopio */
+.reticula { position: absolute; z-index: 1; left: 50%; top: 46%; width: 46%; max-width: 220px; aspect-ratio: 1; transform: translate(-58%, -50%); overflow: visible; pointer-events: none; }
+.reticula circle, .reticula path { fill: none; stroke: rgba(243, 241, 234, .55); stroke-width: .8; }
+.labPlaca {
+  position: absolute; left: 18px; bottom: 18px; z-index: 2; display: flex; flex-direction: column; gap: 1px; max-width: calc(100% - 110px);
+  padding: 9px 22px 10px 16px; background: rgba(11, 13, 12, .82); color: var(--etiqueta-fg);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+.labPlacaLote { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: rgba(243, 241, 234, .7); }
+.labPlaca b {
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118;
+  text-transform: uppercase; font-size: 22px; line-height: 1.05; letter-spacing: -.015em;
+}
+.labPlaca > span:last-child { font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: rgba(243, 241, 234, .65); }
+.labDatos { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px 24px 20px 18px; }
+.labDatos p { margin: 0; }
+.labDatos :global(.card-head) { margin-bottom: 0; }
+
+/* Tubos de ensayo: cada lote analizado, el líquido es el THC */
+.tubos { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-end; padding-bottom: 12px; border-bottom: 1.5px solid var(--fg); }
+.tubo {
+  display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; background: none; border: 0; color: var(--muted);
+  font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .04em; transition: color .2s;
+}
+.tubo:hover { color: var(--fg); }
+.tuboBoca { width: 28px; height: 4px; border-radius: 2px; background: var(--panel-3); border: 1px solid var(--line-2); transition: transform .3s var(--curva); }
+.tuboVidrio {
+  position: relative; width: 20px; height: 58px; overflow: hidden; margin-bottom: 6px;
+  background: var(--panel-2); border: 1.5px solid var(--line-2); border-top: 0; border-radius: 0 0 10px 10px;
+  transition: transform .3s var(--curva), border-color .2s;
+}
+.tuboLiq { position: absolute; left: 0; right: 0; bottom: 0; background: var(--c); transition: height .6s var(--curva); }
+.tuboLiq::before { content: ""; position: absolute; left: -2px; right: -2px; top: -2px; height: 4px; border-radius: 50%; background: var(--c); }
+.tuboOn { color: var(--fg); font-weight: 600; }
+.tuboOn .tuboVidrio { border-color: var(--fg); transform: translateY(-5px); }
+.tuboOn .tuboBoca { border-color: var(--fg); transform: translateY(-5px); }
+
+.resultado { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; }
+.cannab { display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: end; gap: 6px 14px; }
+.thc { display: flex; flex-direction: column; gap: 2px; padding-right: 14px; border-right: 1px solid var(--line); }
+.thc :global(.numero) { font-size: 46px; }
+.menor { display: flex; flex-direction: column; gap: 2px; }
+.menor b { font-family: var(--f-mono); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.similitud { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.similitud b { font-family: var(--f-mono); }
+
+.labCuerpo { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 18px 26px; align-items: start; padding: 18px 22px 20px; border-top: 1px solid var(--line); }
+.radar { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+
+/* ---------- Cuarentena ---------- */
+.fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.bloqueado, .liberado { padding: 14px; border-radius: 8px; animation: subir .45s var(--curva) both; }
+.bloqueado { background: var(--crit-bg); box-shadow: inset 4px 0 0 var(--roja); }
+.liberado { background: var(--verde-bg); box-shadow: inset 4px 0 0 var(--verde); }
+.cabeza { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
+.loteId { display: block; font-family: var(--f-mono); font-size: 16px; font-weight: 600; letter-spacing: .02em; }
+.loteSub { display: block; font-size: 12px; color: var(--muted); }
+.bloqueado p { margin: 0 0 10px; }
+.bloqueado textarea { background: var(--panel); }
+.acciones { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+/* Stock que sube con la liberación: lo que había, más lo liberado que entra */
+.stockSube { display: flex; flex-direction: column; gap: 6px; }
+.stockCifras { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.stockCifras > span:first-child { font-family: var(--f-mono); font-size: 14px; color: var(--muted); }
+.stockCifras :global(.numero) { font-size: 34px; }
+.sube { position: relative; display: block; height: 14px; border-radius: 999px; overflow: hidden; background: var(--panel); border: 1px solid var(--line-2); }
+.sube i { position: absolute; top: 0; bottom: 0; }
+.subeAntes { left: 0; opacity: .45; }
+.subeNuevo { transform-origin: 0 50%; animation: crecerX 1s var(--curva) .35s both; }
+.nuevaCuar { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+.nuevaCuarCampos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+
+/* ---------- Checklist ---------- */
+.checkSel { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; margin-bottom: 12px; }
+.checkSel > :last-child { grid-column: 1 / -1; }
+.cuenta { font-family: var(--f-mono); font-size: 13px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pasoCheck { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--line); transition: opacity .25s; }
+.pasoCheck:first-child { border-top: 0; }
+.espera { opacity: .55; }
+/* Número de paso con el corte de la H */
+.pasoNum {
+  width: 30px; height: 24px; flex: none; display: grid; place-items: center; background: var(--panel-3); color: var(--fg);
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 12px;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+}
+.pasa .pasoNum { background: var(--verde); color: #fff; }
+.falla .pasoNum { background: var(--crit); color: #fff; }
+.falla b { color: var(--crit); }
+.pasoTexto { flex: 1 1 150px; min-width: 0; }
+.pasoTexto b { display: block; font-size: 13.5px; }
+.pasoTexto span { display: block; font-size: 12px; color: var(--muted); }
+.pasoBotones { display: flex; gap: 6px; flex-wrap: wrap; }
+.cierre { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 14px; margin-top: 14px; padding: 12px 14px; border-radius: 8px; animation: subir .4s var(--curva) both; }
+.cierre b { display: block; }
+.cierre span { font-size: 12.5px; color: var(--muted); }
+.cierreOk { background: var(--verde-bg); }
+.cierreCrit { background: var(--crit-bg); }
+
+/* ---------- Carga del laboratorio: la hoja del análisis ---------- */
+.drop { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px dashed var(--line-2); border-radius: 6px; background: var(--panel-2); }
+.hojaLab { position: relative; margin-top: 12px; padding: 14px 16px; background: #fff; border: 1px solid var(--line-2); border-radius: 4px; box-shadow: var(--sombra-etiqueta); overflow: hidden; }
+.hojaHead { display: flex; justify-content: space-between; gap: 4px 10px; flex-wrap: wrap; padding-bottom: 8px; margin-bottom: 4px; border-bottom: 1.5px solid var(--fg); }
+.planilla { margin: 0; display: flex; flex-direction: column; }
+.planilla > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 12.5px; }
+.planilla > div:last-child { border-bottom: 0; }
+.planilla dt { color: var(--muted); }
+.planilla dd { margin: 0; font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.selloHoja { position: absolute; right: 10px; bottom: 8px; }
+/* Lectura del PDF: una línea láser que barre la hoja */
+.leyendo { min-height: 120px; }
+.laser { position: absolute; left: 0; right: 0; height: 2px; background: var(--verde); animation: barrerLaser 1.1s linear infinite; }
+.renglon { display: block; height: 8px; margin: 10px 0; border-radius: 2px; background: var(--panel-3); }
+
+/* ---------- Curado: frascos que se llenan de humedad ---------- */
+.frascos { position: relative; margin-top: 8px; }
+.frascosVasos { position: relative; }
+/* La franja óptima (58 a 62%) marcada sobre los frascos */
+.frascosBanda { position: absolute; left: -4px; right: -4px; bottom: 40%; height: 20%; z-index: 1; border-top: 1.5px dashed var(--etiqueta); border-bottom: 1.5px dashed var(--etiqueta); pointer-events: none; }
+.frascosRot { display: flex; gap: 6px; margin-top: 6px; }
+.frascosRot > span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; font-size: 11px; }
+.frascosRot b { font-family: var(--f-mono); font-size: 12px; }
+
+/* ---------- Tricomas con el celular ---------- */
+.tricoFoto { height: 130px; border-radius: 6px; }
+.tricoRot { position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 3px 12px 3px 10px; color: rgba(243, 241, 234, .9); background: rgba(11, 13, 12, .7); clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
+.laserUnaVez { position: absolute; left: 0; right: 0; z-index: 2; height: 2px; background: var(--luz-verde); animation: barrerLaser 1.1s var(--curva) both; }
+.tricoRes { display: flex; align-items: center; gap: 14px; }
+
+/* ---------- Rankings ---------- */
+.p1 { color: #7a5200; font-weight: 800; }
+.pos { font-family: var(--f-display); font-style: italic; font-weight: 900; }
+
+@media (max-width: 1100px) {
+  .fila { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1000px) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .labFoto { min-height: 260px; }
+  .labOla { display: none; }
+  .labOlaH { display: block; }
+  .labPlaca { bottom: 34px; }
+  .labDatos { padding: 16px 18px 18px; }
+  .labCuerpo { grid-template-columns: minmax(0, 1fr); padding: 16px 18px; }
+}
+@media (max-width: 600px) {
+  .bloque { padding: 16px 14px; }
+  .labFoto { min-height: 220px; }
+  .labPlaca { left: 12px; max-width: calc(100% - 24px); }
+  .labPlaca b { font-size: 18px; }
+  .resultado { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+  .cannab { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .thc { grid-column: 1 / -1; border-right: 0; padding-right: 0; }
+  .cabeza { grid-template-columns: auto minmax(0, 1fr); }
+  .cabeza > :last-child { grid-column: 1 / -1; justify-self: start; }
+  .cierre { grid-template-columns: auto minmax(0, 1fr); }
+  .cierre > :last-child { grid-column: 1 / -1; justify-self: start; }
+  .nuevaCuarCampos { grid-template-columns: minmax(0, 1fr); }
+  .planilla > div { grid-template-columns: 110px minmax(0, 1fr); }
+  .selloHoja { position: static; display: block; margin-top: 10px; }
+}

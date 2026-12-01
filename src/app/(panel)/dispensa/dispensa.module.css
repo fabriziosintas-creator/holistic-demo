@@ -1,0 +1,51 @@
+/* Dispensa, "La etiqueta, con volumen": el mostrador de la sede.
+   Arriba el tablero del día con instrumentos (odómetro, aguja, líquido y una
+   tira por retiro); los estilos del mostrador viven en operacion.module.css. */
+
+.dispensa { display: flex; flex-direction: column; }
+.dispensa > * + * { margin-top: 18px; }
+/* El encabezado ya trae su aire abajo (el lead) */
+.dispensa > header + * { margin-top: 0; }
+.ancla { scroll-margin-top: 70px; }
+
+@keyframes subir { from { opacity: 0; transform: translateY(10px); } }
+@keyframes crecer { from { transform: skewX(var(--angulo)) scaleY(0); } }
+
+/* ---------- Tablero de instrumentos ---------- */
+.tablero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; }
+.instr {
+  display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px 15px;
+  border-left: 1px solid var(--line); animation: subir .5s var(--curva) both;
+}
+.instr:first-child { border-left: 0; }
+.instrCuerpo { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 64px; }
+.instrVal { display: inline-flex; align-items: flex-end; gap: 6px; font-size: 42px; white-space: nowrap; }
+.instrDe { font-size: .5em; line-height: 1.6; color: var(--muted); letter-spacing: 0; }
+.instrInd { display: flex; align-items: flex-end; justify-content: flex-end; flex: 0 1 122px; min-width: 64px; }
+.instrDet { font-size: 12.5px; color: var(--muted); }
+.instrDet b { color: var(--fg); }
+
+/* Una tira por retiro de hoy: alto = gramos, color = genética; inclinadas a 15° como la H.
+   Las amarillas están en la cola, sin sincronizar. */
+/* Pegadas a la derecha: el último retiro queda siempre a la vista (si no entran, se cortan las más viejas). */
+.tiras {
+  display: flex; align-items: flex-end; justify-content: flex-end; gap: 4px; width: 100%; height: 48px; padding: 0 6px;
+  border-bottom: 1.5px solid var(--line-2); overflow: hidden;
+}
+.tiras i {
+  flex: 0 0 7px; min-height: 6px; background: var(--c); transform: skewX(var(--angulo)); transform-origin: bottom;
+  animation: crecer .55s var(--curva) both;
+}
+.tiras .tiraCola { box-shadow: inset 0 0 0 1px #6b4a00; }
+
+@media (max-width: 1060px) {
+  .tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .instr:nth-child(3) { border-left: 0; }
+  .instr:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 600px) {
+  .instr { padding: 14px 12px; }
+  .instrVal { font-size: 28px; }
+  .instrCuerpo { flex-direction: column; align-items: flex-start; }
+  .instrInd { flex: none; width: 100%; justify-content: flex-start; }
+}

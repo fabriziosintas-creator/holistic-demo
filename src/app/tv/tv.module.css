@@ -1,65 +1,191 @@
-/* Tablero en la TV de la oficina: números grandes, fondo negro, se lee de lejos. */
+/* Tablero de la oficina: el muro de boxes. Fondo negro, números grandes en
+   cursiva expandida, telemetría en mono, banderas de carrera para los estados
+   y el zócalo de transmisión abajo. Se lee a 3 metros.
+   --u es el 1% de la pantalla tomando la dimensión que limita (en 16:9 es 1vw):
+   así el muro entra entero tanto en la TV como en una ventana más baja. */
 
-.tv { min-height: 100vh; background: #000; color: var(--fg); padding: clamp(16px, 2vw, 30px); display: flex; flex-direction: column; gap: clamp(10px, 1.1vw, 16px); }
+.tv {
+  --u: min(1vw, 1.78vh);
+  min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg);
+}
+/* Las novedades ya corren por el zócalo: sin avisos flotantes encima */
+.tv ~ :global(.toasts), .tv ~ :global(.barrido) { display: none !important; }
+.cuerpo { flex: 1; display: flex; flex-direction: column; gap: clamp(10px, calc(1 * var(--u)), 20px); padding: clamp(12px, calc(1.3 * var(--u)), 28px); }
 
-.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
-.brand { font-family: var(--f-display); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: clamp(20px, 2vw, 30px); line-height: 1; }
-.brand small { display: block; font-family: var(--f-mono); font-weight: 400; font-size: 12px; letter-spacing: .16em; color: var(--muted); margin-top: 6px; }
-.clock { font-family: var(--f-mono); font-size: clamp(34px, 4.4vw, 64px); font-variant-numeric: tabular-nums; line-height: 1; text-align: right; }
-.clock small { display: block; font-family: var(--f-body); font-size: 13px; color: var(--muted); margin-top: 6px; }
-.live { display: inline-flex; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; color: var(--verde); border: 1px solid var(--verde-line); border-radius: 999px; padding: 4px 12px; }
-.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); animation: pulse 1.6s infinite; }
-@keyframes pulse { 50% { opacity: .25; } }
+/* ---------- Cabecera ---------- */
+.cab {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: clamp(12px, calc(2 * var(--u)), 40px);
+  padding-bottom: clamp(8px, calc(.8 * var(--u)), 16px); border-bottom: 1px solid var(--line);
+}
+.marca { display: flex; align-items: center; gap: clamp(10px, calc(1.2 * var(--u)), 24px); min-width: 0; }
+.logo { display: block; width: clamp(110px, calc(9 * var(--u)), 190px); height: auto; }
+.marcaTxt { min-width: 0; padding-left: clamp(10px, calc(1.2 * var(--u)), 24px); border-left: 1px solid var(--line-2); }
+.marcaTxt b {
+  display: block; font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118;
+  font-size: clamp(18px, calc(1.7 * var(--u)), 36px); line-height: 1; letter-spacing: -0.01em; text-transform: uppercase;
+}
+.marcaTxt small { display: block; margin-top: 6px; font-family: var(--f-mono); font-size: clamp(10px, calc(.72 * var(--u)), 14px); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+/* "En vivo", como la placa de la transmisión: corte a 15° */
+.vivo {
+  display: inline-flex; align-items: center; gap: 9px; padding: 6px 18px 6px 14px; background: var(--verde); color: var(--tinta);
+  font-family: var(--f-mono); font-weight: 600; font-size: clamp(11px, calc(.85 * var(--u)), 17px); letter-spacing: .14em; text-transform: uppercase;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+}
+.vivo i { width: 9px; height: 9px; border-radius: 50%; background: var(--tinta); animation: pulso 1.6s infinite; }
+@keyframes pulso { 50% { opacity: .2; } }
+.reloj { text-align: right; }
+.reloj b { display: block; font-family: var(--f-mono); font-weight: 500; font-size: clamp(32px, calc(3.6 * var(--u)), 76px); line-height: .95; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.reloj small { display: block; margin-top: 6px; font-size: clamp(11px, calc(.85 * var(--u)), 17px); color: var(--muted); }
 
-.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 18px); }
-.grid3 { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: clamp(10px, 1.2vw, 18px); }
-
-.tile { background: #0c0d0c; border: 1px solid var(--line); border-radius: 14px; padding: clamp(14px, 1.4vw, 22px); min-width: 0; }
-.lab { font-family: var(--f-mono); font-size: clamp(11px, .9vw, 13px); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.big { font-family: var(--f-display); font-weight: 800; font-size: clamp(44px, 4.8vw, 84px); line-height: 1.02; font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
-.mid { font-family: var(--f-display); font-weight: 800; font-size: clamp(30px, 3vw, 52px); line-height: 1.05; font-variant-numeric: tabular-nums; }
-.sub { color: var(--muted); font-size: clamp(13px, 1vw, 16px); }
-
-.genBars { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
-.genRow { display: grid; grid-template-columns: max-content minmax(40px, 1fr) auto; gap: 10px; align-items: center; font-size: 13px; }
-.genRow .track { height: 8px; background: #1a1c1b; border-radius: 4px; overflow: hidden; }
-.genRow .track i { display: block; height: 100%; border-radius: 4px; }
-.genRow b { font-family: var(--f-mono); font-weight: 500; white-space: nowrap; }
-
-.salas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-.sala { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #080908; }
-.sala.salaAlerta { border-color: var(--warn-line); }
-.salaHead { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.salaNom { font-family: var(--f-display); font-weight: 700; font-size: clamp(15px, 1.2vw, 19px); text-transform: uppercase; letter-spacing: .04em; }
-.sensores { display: flex; gap: 16px; margin: 6px 0 4px; flex-wrap: wrap; }
-.sensores span { font-family: var(--f-mono); font-size: clamp(18px, 1.7vw, 28px); font-variant-numeric: tabular-nums; }
-.sensores em { font-style: normal; font-size: 12px; color: var(--muted); margin-left: 3px; }
+/* ---------- Tiempos del club ---------- */
+.tiempos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(10px, calc(1 * var(--u)), 20px); }
+.tile, .panel { min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: clamp(12px, calc(1.1 * var(--u)), 22px); }
+.lab, .panelCab h2 {
+  margin: 0; font-family: var(--f-mono); font-style: normal; font-weight: 500; font-stretch: 100%; font-variation-settings: normal;
+  font-size: clamp(11px, calc(.8 * var(--u)), 16px); letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+.lab { display: flex; align-items: center; gap: 8px; }
+/* Marca de sector a 15° delante de cada rótulo */
+.lab::before, .panelCab h2::before { content: ""; display: inline-block; width: 10px; height: .9em; margin-right: 8px; background: var(--verde); transform: skewX(-15deg); vertical-align: -.1em; }
+.lab::before { margin-right: 0; }
+.big { display: block; margin: 4px 0 2px; font-size: clamp(34px, calc(3.2 * var(--u)), 70px); }
+.pesos { font-size: .55em; margin-right: .12em; vertical-align: .55em; }
+.sub { color: var(--muted); font-size: clamp(13px, calc(.95 * var(--u)), 19px); line-height: 1.35; }
+.mini { display: flex; flex-direction: column; gap: 6px; margin-top: clamp(8px, calc(.8 * var(--u)), 14px); font-size: clamp(12px, calc(.85 * var(--u)), 17px); }
+.r { display: flex; justify-content: space-between; gap: 8px; }
+.r span { font-family: var(--f-mono); color: var(--muted); }
+.r b { font-family: var(--f-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
 .warnTxt { color: var(--warn); }
 
-.alertas { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-.alerta { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; background: #101110; border-left: 3px solid var(--warn); font-size: clamp(13px, 1vw, 15px); }
-.alerta.crit { border-left-color: var(--crit); }
-.alerta.info { border-left-color: var(--info); }
-.alerta b { display: block; }
-.alerta span { color: var(--muted); font-size: 12.5px; }
-.ico { font-weight: 800; flex: none; width: 18px; text-align: center; }
+/* Stock como líquido: un vaso por genética y la línea del mínimo */
+.stockLiq { position: relative; margin-top: clamp(6px, calc(.6 * var(--u)), 12px); }
+.minimos { position: absolute; inset: 0; display: flex; gap: 6px; pointer-events: none; }
+.minimos span { position: relative; flex: 1; }
+.minimos i { position: absolute; left: 3px; right: 3px; border-top: 2px dashed rgba(242, 242, 238, .6); }
+.stockRot, .costos { display: flex; gap: 6px; margin-top: 6px; }
+.stockRot span { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; font-family: var(--f-mono); font-size: clamp(11px, calc(.8 * var(--u)), 16px); font-variant-numeric: tabular-nums; }
+.stockRot b, .costos b { font-weight: 600; letter-spacing: .06em; color: var(--muted); }
+.stockRot .warnTxt b { color: var(--warn); }
+/* Costo por gramo de cada genética: una celda por genética con su color arriba */
+.costos { margin-top: clamp(8px, calc(.8 * var(--u)), 14px); }
+.costos span {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 5px; border-top: 3px solid var(--c);
+  font-family: var(--f-mono); font-size: clamp(11px, calc(.78 * var(--u)), 16px); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
 
-.mini { margin-top: 14px; display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
-.mini .r { display: flex; justify-content: space-between; gap: 8px; border-top: 1px dashed var(--line); padding-top: 5px; }
-.mini .r > span:first-child { color: var(--muted); font-family: var(--f-mono); }
-.foot { margin-top: auto; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+/* ---------- El muro ---------- */
+.muro { flex: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .95fr) minmax(0, 1fr); gap: clamp(10px, calc(1 * var(--u)), 20px); }
+.panel { display: flex; flex-direction: column; gap: clamp(8px, calc(.8 * var(--u)), 14px); }
+.panelCab { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: clamp(6px, calc(.6 * var(--u)), 10px); border-bottom: 1px solid var(--line); }
+.panelCab > span { font-family: var(--f-mono); font-size: clamp(11px, calc(.8 * var(--u)), 16px); color: var(--muted); text-align: right; }
 
-@media (max-width: 1100px) {
-  .grid3 { grid-template-columns: 1fr 1fr; }
-  .grid3 > :first-child { grid-column: span 2; }
+/* Salas: cada una con su bandera grande y su marcha */
+.salas { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, calc(.8 * var(--u)), 16px); }
+.sala { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 4px; background: #0c0e0d; }
+.sala.salaAlerta { border-color: var(--warn-line); }
+.salaTop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.bandera {
+  --flag: #258a4e;
+  position: relative; display: inline-flex; align-items: center; gap: clamp(8px, calc(.7 * var(--u)), 14px); min-width: 0;
+  height: clamp(32px, calc(2.6 * var(--u)), 52px); margin-right: clamp(26px, calc(2.8 * var(--u)), 54px); padding-right: 6px;
+  background: var(--flag); color: #fff;
+  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112;
+  font-size: clamp(13px, calc(1.05 * var(--u)), 22px); text-transform: uppercase; letter-spacing: -0.005em; white-space: nowrap;
+}
+.bandera[data-tipo="amarilla"] { --flag: var(--amarilla); color: #1d1600; }
+.mastil { align-self: stretch; display: grid; place-items: center; padding: 0 clamp(6px, calc(.6 * var(--u)), 12px); background: var(--tinta); }
+.banderaIco { display: block; width: 1.5em; height: 1.5em; }
+/* El paño termina en la ola, como una bandera que flamea */
+.pano { position: absolute; top: 0; left: calc(100% - 1px); display: block; width: clamp(26px, calc(2.8 * var(--u)), 54px); height: 100%; color: var(--flag); }
+/* La palanca sobre negro: trazos claros, la bola en el verde de la etiqueta */
+.caja { flex: none; padding: 6px 8px 0 0; --line-2: rgba(243, 241, 234, .3); --muted: rgba(243, 241, 234, .6); --panel: #0b0d0c; --etiqueta: #f3f1ea; --verde: #258a4e; }
+.caja svg { display: block; width: clamp(40px, calc(3 * var(--u)), 62px); height: auto; }
+.salaCuerpo { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 0; padding: clamp(4px, calc(.4 * var(--u)), 8px) clamp(10px, calc(.9 * var(--u)), 18px) clamp(10px, calc(.9 * var(--u)), 18px); }
+.salaNom {
+  margin: 0; min-width: 0; font-family: var(--f-display); font-style: italic; font-weight: 850; font-stretch: 112%; font-variation-settings: "wdth" 112;
+  font-size: clamp(16px, calc(1.35 * var(--u)), 28px); text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.05;
+}
+.sensores { display: flex; flex-wrap: wrap; gap: 2px clamp(10px, calc(1.1 * var(--u)), 22px); }
+.sensores span { font-family: var(--f-mono); font-size: clamp(18px, calc(1.55 * var(--u)), 34px); font-weight: 500; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sensores em { margin-left: 3px; font-style: normal; font-size: .45em; color: var(--muted); }
+.salaDet { margin-top: auto; font-size: clamp(11px, calc(.78 * var(--u)), 15px); color: var(--muted); }
+
+/* Vueltas: los retiros de hoy */
+.vueltasTop { display: flex; align-items: flex-end; gap: 14px; }
+.vueltasTop .big { margin: 0; line-height: .9; }
+.vCols, .vuelta { display: grid; grid-template-columns: 2.6em 3.6em minmax(0, 1fr) 3.4em; column-gap: .8em; align-items: center; }
+/* Los títulos usan la misma medida que las filas (las columnas están en em) y achican solo el texto */
+.vCols { padding: 0 12px 0 20px; font-family: var(--f-mono); font-size: clamp(14px, calc(1.1 * var(--u)), 23px); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.vCols span { font-size: clamp(10px, calc(.7 * var(--u)), 14px); }
+.vCols span:last-child { text-align: right; }
+.vueltas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.vuelta {
+  position: relative; overflow: hidden; row-gap: 2px; padding: clamp(6px, calc(.55 * var(--u)), 11px) 12px clamp(6px, calc(.55 * var(--u)), 11px) 20px;
+  border-bottom: 1px solid var(--line); font-family: var(--f-mono); font-size: clamp(14px, calc(1.1 * var(--u)), 23px); font-variant-numeric: tabular-nums;
+}
+.vN { font-weight: 600; color: var(--muted); }
+.vGen { display: flex; align-items: center; gap: .5em; min-width: 0; font-family: var(--f-body); font-weight: 600; }
+.vGen i { flex: none; width: .7em; height: .7em; background: var(--c); transform: skewX(-15deg); }
+.vGen span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vG { text-align: right; font-weight: 600; }
+.vDesde { grid-column: 2 / -1; font-size: .7em; color: var(--muted); }
+/* La última vuelta: resaltada, con la bandera a cuadros de la línea de llegada */
+.ultima { border-bottom: 0; background: var(--panel-3); font-size: clamp(17px, calc(1.45 * var(--u)), 31px); }
+.ultima .vN { color: var(--fg); }
+.ultima::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+  background: repeating-conic-gradient(#f3f1ea 0 25%, #0b0d0c 0 50%) 0 0 / 10px 10px;
+}
+/* Cuando entra, la bandera a cuadros cruza la fila una vez */
+.ultima::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 30%; pointer-events: none;
+  background: repeating-conic-gradient(#f3f1ea 0 25%, #0b0d0c 0 50%) 0 0 / 16px 16px;
+  transform: translateX(-130%) skewX(-15deg); animation: cruza .6s .25s cubic-bezier(.5, 0, .3, 1);
+}
+@keyframes cruza { from { transform: translateX(-130%) skewX(-15deg); } to { transform: translateX(420%) skewX(-15deg); } }
+.mas { margin: 0; font-family: var(--f-mono); font-size: clamp(11px, calc(.8 * var(--u)), 15px); color: var(--muted); }
+
+/* Banderas: las alertas */
+.cuenta { font-size: clamp(30px, calc(2.6 * var(--u)), 56px); line-height: .9; }
+.alertas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(6px, calc(.6 * var(--u)), 12px); }
+.alerta {
+  flex: none; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(8px, calc(.8 * var(--u)), 16px); align-items: center;
+  padding: clamp(8px, calc(.65 * var(--u)), 13px); background: #0c0e0d; border-left: 5px solid var(--amarilla);
+}
+.alerta[data-tono="crit"] { border-left-color: var(--roja); }
+.alerta[data-tono="info"] { border-left-color: var(--azul); }
+.alertaBandera { display: block; flex: none; width: clamp(32px, calc(2.6 * var(--u)), 54px); height: clamp(32px, calc(2.6 * var(--u)), 54px); }
+.alerta b { display: block; font-size: clamp(15px, calc(1.15 * var(--u)), 24px); line-height: 1.2; }
+/* El detalle va en un renglón (completo al pasar el mouse); el título es lo que se lee de lejos */
+.alerta span { display: block; margin-top: 2px; font-size: clamp(12px, calc(.82 * var(--u)), 17px); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.enOrden { display: flex; align-items: center; gap: 14px; padding: 14px; background: #0c0e0d; border-left: 5px solid #258a4e; font-size: clamp(16px, calc(1.3 * var(--u)), 26px); }
+
+/* ---------- TV o monitor grande: el muro entra en una pantalla, sin scroll ---------- */
+@media (min-width: 1281px) and (min-height: 860px) {
+  .tv { height: 100vh; height: 100dvh; }
+  .cuerpo, .muro { min-height: 0; }
+  .panel { min-height: 0; overflow: hidden; }
+  .salas { min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+}
+
+/* ---------- Pantallas más chicas: el muro se acomoda y scrollea (el zócalo queda abajo) ---------- */
+@media (max-width: 1280px) {
+  .muro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .salasP { grid-column: 1 / -1; }
+}
+@media (max-width: 1000px) {
+  .tiempos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid3 { grid-template-columns: 1fr; }
-  .grid3 > :first-child { grid-column: auto; }
-  .salas { grid-template-columns: 1fr; }
-  .clock { text-align: left; }
+  .cab { grid-template-columns: minmax(0, 1fr) auto; }
+  .reloj { grid-column: 1 / -1; text-align: left; }
+  .marcaTxt { border-left: 0; padding-left: 0; }
+  .marca { flex-wrap: wrap; }
+  .muro, .salas { grid-template-columns: minmax(0, 1fr); }
+  .salasP { grid-column: auto; }
+  .alerta span { white-space: normal; }
 }
 @media (max-width: 480px) {
-  .grid4 { grid-template-columns: 1fr; }
+  .tiempos { grid-template-columns: minmax(0, 1fr); }
+  .vCols, .vuelta { grid-template-columns: 2.4em 3.4em minmax(0, 1fr) 3em; column-gap: .6em; }
 }

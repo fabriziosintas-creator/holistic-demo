@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import s from "@/app/(panel)/seguridad/seguridad.module.css";
+import { Icono } from "@/components/Icono";
 import { Bar, Pill, QR, Toggle } from "@/components/ui";
 import { AsiFunciona, Avatar, Bloque, COLOR_PERSONA, huella } from "@/components/gestion/comun";
 import { EQUIPO, GEN, ROLES } from "@/lib/data";
@@ -174,7 +175,7 @@ export function Backups() {
       {paso >= 0 ? (
         <div className="stack tight">
           {PASOS_RESTAURACION.map((p, i) => (
-            <div key={p} className="row between small"><span className={i < paso ? "" : "muted"}>{p}</span><span className={i < paso ? "ok-text" : "muted"}>{i < paso ? "✓" : i === paso ? "…" : ""}</span></div>
+            <div key={p} className="row between small"><span className={i < paso ? "" : "muted"}>{p}</span><span className={i < paso ? "ok-text" : "muted"}>{i < paso ? <Icono nombre="check" size={14} /> : i === paso ? "…" : ""}</span></div>
           ))}
           <Bar value={paso} max={PASOS_RESTAURACION.length} color="var(--celeste)" />
         </div>
@@ -202,7 +203,7 @@ export function AuditoriaSensible() {
   const alertan = sensibles.filter((a) => TIPOS_SENSIBLES.some((t) => activos[t.id] && t.match(a.accion)));
 
   return (
-    <Bloque titulo="Auditoría de movimientos sensibles" idea="Auditoría de movimientos sensibles" accion={<Pill tone="violeta">{alertan.length} avisos a la directiva</Pill>}>
+    <Bloque titulo="Auditoría de movimientos sensibles" idea="Auditoría de movimientos sensibles" accion={<Pill>{alertan.length} avisos a la directiva</Pill>}>
       <div className="stack tight" style={{ marginBottom: 10 }}>
         {TIPOS_SENSIBLES.map((t) => (
           <div key={t.id} className="toggle small">

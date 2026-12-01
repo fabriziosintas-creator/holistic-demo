@@ -38,7 +38,33 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
 
-## Rediseño "La etiqueta, con volumen" (30/11/2026) — EN CURSO, etapa 1 hecha, sin commit ni deploy
+## Rediseño completo por zonas (01/12/2026) — TODAS las tandas hechas y publicadas
+Etapa 1 (sistema, Inicio, acceso) commit c7bf8f2. Etapa 2 (todas las zonas) en el commit siguiente.
+- Club: padrón con mini-carnets y ficha que se expande desde la fila (layoutId) · alta como trámite de
+  licencia con barra líquida · dispensa como mostrador (láser, balanza, cupo-bidón, bandera roja) ·
+  app del socio (carnet-licencia con inclinación, "Tu 2026 en el club" con GSAP + lenis) · fidelización
+  como campeonato con medallas propias · salud calma en verde · comunicación con comunicados de carrera.
+- Cultivo: gemelo digital 3D por sala (R3F) + relojes de aguja + caja de cambios · automatización como
+  circuito que se ilumina · cosechas como tiempos de vuelta · calidad con sello que se estampa ·
+  trazabilidad con la ola como hilo y QR por lote.
+- Gestión: finanzas (marcador, libro de caja, barras a 15°) · cumplimiento (documentos sellados, simulacro
+  con semáforo) · equipo (hoja de boxes, fichaje) · seguridad (plano con luces) · academia (PART 1-4 con
+  la palanca) · asistente (radio de boxes) · ideas (grilla de largada).
+- Marca: growshop (góndola con bidones reales, carrito-bidón) · logística (mapa de Argentina dibujado) ·
+  fertilizantes (palanca PART 1-4 grande + bidón 3D que cambia de etiqueta) · comparador 3D con macetas
+  de plástico, HDRI y sombras de contacto.
+- Pantallas: vitrina como transmisión de carrera (cortina con la ola, GSAP) · TV como muro de boxes con
+  zócalo · pasaporte del lote en claro con el circuito que avanza con el scroll (GSAP + lenis).
+- Ajustes del lead en el QA: clase .celda duplicada en equipo (rompía la hoja de boxes), <Html> de drei
+  reemplazado en el gemelo (fallaba al desmontar), vueltas en celular, TV, contraste AA (verde #1c7340,
+  celeste #1a6d96, rosa #ad3268, warn #845a00), Ola sin desajuste de hidratación, priority→preload
+  (Next 16), emojis del diario por caras dibujadas, estrella y menú dibujados.
+- Para revisar con datos reales: hay una sola foto macro (tricomas) reusada por genética; vueltas de
+  cosecha "ciclo anterior" reconstruidas; envíos "de ejemplo" extra en el mapa de logística; dosis y
+  precios de ejemplo.
+- La intro del portal (src/components/intro/) la hace Fabrizio en otra sesión: no tocarla.
+
+## Rediseño "La etiqueta, con volumen" (30/11/2026) — etapa 1 hecha y publicada
 Guía completa: `../PROMPT-rediseno-Holistic.md` (leerlo antes de seguir). Suma profundidad, fotos, 3D y movimiento.
 - Etapa 1 HECHA (sistema + `/` + `/acceso`), tsc/eslint limpios, barrido de 27 rutas sin errores:
   - Tipografía: Archivo variable (wdth) en cursiva expandida para títulos y números + Plex Mono para

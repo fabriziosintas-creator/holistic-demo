@@ -239,5 +239,13 @@ export function Donut({ data, size = 140, center, sub }: { data: { label: string
 
 /** Etiqueta de "idea" del catálogo, para mostrar qué idea del documento implementa cada bloque. */
 export function IdeaTag({ children }: { children: ReactNode }) {
-  return <span className="pill violeta" title="Idea del documento de 160 ideas o de fertilizantes">★ {children}</span>;
+  // Estrella dibujada con el trazo del set propio (1.75, puntas rectas), no un carácter.
+  return (
+    <span className="pill violeta" title="Idea del documento de 160 ideas o de fertilizantes">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="miter" aria-hidden="true">
+        <path d="M12 2.8l2.8 6 6.4.7-4.8 4.4 1.3 6.4L12 17l-5.7 3.3 1.3-6.4-4.8-4.4 6.4-.7z" />
+      </svg>
+      {children}
+    </span>
+  );
 }

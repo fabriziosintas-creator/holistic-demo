@@ -27,5 +27,12 @@ export async function POST(req: NextRequest) {
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
+  // Marca de un solo uso: el panel muestra la intro del portal al entrar (components/intro).
+  res.cookies.set("holistic_intro", "1", {
+    secure: req.nextUrl.protocol === "https:",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 120,
+  });
   return res;
 }

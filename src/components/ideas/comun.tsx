@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { MODULOS, NIVEL_COLOR, esPantallaSuelta, type EtapaIdea, type Idea, type NivelRanking } from "@/lib/data/ideas";
+import { MODULOS, NIVEL_COLOR, esPantallaSuelta, type EtapaIdea, type Idea, type NichoIdeas, type NivelRanking } from "@/lib/data/ideas";
 import s from "./ideas.module.css";
 
 /** Pasa un color como variable CSS --c (la usan los estilos del módulo) y, si hace falta,
@@ -27,6 +27,10 @@ export const ETAPA_COLOR: Record<string, string> = {
   marca: "#0f3a22",
 };
 export const colorEtapa = (e: EtapaIdea) => ETAPA_COLOR[String(e)];
+
+/** Puesto en la grilla de largada: "01" a "16" para los nichos del club, "F1" a "F3" para las
+ *  áreas de fertilizantes (como los códigos "F3.1" del documento). */
+export const posicion = (n: NichoIdeas) => (n.documento === "fertilizantes" ? `F${n.numero}` : String(n.numero).padStart(2, "0"));
 
 /** Link a un módulo del prototipo. Las pantallas sueltas (vitrina, TV, pasaporte) abren en otra pestaña. */
 export function ModLink({ ruta, className, style, children, title }: { ruta: string; className?: string; style?: CSSProperties; children: ReactNode; title?: string }) {

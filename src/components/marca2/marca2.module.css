@@ -11,6 +11,35 @@
 /* Reloj de aguja */
 .reloj { display: block; width: 100%; max-width: 132px; height: auto; overflow: visible; }
 
+/* Cupo como bidón */
+.bidonCupo { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 6px; }
+.bidonCupo svg { width: 100%; max-width: 120px; height: auto; overflow: visible; }
+.bidonNivel { transition: transform 1.3s var(--curva); }
+.bidonOla { animation: oleajeBidon 4s linear infinite; }
+@keyframes oleajeBidon { to { transform: translateX(-100px); } }
+.bidonTexto { font-family: var(--f-mono); font-size: 11px; letter-spacing: .04em; color: var(--muted); text-align: center; }
+
+/* Barra de progreso líquida */
+.barraLiq { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 999px; background: var(--panel-3); border: 1px solid var(--line-2); }
+.barraLiqNivel { position: absolute; left: 0; top: 0; bottom: 0; transition: width .9s var(--curva); }
+.barraLiqOla { position: absolute; top: 0; right: -5px; width: 6px; height: 200%; animation: oleajeBarra 2.4s linear infinite; }
+@keyframes oleajeBarra { to { transform: translateY(-50%); } }
+
+/* Balanza */
+.balanza { display: inline-flex; flex-direction: column; align-items: center; width: 100%; max-width: 230px; }
+.balanzaPlato { display: block; width: 78%; height: 10px; border-radius: 6px 6px 2px 2px; background: var(--panel-3); border: 1px solid var(--line-2); box-shadow: 0 2px 0 var(--line-2); }
+.balanzaCuerpo {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; margin-top: 6px; padding: 12px 14px 10px;
+  background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 6px 6px 14px 14px; box-shadow: var(--sombra-etiqueta);
+}
+.balanzaDisplay {
+  display: flex; align-items: baseline; justify-content: flex-end; gap: 4px; width: 100%; padding: 8px 12px;
+  background: var(--tinta); color: #8fe0a8; border-radius: 4px; font-family: var(--f-mono); font-size: 34px; font-weight: 600;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .6);
+}
+.balanzaDisplay small { font-size: 14px; color: rgba(143, 224, 168, .7); }
+.balanzaEstado { font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
 /* Líquido */
 .liq { display: flex; align-items: stretch; gap: 6px; width: 100%; }
 .liqVaso {
