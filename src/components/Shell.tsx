@@ -118,9 +118,16 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div className="main-wrap">
         <div className="topbar">
-          <button type="button" className="menu-btn" onClick={() => setOpen(true)} aria-label="Abrir menú">☰ Menú</button>
-          <span className="muted small">{HOY_LARGO}</span>
-          <span className="spacer" />
+          <div className="top-izq">
+            <button type="button" className="menu-btn" onClick={() => setOpen(true)} aria-label="Abrir menú">☰ Menú</button>
+            <span className="muted small top-fecha">{HOY_LARGO}</span>
+          </div>
+          {/* Logo grande, centrado en la barra */}
+          <Link href="/" className="top-logo" aria-label="Holistic, ir al inicio">
+            <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={206} height={42} preload />
+          </Link>
+          <div className="top-der">
+          <span className="muted small top-fecha-movil">{HOY_LARGO}</span>
           {enAlerta > 0 && (
             <Link href="/cultivo" className="pill warn" style={{ textDecoration: "none" }}>
               {enAlerta} {enAlerta === 1 ? "sala con alerta" : "salas con alerta"}
@@ -135,6 +142,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </select>
           </label>
           <span className="pill info">{usuario}</span>
+          </div>
         </div>
         <main className="page" id="contenido">{children}</main>
       </div>
