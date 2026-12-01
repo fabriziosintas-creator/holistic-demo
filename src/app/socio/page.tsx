@@ -49,7 +49,7 @@ export default function AppSocioPage() {
   const [n, setN] = useState(1023);
   const s = st.socio(n) ?? st.socios[0];
   return (
-    <div className={css.stage}>
+    <div className={`${css.stage} oscuro oscuro-pagina`}>
       <Suspense fallback={null}><DesdeURL onN={setN} /></Suspense>
       <aside className={css.aside}>
         <div>

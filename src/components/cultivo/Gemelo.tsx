@@ -9,7 +9,7 @@ import { GEN, GENETICAS, type Planta, type Sala } from "@/lib/data";
 import { ZONAS, enZona, historiaPlanta } from "@/lib/data/cultivo";
 import { fechaCorta } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { BlockHead, css } from "./piezas";
+import { BlockHead, css, tintaSobre } from "./piezas";
 import { useOrigen } from "./useOrigen";
 
 type Modo = "gen" | "alerta";
@@ -139,12 +139,13 @@ function Plano({ sala, modo, posDe, sel, onSel, onMover }: { sala: Sala; modo: M
       ))}
       {sala.plantas.map((p) => {
         const { x, y } = posDe(p);
+        const fondo = color(p);
         return (
           <button
             key={p.id}
             type="button"
             className={`${css.planta} ${sel === p.id ? css.sel : ""} ${modo === "gen" && p.estado === "warn" ? css.warnRing : ""}`}
-            style={{ left: left(x), top: top(y), width: tam, aspectRatio: "1", background: color(p) }}
+            style={{ left: left(x), top: top(y), width: tam, aspectRatio: "1", background: fondo, color: tintaSobre(fondo) }}
             aria-label={`Planta ${p.id}, ${GEN[p.gen].nombre}${p.estado === "warn" ? ", con observación" : ""}`}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);

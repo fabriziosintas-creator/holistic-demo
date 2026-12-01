@@ -7,7 +7,8 @@ import "./globals.css";
 // Tipografía de Apple (SF Pro) vía fuente del sistema. SF Pro no se puede incrustar
 // en la web por licencia: en Mac y iPhone se ve SF Pro real; en Windows y Android,
 // Inter, que es la alternativa libre más parecida.
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-inter" });
+// Cursiva pesada (800-900) para títulos y números grandes: la voz del logo y de "RACE".
+const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800", "900"], style: ["normal", "italic"], variable: "--font-inter" });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#080808",
+  themeColor: "#0f3a22",
   width: "device-width",
   initialScale: 1,
 };

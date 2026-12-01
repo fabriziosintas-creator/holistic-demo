@@ -74,10 +74,10 @@ function Huella() {
       </div>
       <div className="grid g2">
         <div style={{ display: "grid", placeItems: "center", minWidth: 0 }}>
-          <Radar size={300} color={g.color} axes={TERPENOS.map((t) => ({ label: NOMBRE_TERP[t], value: a.terpenos[t], max: 0.8 }))} compare={{ values: TERPENOS.map((t) => g.terpenos[t]), color: "#9a9f9b" }} />
+          <Radar size={300} color={g.color} axes={TERPENOS.map((t) => ({ label: NOMBRE_TERP[t], value: a.terpenos[t], max: 0.8 }))} compare={{ values: TERPENOS.map((t) => g.terpenos[t]), color: "var(--muted)" }} />
           <div className="legend">
             <span><i style={{ background: g.color }} />{l.id}</span>
-            <span><i style={{ background: "#9a9f9b" }} />Perfil de {g.nombre}</span>
+            <span><i style={{ background: "var(--muted)" }} />Perfil de {g.nombre}</span>
           </div>
         </div>
         <div className="stack" style={{ minWidth: 0 }}>
@@ -353,7 +353,7 @@ function Curado() {
     <div className="card">
       <BlockHead titulo="Curva de humedad en curado" idea="Control de humedad en curado" />
       <p className="muted small" style={{ marginTop: -4 }}>Lote L-2611-GG2 en la Sala 4. Sensores dentro de los frascos: el punto óptimo es entre 58 y 62%.</p>
-      <LineaChart values={CURVA_CURADO} labels={dias} band={[58, 62]} color="#f2c25e" unit="%" height={160} marcar={CURVA_CURADO.length - 1} />
+      <LineaChart values={CURVA_CURADO} labels={dias} band={[58, 62]} color="var(--warn)" unit="%" height={160} marcar={CURVA_CURADO.length - 1} />
       <div className="grid g3" style={{ gap: 6, marginTop: 8 }}>
         {FRASCOS_CURADO.map((f) => {
           const ok = f.h >= 58 && f.h <= 62;
@@ -413,7 +413,7 @@ function Tricomas() {
     <IdeaCard idea="Fotos de tricomas con el celular" desc="Con una lupa de clip, la IA estima cuántos tricomas están ámbar y sugiere el día de corte.">
       {listo ? (
         <>
-          <Donut size={120} center="18%" sub="ámbar" data={[{ label: "Transparentes", value: 8, color: "#9a9f9b" }, { label: "Lechosos", value: 74, color: "#f2f2ee" }, { label: "Ámbar", value: 18, color: "#f0a35e" }]} />
+          <Donut size={120} center="18%" sub="ámbar" data={[{ label: "Transparentes", value: 8, color: "#9a9f9b" }, { label: "Lechosos", value: 74, color: "var(--line-2)" }, { label: "Ámbar", value: 18, color: "#d06a2a" }]} />
           <div className="small"><b>Sala 1, planta S1-P04:</b> cortar en 4 a 6 días (entre el 2 y el 4 de diciembre).</div>
         </>
       ) : (

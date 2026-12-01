@@ -14,10 +14,10 @@ import {
 type Serie = "ingresos" | "gastos" | "resultado" | "costo";
 
 const SERIES: { id: Serie; label: string; color: string }[] = [
-  { id: "ingresos", label: "Ingresos", color: "#5fd38d" },
-  { id: "gastos", label: "Gastos", color: "#f2c25e" },
-  { id: "resultado", label: "Resultado", color: "#5ec8e8" },
-  { id: "costo", label: "Costo por gramo", color: "#a98bf0" },
+  { id: "ingresos", label: "Ingresos", color: "#258a4e" },
+  { id: "gastos", label: "Gastos", color: "#c98a0e" },
+  { id: "resultado", label: "Resultado", color: "#217fae" },
+  { id: "costo", label: "Costo por gramo", color: "#7356d0" },
 ];
 
 const corto = (v: number) => (v >= 1e6 ? `$ ${fmt(v / 1e6, 2)} M` : money(v));

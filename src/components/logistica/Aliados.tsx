@@ -132,7 +132,7 @@ export function Reposicion() {
                   return (
                     <tr key={k.sku}>
                       <td className={s.wrapCell}><span className="swatch" style={{ background: PROD[SKU[k.sku].prodId].color }} />{skuNombre(k.sku)}</td>
-                      <td className={s.hideSm} style={{ width: 90 }}><Spark values={k.ventas} width={80} height={24} color="#5ec8e8" /></td>
+                      <td className={s.hideSm} style={{ width: 90 }}><Spark values={k.ventas} width={80} height={24} color="#217fae" /></td>
                       <td className={`mono ${s.hideSm}`}>{fmt(prom, 1)} u.</td>
                       <td>
                         <span className={`pill ${tonoCobertura(d)}`}>{Math.floor(d)} días</span>
@@ -154,7 +154,7 @@ export function Reposicion() {
           <div className="row between mt">
             <div>
               <div className="small muted">Pedido sugerido · {unidadesDe(aliado)} unidades en bultos de {BULTO}</div>
-              <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 24 }}>{money(totalDe(aliado))}</div>
+              <div className="numero" style={{ fontSize: 24, lineHeight: 1.2 }}>{money(totalDe(aliado))}</div>
               <div className="tiny muted">Precio mayorista de ejemplo</div>
             </div>
             {!conf && (
@@ -272,7 +272,7 @@ export function PedidosWhatsApp() {
         <div ref={cuerpo} className={s.phoneBody}>
           {msgs.map((m, i) => (
             <div key={i} className={`${s.wa} ${m.de === "local" ? s.waIn : s.waOut}`}>
-              {m.de === "local" && <b className="tiny" style={{ display: "block", color: "#53bdeb" }}>{a.nombre}</b>}
+              {m.de === "local" && <b className="tiny" style={{ display: "block", color: "#027eb5" }}>{a.nombre}</b>}
               {m.texto}
               {m.pedido && (
                 <table className={s.waTable}>

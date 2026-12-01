@@ -9,6 +9,7 @@ import { DEMO_ESCANEO } from "@/lib/data/operacion";
 import { dias, fechaCorta, fechaDiaMes, horaAhora } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { Bar, IdeaTag, QR } from "@/components/ui";
+import { tintaGen } from "@/components/club/piezas";
 import { FirmaCanvas } from "./FirmaCanvas";
 import s from "./operacion.module.css";
 
@@ -166,7 +167,7 @@ export function RetiroExpress({ sel, setSel, offline, cola, onEncolar }: {
         <label>Genética (stock disponible)</label>
         <div className="chips" style={{ marginBottom: 12 }}>
           {GENETICAS_DISPONIBLES.map((g) => (
-            <button key={g.id} type="button" className={`chip ${sel.gen === g.id ? "on" : ""}`} onClick={() => setSel({ ...sel, gen: g.id })} disabled={stock[g.id] <= 0} style={sel.gen === g.id ? { borderColor: g.color, color: g.color, background: "transparent" } : undefined}>
+            <button key={g.id} type="button" className={`chip ${sel.gen === g.id ? "on" : ""}`} onClick={() => setSel({ ...sel, gen: g.id })} disabled={stock[g.id] <= 0} style={sel.gen === g.id ? { borderColor: g.color, color: tintaGen(g.color), background: "transparent" } : undefined}>
               <span className="swatch" style={{ background: g.color }} />{g.nombre} <span className="muted mono">{stock[g.id]} g</span>
             </button>
           ))}

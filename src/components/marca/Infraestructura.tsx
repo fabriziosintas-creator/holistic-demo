@@ -62,7 +62,7 @@ function CentroEnsayos() {
         ))}
         <div className="row between small">
           <span className="muted">Sala 1 en vivo: {fmt(s1.t, 1)} °C · {s1.h}% HR · CO2 {s1.co2} ppm</span>
-          <div style={{ width: 120 }}><Spark values={historial[s1.id]?.h ?? []} color="#5ec8e8" height={26} /></div>
+          <div style={{ width: 120 }}><Spark values={historial[s1.id]?.h ?? []} color="#217fae" height={26} /></div>
         </div>
         <div className="divider" style={{ margin: "4px 0" }} />
         <b className="small">Nuevo ensayo</b>
@@ -228,7 +228,7 @@ function Granel() {
           </table>
         </div>
         <div className={`grid g2 ${s.fit}`}>
-          <div className={s.vsBox}><div className="tiny muted">En envases de 1 kg o menos</div><div className={s.big} style={{ color: "#c9ccca" }}>{money(retail)}</div></div>
+          <div className={s.vsBox}><div className="tiny muted">En envases de 1 kg o menos</div><div className={s.big} style={{ color: "var(--muted)" }}>{money(retail)}</div></div>
           <div className={s.vsBox} style={{ borderColor: "var(--verde-line)" }}><div className="tiny ok-text">Con bolsas a granel</div><div className={s.big}>{money(granel)}</div><div className="tiny ok-text">Ahorra {Math.max(0, Math.round((1 - granel / retail) * 100))}% · {granel > 2500000 ? "incluye bomba dosificadora" : "bomba desde $ 2,5 M"}</div></div>
         </div>
         <button type="button" className="btn green sm" style={{ alignSelf: "flex-start" }} onClick={() => toast(`Cotización a granel enviada: ${plantas} plantas, ${money(granel)} por año`)}>Pedir cotización</button>
@@ -367,10 +367,10 @@ function TarjetasInfra() {
 
       <Tarjeta titulo="Sensores en depósito" idea="Sensores en depósito" texto="Temperatura y humedad del almacén monitoreadas para cuidar la vida útil (5 a 25 °C según su ficha).">
         <div className="row between small"><span>Temperatura</span><b className="mono ok-text">{fmt(temp[temp.length - 1], 1)} °C</b></div>
-        <Spark values={temp} color="#5fd38d" height={30} />
+        <Spark values={temp} color="#258a4e" height={30} />
         <div className="tiny muted">Rango seguro: 5 a 25 °C · sin alertas en 30 días</div>
         <div className="row between small"><span>Humedad</span><b className="mono">{hum[hum.length - 1]}%</b></div>
-        <Spark values={hum} color="#5ec8e8" height={26} />
+        <Spark values={hum} color="#217fae" height={26} />
       </Tarjeta>
 
       <Tarjeta titulo="Controladores de terceros" idea="Integración con controladores de terceros" texto="Que los controladores de riego más usados en Argentina tengan las recetas Holistic precargadas.">

@@ -108,7 +108,7 @@ function PilotoClima() {
                 ["VPD", `${fmt(v, 2)}`, v, s.obj.vpd, 0.3, 2, `${fmt(s.obj.vpd[0], 1)} a ${fmt(s.obj.vpd[1], 1)}`],
               ] as const).map(([lab, txt, val, r, mn, mx, objTxt]) => (
                 <div key={lab} style={{ marginBottom: 6 }}>
-                  <div className="row between tiny"><span className="muted">{lab} <span style={{ opacity: 0.7 }}>obj. {objTxt}</span></span><b className={`mono ${enRango(val, r as [number, number]) ? "" : "warn-text"}`}>{txt}</b></div>
+                  <div className="row between tiny"><span className="muted">{lab} <span>obj. {objTxt}</span></span><b className={`mono ${enRango(val, r as [number, number]) ? "" : "warn-text"}`}>{txt}</b></div>
                   <Gauge value={val} rango={r as [number, number]} min={mn} max={mx} />
                 </div>
               ))}

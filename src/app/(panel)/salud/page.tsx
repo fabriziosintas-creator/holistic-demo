@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DiarioForm, CARAS } from "@/components/club/compartidos";
-import { SocioSelect, hojaCss, imprimirHoja } from "@/components/club/piezas";
+import { SocioSelect, hojaCss, imprimirHoja, tintaGen } from "@/components/club/piezas";
 import { marcarEnviado, setClub, useClub } from "@/components/club/useClub";
 import { AlertBox, IdeaTag, Kpi, PageHead, Pill, QR, Spark, Toggle } from "@/components/ui";
 import { GEN, GENETICAS_DISPONIBLES, OBJETIVOS, type GeneticaId, type Objetivo, type Socio } from "@/lib/data";
@@ -107,7 +107,7 @@ function DiarioCard({ s }: { s: Socio }) {
         <div className="grid g2" style={{ gap: 12 }}>
           <div className="card flat">
             <div className="tiny muted">Cómo le fue con su objetivo (1 a 5)</div>
-            <Spark values={crono.map((e) => e.objetivo)} color="#5fd38d" height={64} min={1} max={5} />
+            <Spark values={crono.map((e) => e.objetivo)} color="#258a4e" height={64} min={1} max={5} />
             <div className="row between tiny muted"><span>{fechaDiaMes(crono[0].fecha)}</span><span>{fechaDiaMes(crono[crono.length - 1].fecha)}</span></div>
           </div>
           <div className="card flat">
@@ -129,7 +129,7 @@ function DiarioCard({ s }: { s: Socio }) {
             <div key={e.id} className={css.entrada}>
               <span style={{ fontSize: 20 }}>{CARAS[e.objetivo - 1] ?? "😐"}</span>
               <span style={{ minWidth: 0 }}>
-                <b className="small" style={{ color: GEN[e.gen].color }}>{GEN[e.gen].nombre}</b> <span className="tiny muted">· {e.fecha === HOY ? "hoy" : fechaDiaMes(e.fecha)}</span>
+                <b className="small" style={{ color: tintaGen(GEN[e.gen].color) }}>{GEN[e.gen].nombre}</b> <span className="tiny muted">· {e.fecha === HOY ? "hoy" : fechaDiaMes(e.fecha)}</span>
                 <span className="tiny muted" style={{ display: "block" }}>Descanso {e.descanso}/5 · dolor {e.dolor}/10 · ánimo {e.animo}/5{e.nota ? ` · ${e.nota}` : ""}</span>
               </span>
             </div>
@@ -154,7 +154,7 @@ function EstadisticasDiario() {
       <div className="tablewrap">
         <table className={css.heat}>
           <thead>
-            <tr><th>Objetivo</th>{GENETICAS_DISPONIBLES.map((g) => <th key={g.id} style={{ color: g.color }}>{g.nombre.split(" ")[0]}</th>)}</tr>
+            <tr><th>Objetivo</th>{GENETICAS_DISPONIBLES.map((g) => <th key={g.id} style={{ color: tintaGen(g.color) }}>{g.nombre.split(" ")[0]}</th>)}</tr>
           </thead>
           <tbody>
             {OBJETIVOS.map((o) => (
@@ -398,7 +398,7 @@ function PerfilObjetivo({ inicial }: { inicial: Objetivo }) {
           const x = STATS.find((y) => y.objetivo === obj && y.gen === e.gen);
           return (
             <div key={e.gen} className={css.perfilFila}>
-              <span className="small" style={{ color: GEN[e.gen].color, fontWeight: 600 }}>{GEN[e.gen].nombre}</span>
+              <span className="small" style={{ color: tintaGen(GEN[e.gen].color), fontWeight: 600 }}>{GEN[e.gen].nombre}</span>
               <div>
                 <div className="bar" style={{ height: 8 }}><i style={{ width: `${e.pct}%`, background: GEN[e.gen].color }} /></div>
                 <span className="tiny muted">{e.pct}% de lo retirado · {e.socios} socios</span>

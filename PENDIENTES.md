@@ -38,6 +38,22 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
 
+## Rediseño "La etiqueta" (29/11/2026) — zonas 1 y 2 publicadas el 30/11 (GitHub + Vercel)
+Pedido: que no parezca hecho con IA, más de la marca, cada sección con algo propio, sin degradés.
+Dirección: el bidón Race. Fondo claro (blanco hueso), barra lateral verde etiqueta, títulos y números
+en cursiva pesada, colores planos, banderas de carrera para estados y caja de cambios "PART 1-4" para etapas.
+- Hecho: Zona 1 (base en globals.css, barra lateral con pestaña que se une a la página y bandera a
+  cuadros, barra superior) y Zona 2 (Inicio: etiqueta con curva, tablero, banderas, clasificación P1-P5,
+  salas con caja de cambios). Piezas nuevas en src/components/carrera.tsx (Bandera, CajaCambios).
+- Hecho: todos los módulos adaptados a fondo claro (sin rediseño todavía). tsc y eslint limpios, barrido
+  de 27 rutas sin errores. Pantallas oscuras a propósito (clase .oscuro): acceso, tv, vitrina, socio,
+  lote, comparador.
+- Falta, por zonas: 3 Cultivo (caja de cambios, telemetría) · 4 Club (carnet y mostrador) ·
+  5 Gestión y calidad (libro y sello) · 6 Marca y comparador (la etiqueta) · 7 Pantallas y login.
+- Para revisar con Fabrizio: el carnet ahora es verde etiqueta también en /socio; "TU 2026 EN EL CLUB",
+  "N CLASES · N MIN" y "HOLISTIC · ENTRADA DIGITAL" pasaron a minúscula; Lemon Haze pasó a #d6b21c.
+- Local: `npm run dev` (http://localhost:3000). Para publicar cada zona: commit, push y `npx vercel deploy --prod`.
+
 ## Últimos cambios (28/11/2026)
 - Login con bidones Race de 20 L (imágenes de hgrowshop.com, en public/marca), logo grande y animaciones.
 - Barra lateral con íconos, colores por grupo, contadores en vivo, grupos plegables y widget "En vivo".

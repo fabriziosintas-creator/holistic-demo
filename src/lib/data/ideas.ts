@@ -312,9 +312,9 @@ export const etapaNombre = (e: EtapaIdea) => {
 
 /** Colores del ranking como en el PDF: verde excelente, amarillo muy buena, naranja buena. */
 export const NIVEL_COLOR: Record<NivelRanking, string> = {
-  Excelente: "#5fd38d",
-  "Muy buena": "#f2c25e",
-  Buena: "#f0965e",
+  Excelente: "#258a4e",
+  "Muy buena": "#c98a0e",
+  Buena: "#d06a2a",
 };
 
 /** Nombre de cada módulo del prototipo, para los links. */

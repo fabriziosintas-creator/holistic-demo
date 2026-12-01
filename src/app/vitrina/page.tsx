@@ -44,7 +44,7 @@ export default function Vitrina() {
   const purple = GEN.purple;
 
   return (
-    <div className={v.root}>
+    <div className={`${v.root} oscuro oscuro-pagina`}>
       <header className={v.head}>
         <div>
           <div className={v.kicker}>{V.kicker}</div>

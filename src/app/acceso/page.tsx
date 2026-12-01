@@ -38,7 +38,7 @@ const ONDA = "M0 60 C240 10 480 110 720 60 C960 10 1200 110 1440 60 C1680 10 192
 export default async function Acceso({ searchParams }: { searchParams: Promise<{ volver?: string; error?: string }> }) {
   const { volver, error } = await searchParams;
   return (
-    <main className={s.pantalla}>
+    <main className={`${s.pantalla} oscuro oscuro-pagina`}>
       {/* ---------- Escena de marca ---------- */}
       <section className={s.hero} aria-label="Holistic, Línea Race">
         <div className={s.isotipo} aria-hidden="true" />

@@ -267,7 +267,7 @@ function Etiqueta({ lote }: { lote: Lote }) {
             <span style={{ fontSize: 12 }}>{peso} g · Envasado {lote.envasado ? fechaCorta(lote.envasado) : "pendiente"}</span>
             {lote.analisis && <span style={{ fontSize: 12 }}>THC {fmt(lote.analisis.thc, 1)}% · CBD {fmt(lote.analisis.cbd, 1)}%</span>}
             <span className="mono" style={{ fontSize: 11 }}>Precinto {lote.precinto}</span>
-            <span style={{ fontSize: 10, color: "#555" }}>Uso exclusivo de socios. Ley 27.350.</span>
+            <span style={{ fontSize: 10, color: "var(--muted)" }}>Uso exclusivo de socios. Ley 27.350.</span>
           </div>
           <div style={{ textAlign: "center" }}>
             <QR value={url} size={104} />
@@ -353,9 +353,9 @@ function MapaLote({ lote }: { lote: Lote }) {
   const z = ZONAS.s1;
   return (
     <IdeaCard idea="Mapa del lote" desc={`En qué lugar de la ${lote.sala} estuvo cada planta de ${lote.id}, cruzado con el clima que tuvo.`}>
-      <svg viewBox="0 0 70 50" width="100%" style={{ background: "var(--panel-2)", borderRadius: 8, border: "1px solid var(--line)" }} role="img" aria-label="Mapa del lote en la sala">
+      <svg viewBox="0 0 70 50" width="100%" style={{ background: "var(--panel-2)", borderRadius: 6, border: "1px solid var(--line)" }} role="img" aria-label="Mapa del lote en la sala">
         {z.map((zz, i) => (
-          <rect key={i} x={5 + (zz.x0 + 0.5) * 10} y={5 + (zz.y0 + 0.5) * 10} width={(zz.x1 - zz.x0) * 10} height={(zz.y1 - zz.y0) * 10} rx="2" fill={zz.tipo === "caliente" ? "rgba(242,109,94,.15)" : "rgba(94,200,232,.14)"} stroke={zz.tipo === "caliente" ? "#f26d5e" : "#5ec8e8"} strokeDasharray="1.5 1" strokeWidth=".4" />
+          <rect key={i} x={5 + (zz.x0 + 0.5) * 10} y={5 + (zz.y0 + 0.5) * 10} width={(zz.x1 - zz.x0) * 10} height={(zz.y1 - zz.y0) * 10} rx="2" fill={zz.tipo === "caliente" ? "rgba(194, 59, 46,.15)" : "rgba(33, 127, 174,.14)"} stroke={zz.tipo === "caliente" ? "var(--crit)" : "var(--info)"} strokeDasharray="1.5 1" strokeWidth=".4" />
         ))}
         {Array.from({ length: cols * filas }, (_, i) => {
           const x = i % cols;

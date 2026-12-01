@@ -11,7 +11,7 @@ import { MANUALES, ONBOARDING, type Manual } from "@/lib/data/gestion";
 import { useStore } from "@/lib/store";
 import type { TareaUI } from "./TareasDelDia";
 
-const COLORES = ["#5fd38d", "#5ec8e8", "#a98bf0", "#f28ab8"];
+const COLORES = ["#258a4e", "#217fae", "#7356d0", "#c8447e"];
 
 export function ManualModal({ manual, onClose }: { manual: Manual | null; onClose: () => void }) {
   const [avance, setAvance] = useState(0);
@@ -67,7 +67,7 @@ export function ManualesVivos({ onAbrir, tareas }: { onAbrir: (id: string) => vo
         {MANUALES.map((m, i) => {
           const usos = tareas.filter((t) => t.manual === m.id).length;
           return (
-            <button key={m.id} type="button" className="row nowrap" onClick={() => onAbrir(m.id)} style={{ background: "var(--panel-2)", border: "1px solid var(--line)", borderRadius: 8, padding: 8, textAlign: "left" }}>
+            <button key={m.id} type="button" className="row nowrap" onClick={() => onAbrir(m.id)} style={{ background: "var(--panel-2)", border: "1px solid var(--line)", borderRadius: 6, padding: 8, textAlign: "left" }}>
               <span className={`${s.thumb} ${s.foto}`} style={{ width: 54, height: 38, filter: `hue-rotate(${i * 25}deg)`, display: "grid", placeItems: "center", color: "#fff", fontSize: 12 }}>▶</span>
               <span style={{ minWidth: 0, flex: 1 }}>
                 <b className="small">{m.titulo}</b>

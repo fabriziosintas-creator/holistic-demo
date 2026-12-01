@@ -88,8 +88,8 @@ export function AcademiaCursos() {
           const min = c.lecciones.reduce((a, l) => a + l.min, 0);
           return (
             <div key={c.id} className={s.curso}>
-              <div className={s.portada} style={{ backgroundImage: `radial-gradient(120% 120% at 100% 0%, ${c.color}55, transparent 60%), linear-gradient(90deg, ${c.color} 0 4px, transparent 4px)` }}>
-                <span className="tiny" style={{ color: c.color, fontFamily: "var(--f-mono)", letterSpacing: ".1em" }}>{total} CLASES · {min} MIN</span>
+              <div className={s.portada} style={{ backgroundColor: `color-mix(in srgb, ${c.color} 12%, var(--panel))`, backgroundImage: `linear-gradient(90deg, ${c.color} 0 4px, transparent 4px)` }}>
+                <span className={s.portadaMeta}>{total} clases · {min} min</span>
                 <b>{c.titulo}</b>
               </div>
               <div className={s.cursoBody}>
@@ -132,9 +132,9 @@ export function AcademiaCursos() {
               <div style={{ fontSize: 13 }}>certifica que</div>
               <div className={s.certNombre}>{nombreAlumno}</div>
               <div style={{ fontSize: 13 }}>completó el curso</div>
-              <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 18, marginTop: 4 }}>{cert.titulo}</div>
+              <div style={{ fontFamily: "var(--f-display)", fontWeight: 800, fontStyle: "italic", fontSize: 18, marginTop: 4 }}>{cert.titulo}</div>
               <div style={{ fontSize: 12, color: "#555" }}>{cert.lecciones.length} clases · {cert.lecciones.reduce((a, l) => a + l.min, 0)} minutos · {fechaLarga(HOY)} de 2026</div>
-              <div className={s.raceBar}><i style={{ background: "#5fd38d" }} /><i style={{ background: "#5ec8e8" }} /><i style={{ background: "#a98bf0" }} /><i style={{ background: "#f28ab8" }} /></div>
+              <div className={s.raceBar} aria-hidden />
               <div className="row" style={{ justifyContent: "center", gap: 14 }}>
                 <QR value={`Certificado Academia Holistic ${codigo} · ${nombreAlumno} · ${cert.titulo} · datos de ejemplo`} size={74} />
                 <div style={{ textAlign: "left", fontSize: 11, color: "#555" }}>Código de verificación<br /><b style={{ fontFamily: "var(--f-mono)", color: "#141414", fontSize: 13 }}>{codigo}</b><br />Escaneá para validar</div>

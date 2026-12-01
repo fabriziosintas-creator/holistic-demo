@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Votacion, useVotacion } from "@/components/club/compartidos";
-import { Avatar, SocioSelect } from "@/components/club/piezas";
+import { Avatar, SocioSelect, tintaGen } from "@/components/club/piezas";
 import { idClub, marcarEnviado, setClub, useClub } from "@/components/club/useClub";
 import { BarsH, Donut, GenTag, IdeaTag, PageHead, Pill, Radar } from "@/components/ui";
 import { GEN, GENETICAS, OBJETIVOS, TERPENOS, type GeneticaId, type Objetivo, type Socio } from "@/lib/data";
@@ -124,8 +124,8 @@ function Sommelier({ s }: { s: Socio }) {
             <div className={css.top}>
               <div className={css.topHead}>
                 <div>
-                  <div className="tiny muted" style={{ textTransform: "uppercase", letterSpacing: ".1em" }}>Recomendación para hoy</div>
-                  <div className={css.topNombre} style={{ color: GEN[top.gen].color }}>{GEN[top.gen].nombre}</div>
+                  <div className="muted" style={{ fontSize: 12, fontWeight: 600 }}>Recomendación para hoy</div>
+                  <div className={css.topNombre} style={{ color: tintaGen(GEN[top.gen].color) }}>{GEN[top.gen].nombre}</div>
                   <div className="small muted">{GEN[top.gen].tipo} · {GEN[top.gen].terp} · THC {GEN[top.gen].thc}%</div>
                 </div>
                 <div className={css.match} style={{ borderColor: GEN[top.gen].color }}>
@@ -138,7 +138,7 @@ function Sommelier({ s }: { s: Socio }) {
                   axes={TERPENOS.map((t) => ({ label: t[0].toUpperCase() + t.slice(1), value: GEN[top.gen].terpenos[t], max: 0.72 }))}
                   color={GEN[top.gen].color}
                   size={220}
-                  compare={perfil.nRetiros ? { values: TERPENOS.map((t) => perfil.terpenos[t]), color: "#9a9f9b" } : undefined}
+                  compare={perfil.nRetiros ? { values: TERPENOS.map((t) => perfil.terpenos[t]), color: "var(--muted)" } : undefined}
                 />
                 <div style={{ minWidth: 0 }}>
                   <div className="small" style={{ marginBottom: 6 }}><b>Por qué:</b></div>
@@ -147,7 +147,7 @@ function Sommelier({ s }: { s: Socio }) {
                   </ul>
                   <div className="legend" style={{ marginTop: 8 }}>
                     <span><i style={{ background: GEN[top.gen].color }} />Terpenos de la flor</span>
-                    {perfil.nRetiros > 0 && <span><i style={{ background: "#9a9f9b" }} />Lo que suele elegir</span>}
+                    {perfil.nRetiros > 0 && <span><i style={{ background: "var(--muted)" }} />Lo que suele elegir</span>}
                   </div>
                 </div>
               </div>
@@ -239,7 +239,7 @@ function Puntos({ s }: { s: Socio }) {
 function Niveles({ s }: { s: Socio }) {
   const st = useStore();
   const prox = proximoNivel(s);
-  const cuenta = NIVELES.map((nv) => ({ label: nv.id, value: st.socios.filter((x) => x.nivel === nv.id).length, color: nv.id === "Semilla" ? "#5fd38d" : nv.id === "Planta" ? "#5ec8e8" : "#a98bf0" }));
+  const cuenta = NIVELES.map((nv) => ({ label: nv.id, value: st.socios.filter((x) => x.nivel === nv.id).length, color: nv.id === "Semilla" ? "#258a4e" : nv.id === "Planta" ? "#217fae" : "#7356d0" }));
   return (
     <div className="card">
       <div className="card-head">
@@ -278,7 +278,7 @@ function Pasaporte({ s }: { s: Socio }) {
       <p className="small muted" style={{ marginTop: -4 }}>{s.nombre} probó {p.probadas} de {GENETICAS.length} genéticas del club.</p>
       <div className={css.sellos}>
         {p.sellos.map((x) => (
-          <div key={x.gen} className={`${css.sello} ${x.probada ? css.selloOk : ""}`} style={x.probada ? { borderColor: GEN[x.gen].color, color: GEN[x.gen].color } : undefined}>
+          <div key={x.gen} className={`${css.sello} ${x.probada ? css.selloOk : ""}`} style={x.probada ? { borderColor: GEN[x.gen].color, color: tintaGen(GEN[x.gen].color) } : undefined}>
             <span className={css.selloCirculo} style={x.probada ? { background: GEN[x.gen].color } : undefined}>{x.probada ? "✓" : "?"}</span>
             <span className="tiny">{GEN[x.gen].nombre}</span>
             <span className="tiny muted">{GEN[x.gen].familia}</span>
@@ -295,7 +295,7 @@ function Pasaporte({ s }: { s: Socio }) {
       </div>
       {sugerida && falta && (
         <div className="row between" style={{ marginTop: 12 }}>
-          <span className="small">Para la insignia <b>{falta.nombre}</b> le falta probar <b style={{ color: sugerida.color }}>{sugerida.nombre}</b>.</span>
+          <span className="small">Para la insignia <b>{falta.nombre}</b> le falta probar <b style={{ color: tintaGen(sugerida.color) }}>{sugerida.nombre}</b>.</span>
           <button type="button" className="btn ghost sm" onClick={() => st.toast(`Sugerencia enviada a ${s.nombre}: probar ${sugerida.nombre} para completar ${falta.nombre}`)}>Sugerírsela</button>
         </div>
       )}
@@ -315,17 +315,17 @@ function ResumenAnual({ s }: { s: Socio }) {
         <h2>Resumen anual personal</h2>
         <IdeaTag>Resumen anual personal</IdeaTag>
       </div>
-      <div className={css.share} style={{ ["--c" as string]: fav?.color ?? "#5fd38d" }}>
+      <div className={css.share} style={{ ["--c" as string]: fav?.color ?? "#258a4e" }}>
         <div className={css.shareTop}>
           <span className={css.shareMarca}>HOLISTIC</span>
-          <span className="mono tiny">TU 2026 EN EL CLUB</span>
+          <span style={{ fontSize: 12, fontWeight: 600 }}>Tu 2026 en el club</span>
         </div>
         <div className={css.shareNombre}>{s.nombre}</div>
         <div className={css.shareFrase}>{r.frase}</div>
         <div className={css.shareGrid}>
           <div><b>{fmt(r.gramos)} g</b><span>retirados</span></div>
           <div><b>{r.retiros}</b><span>visitas</span></div>
-          <div><b style={{ color: fav?.color }}>{fav?.nombre ?? "—"}</b><span>tu favorita</span></div>
+          <div><b style={{ color: fav ? tintaGen(fav.color) : undefined }}>{fav?.nombre ?? "—"}</b><span>tu favorita</span></div>
           <div><b>{r.familias}</b><span>familias de sabor</span></div>
           <div><b>{r.talleres}</b><span>{r.talleres === 1 ? "taller" : "talleres"}</span></div>
           <div><b>{fmt(s.puntos)}</b><span>Holistic Points</span></div>

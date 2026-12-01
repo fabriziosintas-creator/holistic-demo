@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PageHead } from "@/components/ui";
-import { ETAPA_COLOR, IrAlModulo, colorEtapa, cv, nombreModulo } from "@/components/ideas/comun";
+import { ETAPA_COLOR, IrAlModulo, colorEtapa, cv, nombreModulo, tinta } from "@/components/ideas/comun";
 import { IdeaCard } from "@/components/ideas/IdeaCard";
 import { MapaIdeas } from "@/components/ideas/MapaIdeas";
 import { Ranking } from "@/components/ideas/Rankings";
@@ -269,11 +269,11 @@ export default function IdeasPage() {
 
       <p className="note mt">
         Fuentes: &quot;Holistic: 160 ideas para el sistema soñado&quot; y &quot;Holistic fertilizantes: ideas para vender más&quot; (27/11/2026). Colores del ranking como en los documentos:
-        <span style={{ color: NIVEL_COLOR.Excelente }}> verde excelente</span>,
-        <span style={{ color: NIVEL_COLOR["Muy buena"] }}> amarillo muy buena</span> y
-        <span style={{ color: NIVEL_COLOR.Buena }}> naranja buena</span>. Colores de etapa:
+        <span style={{ color: tinta(NIVEL_COLOR.Excelente), fontWeight: 600 }}> verde excelente</span>,
+        <span style={{ color: tinta(NIVEL_COLOR["Muy buena"]), fontWeight: 600 }}> amarillo muy buena</span> y
+        <span style={{ color: tinta(NIVEL_COLOR.Buena), fontWeight: 600 }}> naranja buena</span>. Colores de etapa:
         {Object.entries(ETAPA_COLOR).map(([k, c]) => (
-          <span key={k} style={{ color: c }}> {k === "marca" ? "Marca Holistic" : `Etapa ${k}`}</span>
+          <span key={k} style={{ color: tinta(c), fontWeight: 600 }}> {k === "marca" ? "Marca Holistic" : `Etapa ${k}`}</span>
         ))}
         .
       </p>

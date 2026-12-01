@@ -68,7 +68,7 @@ export function Recompra() {
         </div>
         <div className="stack">
           <div className={s.phone}>
-            <div className={s.phoneHead}><span className={s.dot} style={{ background: "var(--verde)" }} />WhatsApp a {nombreSocio(f.socio)}</div>
+            <div className={s.phoneHead}><span className={s.dot} />WhatsApp a {nombreSocio(f.socio)}</div>
             <div className={s.bubble}>
               {`Hola ${nombreSocio(f.socio).split(" ")[0]}, te queda poco ${PROD[f.prodId].nombre.replace(/^(Pro|Race|Elite) /, "")}: según tu dosis (${fmt(f.dosis, 2)} ${PROD[f.prodId].unidad}/L en ${f.litros} L por semana) se termina el ${fechaDiaMes(f.fin)}.\n\nPara no cortar el plan, reponé acá: `}
               <a href="#calculadora">mpago.la/holistic-ejemplo</a>
@@ -222,7 +222,7 @@ export function StockUnico({ skus, ventas, ultimo, onVender }: { skus: Sku[]; ve
       <div className="tablewrap">
         <table>
           <thead>
-            <tr><th>Producto</th><th>Inventario único</th>{CANALES.map((c) => <th key={c.id} style={{ color: c.color }}>{c.nombre}</th>)}</tr>
+            <tr><th>Producto</th><th>Inventario único</th>{CANALES.map((c) => <th key={c.id}><span className={s.dot} style={{ background: c.color, marginRight: 6, width: 8, height: 8 }} />{c.nombre}</th>)}</tr>
           </thead>
           <tbody>
             {lista.map((x) => (
@@ -354,7 +354,7 @@ export function Diagnostico() {
           <div className={analizando ? s.scan : undefined}>
             {foto ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={foto} alt="Foto subida por el cliente" style={{ width: "100%", borderRadius: 8, display: "block", aspectRatio: "6 / 5", objectFit: "cover" }} />
+              <img src={foto} alt="Foto subida por el cliente" style={{ width: "100%", borderRadius: 6, display: "block", aspectRatio: "6 / 5", objectFit: "cover" }} />
             ) : (
               <HojaFoto sintoma={sel} className="" />
             )}

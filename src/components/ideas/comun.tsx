@@ -2,18 +2,29 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { MODULOS, NIVEL_COLOR, esPantallaSuelta, type EtapaIdea, type Idea } from "@/lib/data/ideas";
+import { MODULOS, NIVEL_COLOR, esPantallaSuelta, type EtapaIdea, type Idea, type NivelRanking } from "@/lib/data/ideas";
 import s from "./ideas.module.css";
 
-/** Pasa un color como variable CSS --c (la usan los estilos del módulo). */
-export const cv = (c: string) => ({ "--c": c }) as CSSProperties;
+/** Pasa un color como variable CSS --c (la usan los estilos del módulo) y, si hace falta,
+ *  el color del texto que va encima de ese relleno como --c-fg. */
+export const cv = (c: string, fg?: string): CSSProperties => (fg ? { "--c": c, "--c-fg": fg } : { "--c": c }) as unknown as CSSProperties;
+
+/** Texto sobre el relleno de cada nivel: blanco sobre verde, oscuro sobre ámbar y naranja. */
+export const NIVEL_FG: Record<NivelRanking, string> = {
+  Excelente: "#fff",
+  "Muy buena": "#1d1600",
+  Buena: "#1d1600",
+};
+
+/** El mismo color, oscurecido para usarlo como texto chico sobre fondo claro. */
+export const tinta = (c: string) => `color-mix(in srgb, ${c} 60%, var(--fg))`;
 
 export const ETAPA_COLOR: Record<string, string> = {
-  "1": "#5fd38d",
-  "2": "#5ec8e8",
-  "3": "#a98bf0",
-  "4": "#f28ab8",
-  marca: "#e9e6d6",
+  "1": "#258a4e",
+  "2": "#217fae",
+  "3": "#7356d0",
+  "4": "#c8447e",
+  marca: "#0f3a22",
 };
 export const colorEtapa = (e: EtapaIdea) => ETAPA_COLOR[String(e)];
 

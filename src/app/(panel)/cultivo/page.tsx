@@ -103,11 +103,11 @@ function SalaVivo({ sala }: { sala: Sala }) {
       <div className="grid" style={{ gap: 10, marginTop: 10, gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
         <div>
           <div className="tiny muted">Temperatura, últimas lecturas</div>
-          <Spark values={h?.t ?? []} color="#f0a35e" band={sala.obj.t} height={34} />
+          <Spark values={h?.t ?? []} color="#d06a2a" band={sala.obj.t} height={34} />
         </div>
         <div>
           <div className="tiny muted">Humedad, últimas lecturas</div>
-          <Spark values={h?.h ?? []} color={enRango(sala.h, sala.obj.h) ? "#5ec8e8" : "#f2c25e"} band={sala.obj.h} height={34} />
+          <Spark values={h?.h ?? []} color={enRango(sala.h, sala.obj.h) ? "var(--celeste)" : "var(--warn)"} band={sala.obj.h} height={34} />
         </div>
       </div>
       <div className="divider" />

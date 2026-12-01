@@ -262,7 +262,7 @@ export function ControlCurado() {
       </div>
       <div style={{ marginTop: 10 }}>
         <div className="row between tiny muted"><span>Humedad promedio, últimos 10 días</span><span>{CURADO.tendencia[CURADO.tendencia.length - 1]}%</span></div>
-        <Spark values={CURADO.tendencia} band={CURADO.objetivo} color="#5ec8e8" height={36} />
+        <Spark values={CURADO.tendencia} band={CURADO.objetivo} color="#217fae" height={36} />
       </div>
       <div className="row between small" style={{ marginTop: 8 }}>
         <span>{enObjetivo} de {CURADO.frascos.length} frascos en rango · listo para entregar en {Math.max(0, dias(listo))} días</span>
@@ -304,7 +304,7 @@ export function VitrinaCard() {
         <h2>Vista de vitrina</h2>
         <IdeaTag>Vista de vitrina</IdeaTag>
       </div>
-      <div className={s.miniTv}>
+      <div className={`${s.miniTv} oscuro`}>
         <div className="tiny muted mono" style={{ marginBottom: 4 }}>HOY EN LA DISPENSA</div>
         {GENETICAS_DISPONIBLES.map((g) => {
           const e = estadoVitrina(g.id, stock[g.id]);

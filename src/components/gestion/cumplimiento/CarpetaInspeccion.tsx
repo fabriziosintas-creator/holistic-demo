@@ -115,11 +115,11 @@ export function CarpetaDocumento({ hora, docs, limites, onCerrar }: { hora: stri
             <div className={s.paperBrand}>Holistic Club</div>
             <div style={{ marginTop: 6 }}>Asociación civil sin fines de lucro · Cultivo solidario para socios autorizados por REPROCANN (Ley 27.350)</div>
             <div className="muted" style={{ marginTop: 2 }}>Datos de ejemplo para la demostración. No es información real.</div>
-            <div className={s.raceBar}><i style={{ background: "#5fd38d" }} /><i style={{ background: "#5ec8e8" }} /><i style={{ background: "#a98bf0" }} /><i style={{ background: "#f28ab8" }} /></div>
+            <div className={s.raceBar} aria-hidden />
           </div>
           <div className="row nowrap" style={{ alignItems: "flex-start", gap: 12, flex: "none" }}>
             <div style={{ textAlign: "right" }}>
-              <div style={{ fontFamily: "var(--f-display)", fontWeight: 800, fontSize: 16, textTransform: "uppercase" }}>Carpeta de inspección</div>
+              <div style={{ fontFamily: "var(--f-display)", fontWeight: 900, fontStyle: "italic", fontSize: 16, textTransform: "uppercase" }}>Carpeta de inspección</div>
               <div>Generada el {fechaCorta(HOY)} a las {hora}</div>
               <div>por {usuario}</div>
               <div className="mono" style={{ marginTop: 4 }}>Código {codigo}</div>

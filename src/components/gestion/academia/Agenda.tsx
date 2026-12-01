@@ -151,8 +151,8 @@ export function EventosEntrada() {
           <div className="stack">
             <div className={s.ticket} style={{ borderLeft: `6px solid ${entrada.ev.color}` }}>
               <div className={s.ticketInfo}>
-                <div className="tiny muted mono">HOLISTIC · ENTRADA DIGITAL</div>
-                <b style={{ fontFamily: "var(--f-display)", fontSize: 20, textTransform: "uppercase", display: "block", lineHeight: 1.1, margin: "6px 0" }}>{entrada.ev.nombre}</b>
+                <div className={s.ticketRotulo}>Holistic · Entrada digital</div>
+                <b className={s.ticketEvento}>{entrada.ev.nombre}</b>
                 <div className="small">{fechaLarga(entrada.ev.fecha)} · {entrada.ev.lugar}</div>
                 <div className="small muted">{entrada.ev.precio ? `Pagada con MercadoPago · ${money(entrada.ev.precio)}` : "Sin cargo"} · emitida {entrada.hora}</div>
                 <div className="mono small" style={{ marginTop: 8 }}>N.º {entrada.codigo}</div>
@@ -174,9 +174,9 @@ export function Charlas() {
   return (
     <Bloque titulo="Charlas con profesionales" idea="Charlas con profesionales">
       <div className="stack tight">
-        {CHARLAS.map((c, i) => (
+        {CHARLAS.map((c) => (
           <div key={c.id} className="row nowrap" style={{ alignItems: "flex-start", borderBottom: "1px dashed var(--line)", paddingBottom: 8 }}>
-            <span style={{ width: 64, height: 44, borderRadius: 6, flex: "none", display: "grid", placeItems: "center", background: `linear-gradient(135deg, ${["#a98bf0", "#5ec8e8", "#5fd38d"][i]}55, #111)`, border: "1px solid var(--line-2)" }}>{c.grabada ? "▶" : "●"}</span>
+            <span style={{ width: 64, height: 44, borderRadius: 6, flex: "none", display: "grid", placeItems: "center", background: "#141914", color: c.grabada ? "#fff" : "var(--roja)", fontSize: 13, border: "1px solid #141914" }}>{c.grabada ? "▶" : "●"}</span>
             <div style={{ minWidth: 0, flex: 1 }}>
               <b className="small">{c.titulo}</b>
               <div className="muted tiny">{c.profesional}</div>

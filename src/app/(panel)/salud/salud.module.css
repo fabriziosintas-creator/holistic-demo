@@ -1,12 +1,12 @@
 .aviso {
-  display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 10px;
-  background: linear-gradient(90deg, rgba(94, 200, 232, 0.12), rgba(94, 200, 232, 0.03)); border: 1px solid var(--info-line);
+  display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; border-radius: 6px;
+  background: var(--info-bg); border: 1px solid var(--info-line);
 }
 .aviso b { display: block; color: var(--info); font-size: 15px; margin-bottom: 2px; }
 .aviso span { color: var(--muted); font-size: 13px; }
 .avisoIcono {
   width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  background: var(--info); color: #0b0c0b !important; font-family: var(--f-display); font-weight: 800; font-style: italic; font-size: 15px !important;
+  background: var(--info); color: #fff !important; font-family: var(--f-display); font-weight: 800; font-style: italic; font-size: 15px !important;
 }
 
 .entrada { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); }
@@ -14,9 +14,10 @@
 .heat th { text-align: center; padding: 6px 4px; font-size: 11px; }
 .heat th:first-child { text-align: left; }
 .heat td { padding: 3px; border-bottom: 0; }
-.celda { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 44px; min-width: 58px; border-radius: 6px; background: var(--panel-2); }
-.celda b { font-size: 14px; color: #fff; }
-.celda small { font-size: 10px; color: rgba(255, 255, 255, 0.7); }
+/* Escala de verde sobre claro: la tinta oscura se lee en toda la escala (blanco no, en los tonos bajos) */
+.celda { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 44px; min-width: 58px; border-radius: 4px; background: var(--panel-2); }
+.celda b { font-size: 14px; color: var(--fg); }
+.celda small { font-size: 10px; color: var(--fg); opacity: 0.75; }
 
 .grafHoja { background: #eef1ec; border-radius: 6px; padding: 6px 8px; }
 
@@ -28,7 +29,7 @@
 .paso { display: flex; gap: 10px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); width: 100%; }
 .pasoOk { border-color: var(--verde-line); background: var(--verde-bg); }
 .pasoNum { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-3); font-size: 12px; font-weight: 700; flex: none; }
-.pasoOk .pasoNum { background: var(--verde); color: #0b0c0b; }
+.pasoOk .pasoNum { background: var(--verde); color: #fff; }
 
 .dataset { font-size: 12px; }
 .dataset td, .dataset th { padding: 6px 6px; }

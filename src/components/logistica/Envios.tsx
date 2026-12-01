@@ -158,7 +158,7 @@ export function Cotizador() {
    Ruteo inteligente
    ========================================================================= */
 
-const COLOR_FRANJA: Record<string, string> = { "10 a 13 h": "#5ec8e8", "14 a 18 h": "#a98bf0" };
+const COLOR_FRANJA: Record<string, string> = { "10 a 13 h": "#217fae", "14 a 18 h": "#7356d0" };
 
 export function Ruteo() {
   const { toast } = useStore();
@@ -207,7 +207,7 @@ export function Ruteo() {
           {orden.map((p, i) => (
             <g key={p.id}>
               <circle cx={px(p.x)} cy={py(p.y)} r={9} fill={COLOR_FRANJA[p.franja]} />
-              <text x={px(p.x)} y={py(p.y) + 3.5} fontSize={10} fontWeight={700} textAnchor="middle" fill="#0b0c0b">{i + 1}</text>
+              <text x={px(p.x)} y={py(p.y) + 3.5} fontSize={10} fontWeight={700} textAnchor="middle" fill="#fff">{i + 1}</text>
               <text x={px(p.x) + 12} y={py(p.y) + 3.5} fontSize={9.5} fill="var(--muted)">{p.barrio}</text>
             </g>
           ))}
@@ -216,11 +216,11 @@ export function Ruteo() {
           <div className="row" style={{ gap: 18, marginBottom: 10 }}>
             <div>
               <div className="small muted">Recorrido</div>
-              <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 26, color: ordenada ? "var(--verde)" : undefined }}>{fmt(km)} km</div>
+              <div className="numero" style={{ fontSize: 26, lineHeight: 1.2, color: ordenada ? "var(--verde)" : undefined }}>{fmt(km)} km</div>
             </div>
             <div>
               <div className="small muted">{ordenada ? "Ahorro" : "Si se ordena"}</div>
-              <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 26, color: "var(--verde)" }}>
+              <div className="numero" style={{ fontSize: 26, lineHeight: 1.2, color: "var(--verde)" }}>
                 −{fmt(kmOrig - kmOpt)} km
               </div>
               <div className="tiny muted">{fmt(((kmOrig - kmOpt) / kmOrig) * 100)}% menos · unas {fmt((kmOrig - kmOpt) / 25, 1)} h de manejo</div>
@@ -290,7 +290,7 @@ export function SeguimientoWhatsApp() {
           <div><b>Holistic</b><span>Lo que ve {p.cliente} en su celular</span></div>
         </div>
         <div ref={cuerpo} className={s.phoneBody} style={{ minHeight: 260 }}>
-          <div className="tiny" style={{ alignSelf: "center", background: "#1f2c34", padding: "2px 10px", borderRadius: 6, color: "#8fa3ad" }}>Hoy · {fechaCorta(HOY)}</div>
+          <div className="tiny" style={{ alignSelf: "center", background: "#fff", padding: "2px 10px", borderRadius: 6, color: "#54656f", boxShadow: "0 1px .5px rgba(11, 20, 26, .13)" }}>Hoy · {fechaCorta(HOY)}</div>
           {mensajes.slice(0, paso).map((m, i) => (
             <div key={i} className={`${s.wa} ${s.waIn}`}>
               {m.t}

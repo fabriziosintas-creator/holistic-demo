@@ -11,7 +11,7 @@
 .curso {
   background: var(--panel-2);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 6px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -23,16 +23,21 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background-color: #0d0f0e;
+  gap: 2px;
+  background-color: var(--panel-3);
+  border-bottom: 1px solid var(--line);
 }
 .portada b {
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 900;
+  font-style: italic;
   text-transform: uppercase;
   font-size: 15px;
   line-height: 1.1;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
+  color: var(--fg);
 }
+.portadaMeta { font-size: 12px; font-weight: 600; color: var(--muted); }
 .cursoBody {
   padding: 10px 12px 12px;
   display: flex;
@@ -59,19 +64,22 @@
   place-items: center;
 }
 .leccion.ok { color: var(--fg); }
-.leccion.ok i { background: var(--verde); border-color: var(--verde); color: #0b0c0b; }
+.leccion.ok i { background: var(--verde); border-color: var(--verde); color: #fff; }
 .leccion.play { color: var(--celeste); }
 
 /* Certificado */
 .certificado {
-  background: #f6f4ec;
+  background: #fff;
   color: #141414;
-  border-radius: 8px;
-  padding: 28px 26px;
+  border-radius: 4px;
+  padding: 34px 32px;
   text-align: center;
   position: relative;
-  border: 10px solid #fff;
+  border: 1px solid var(--line-2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  /* Filete interior del diploma */
   outline: 1px solid #d9d4c2;
+  outline-offset: -10px;
 }
 .certificado h3 {
   font-family: var(--f-display);
@@ -84,33 +92,52 @@
 .certNombre {
   font-family: var(--f-display);
   font-size: 30px;
-  font-weight: 800;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   margin: 6px 0;
 }
-.raceBar { display: flex; height: 4px; margin: 14px auto; max-width: 220px; }
-.raceBar i { flex: 1; }
+/* Bandera a cuadros, en tinta */
+.raceBar {
+  height: 6px;
+  margin: 14px auto;
+  max-width: 220px;
+  background: repeating-conic-gradient(#141414 0 25%, transparent 0 50%) 0 0 / 6px 6px;
+}
 
 /* Entrada QR */
 .ticket {
   display: grid;
   grid-template-columns: 1fr auto;
-  border-radius: 12px;
+  border-radius: 6px;
   overflow: hidden;
   background: var(--panel-2);
   border: 1px solid var(--line-2);
 }
 .ticketInfo { padding: 14px; border-right: 2px dashed var(--line-2); min-width: 0; }
 .ticketQr { padding: 12px; display: grid; place-items: center; }
+.ticketRotulo { font-size: 12px; font-weight: 600; color: var(--muted); }
+.ticketEvento {
+  display: block;
+  margin: 6px 0;
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 20px;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
 
-/* Posteo para redes */
+/* Posteo para redes: la etiqueta verde del bidón */
 .post {
   aspect-ratio: 1 / 1;
   width: 100%;
   max-width: 360px;
-  background: #080808;
+  background: var(--etiqueta);
+  color: var(--etiqueta-fg);
   border-radius: 6px;
-  border: 1px solid var(--line-2);
+  border: 1px solid var(--etiqueta);
   position: relative;
   overflow: hidden;
   display: flex;
@@ -118,29 +145,31 @@
   justify-content: space-between;
   padding: 22px;
 }
-.postGlow {
-  position: absolute;
-  inset: auto -30% -40% -30%;
-  height: 80%;
-  filter: blur(40px);
-  opacity: 0.35;
-  border-radius: 50%;
-}
 .postMarca {
   font-family: var(--f-display);
-  font-weight: 800;
-  letter-spacing: 0.1em;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
-  font-size: 13px;
+  font-size: 15px;
   position: relative;
 }
+.postLote {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+}
+.postLote i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
 .postTitulo {
   font-family: var(--f-display);
-  font-weight: 800;
+  font-weight: 900;
+  font-style: italic;
   text-transform: uppercase;
   font-size: 34px;
   line-height: 0.95;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.015em;
   position: relative;
 }
 .postDatos {
@@ -151,9 +180,14 @@
   font-size: 11px;
   position: relative;
 }
-.postDatos b { display: block; font-family: var(--f-display); font-size: 18px; }
-.postBar { display: flex; height: 6px; position: relative; }
-.postBar i { flex: 1; }
+.postDatos > span > span { color: rgba(243, 241, 234, 0.62); }
+.postDatos b { display: block; font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 18px; }
+/* Bandera a cuadros: la línea de llegada, firma de la marca */
+.postBar {
+  height: 8px;
+  position: relative;
+  background: repeating-conic-gradient(var(--etiqueta-fg) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+}
 @media (max-width: 560px) {
   .postTitulo { font-size: 26px; }
   .post { padding: 16px; }
@@ -187,5 +221,5 @@
   place-items: center;
   font-size: 11px;
   font-weight: 700;
-  color: #0b0c0b;
+  color: #fff;
 }

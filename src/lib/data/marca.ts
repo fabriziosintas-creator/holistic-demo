@@ -17,9 +17,9 @@ export const LINEAS = ["Pro", "Elite", "Race"] as const;
 export type LineaNutri = (typeof LINEAS)[number];
 
 export const LINEA_INFO: Record<LineaNutri, { color: string; desc: string }> = {
-  Pro: { color: "#5fd38d", desc: "4 sólidos solubles por etapa" },
-  Elite: { color: "#f2f2ee", desc: "Líquido A + B para hidro, coco y sustratos" },
-  Race: { color: "#a98bf0", desc: "Sistema líquido de 5 productos" },
+  Pro: { color: "#258a4e", desc: "4 sólidos solubles por etapa" },
+  Elite: { color: "#3d433d", desc: "Líquido A + B para hidro, coco y sustratos" },
+  Race: { color: "#7356d0", desc: "Sistema líquido de 5 productos" },
 };
 
 export const TIPOS: { id: TipoCultivo; nombre: string; desc: string }[] = [
@@ -29,11 +29,11 @@ export const TIPOS: { id: TipoCultivo; nombre: string; desc: string }[] = [
 ];
 
 export const ETAPA_COLOR: Record<Etapa, string> = {
-  Enraizamiento: "#5ec8e8",
-  Vegetativo: "#5fd38d",
-  Preflora: "#f2c25e",
-  Floración: "#a98bf0",
-  Final: "#f28ab8",
+  Enraizamiento: "#217fae",
+  Vegetativo: "#258a4e",
+  Preflora: "#c98a0e",
+  Floración: "#7356d0",
+  Final: "#c8447e",
 };
 
 export function tamTxt(prodId: string, tam: number): string {
@@ -51,10 +51,10 @@ export const nombreSocio = (n: number) => SOCIOS_INICIALES.find((s) => s.n === n
 export type Canal = "web" | "ml" | "local" | "wa";
 
 export const CANALES: { id: Canal; nombre: string; color: string }[] = [
-  { id: "web", nombre: "Web", color: "#5fd38d" },
-  { id: "ml", nombre: "MercadoLibre", color: "#f2c25e" },
-  { id: "local", nombre: "Local", color: "#5ec8e8" },
-  { id: "wa", nombre: "WhatsApp", color: "#f28ab8" },
+  { id: "web", nombre: "Web", color: "#258a4e" },
+  { id: "ml", nombre: "MercadoLibre", color: "#c98a0e" },
+  { id: "local", nombre: "Local", color: "#217fae" },
+  { id: "wa", nombre: "WhatsApp", color: "#c8447e" },
 ];
 
 export interface Sku {

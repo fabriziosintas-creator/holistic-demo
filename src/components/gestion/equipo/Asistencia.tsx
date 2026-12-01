@@ -123,7 +123,7 @@ export function TurnosGuardias({ turnos, setTurnos }: { turnos: Turnos; setTurno
         {fila("Tarde", (i) => turnos[i].tarde)}
         <div className={s.rotulo}>Guardia</div>
         {DIAS_SEMANA.map((d, i) => (
-          <div key={d.fecha} className={i === hoyIdx ? s.hoyCol : undefined} style={{ background: "#1a1626" }}>
+          <div key={d.fecha} className={i === hoyIdx ? s.hoyCol : undefined} style={{ background: "color-mix(in srgb, var(--violeta) 9%, var(--panel))" }}>
             <button type="button" className={s.guardiaBtn} onClick={() => cambiarGuardia(i)} title="Tocá para cambiar la guardia">
               <Avatar nombre={nombrePersona(turnos[i].guardia)} color={COLOR_PERSONA[turnos[i].guardia]} size={22} />
             </button>
@@ -131,7 +131,7 @@ export function TurnosGuardias({ turnos, setTurnos }: { turnos: Turnos; setTurno
         ))}
       </div>
       <div className="legend" style={{ marginTop: 10 }}>
-        {EQUIPO.map((p) => <span key={p.id}><i style={{ background: COLOR_PERSONA[p.id], borderRadius: "50%" }} />{p.nombre}</span>)}
+        {EQUIPO.map((p) => <span key={p.id}><i style={{ background: COLOR_PERSONA[p.id], borderRadius: "50%", border: "1px solid var(--line-2)" }} />{p.nombre}</span>)}
       </div>
       <AsiFunciona>la guardia recibe primero las alarmas de las salas; si no responde en 10 minutos, escala a la siguiente persona. Tocá un avatar de la fila de guardia para cambiarla.</AsiFunciona>
     </Bloque>

@@ -489,7 +489,7 @@ function Firma({ onFirmar, onBorrar }: { onFirmar: () => void; onBorrar: () => v
     ctx.lineWidth = 2.6;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#151715";
+    ctx.strokeStyle = "#141914";
     const [x, y] = punto(e);
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -517,7 +517,7 @@ function Firma({ onFirmar, onBorrar }: { onFirmar: () => void; onBorrar: () => v
     if (!c || !ctx) return;
     ctx.clearRect(0, 0, c.width, c.height);
     ctx.lineWidth = 2.6;
-    ctx.strokeStyle = "#151715";
+    ctx.strokeStyle = "#141914";
     ctx.beginPath();
     for (let i = 0; i <= 60; i++) {
       const x = 40 + i * 6;

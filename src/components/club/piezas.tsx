@@ -20,17 +20,25 @@ export function Semaforo({ socio }: { socio: Socio }) {
   return (
     <span className={css.semaforo} title={resumen} aria-label={`Semáforo ${LUZ_TEXTO[luz]}: ${resumen}`}>
       {(["ok", "warn", "crit"] as Luz[]).map((l) => (
-        <i key={l} style={l === luz ? { background: LUZ_COLOR[l], boxShadow: `0 0 8px ${LUZ_COLOR[l]}` } : undefined} />
+        <i key={l} style={l === luz ? { background: LUZ_COLOR[l] } : undefined} />
       ))}
     </span>
   );
 }
 
-const COLORES = ["#5fd38d", "#5ec8e8", "#a98bf0", "#f28ab8", "#f2c25e", "#f0a35e"];
+const COLORES = ["#258a4e", "#217fae", "#7356d0", "#c8447e", "#c98a0e", "#d06a2a"];
+// Tinta de las iniciales: blanca sobre los rellenos saturados, oscura sobre el ámbar.
+const TINTAS = ["#fff", "#fff", "#fff", "#fff", "#1d1600", "#fff"];
 
 export function Avatar({ nombre, n, size = 36 }: { nombre: string; n: number; size?: number }) {
   const ini = nombre.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
-  return <span className={css.avatar} style={{ background: COLORES[n % COLORES.length], width: size, height: size, fontSize: size * 0.36 }}>{ini}</span>;
+  const i = n % COLORES.length;
+  return <span className={css.avatar} style={{ background: COLORES[i], color: TINTAS[i], width: size, height: size, fontSize: size * 0.36 }}>{ini}</span>;
+}
+
+/** Color de una genética usado como texto sobre claro: el ámbar y el naranja se oscurecen para que se lean. */
+export function tintaGen(color: string): string {
+  return color === "#c98a0e" ? "var(--warn)" : color === "#d06a2a" ? "#a9521c" : color;
 }
 
 /** Selector de socio: primero los 16 con historia, después el resto. */

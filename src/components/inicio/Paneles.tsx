@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { Bandera, CajaCambios, NOMBRE_MARCHA, marchaDeSala } from "@/components/carrera";
 import { Icono } from "@/components/Icono";
 import { GEN, enRango, vpd, type Dispositivo, type GeneticaId, type Sala } from "@/lib/data";
 import { HOY, fmt } from "@/lib/format";
@@ -19,65 +20,47 @@ export function Saludo({ nombre }: { nombre: string }) {
   }, []);
   const h = ahora?.getHours() ?? 12;
   const saludo = !ahora ? "Hola" : h < 6 ? "Buenas noches" : h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
-  const hora = ahora ? ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "--:--:--";
+  const hora = ahora ? ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) : "--:--:--";
   return (
     <>
-      <span className={s.reloj}><Icono nombre="reloj" size={14} /> {hora}</span>
+      <span className={s.etqMeta}>
+        <span className={s.reloj}><Icono nombre="reloj" size={13} /> {hora}</span>
+        <span className={s.sello}>Datos de ejemplo</span>
+      </span>
       <h1 className={s.saludo}>{saludo}, {nombre}</h1>
     </>
   );
 }
 
-/* ---------- Dona interactiva ---------- */
-export function Dona({ data }: { data: { id: GeneticaId; label: string; value: number; color: string }[] }) {
-  const [activo, setActivo] = useState<number | null>(null);
+/* ---------- Clasificación de genéticas, como una tabla de posiciones ---------- */
+export function Clasificacion({ data }: { data: { id: GeneticaId; label: string; value: number; color: string }[] }) {
   const [listo, setListo] = useState(false);
   useEffect(() => {
     const r = requestAnimationFrame(() => setListo(true));
     return () => cancelAnimationFrame(r);
   }, []);
   const tot = data.reduce((a, d) => a + d.value, 0) || 1;
-  const R = 70;
-  const C = 2 * Math.PI * R;
-  const lens = data.map((d) => (d.value / tot) * C);
-  const offs = lens.map((_, i) => lens.slice(0, i).reduce((a, b) => a + b, 0));
-  const sel = activo !== null ? data[activo] : null;
-  const orden = data.map((d, i) => ({ ...d, i })).sort((a, b) => b.value - a.value);
-
+  const orden = [...data].sort((a, b) => b.value - a.value);
+  const lider = orden[0]?.value || 1;
   return (
-    <div className={s.dona}>
-      <svg viewBox="0 0 200 200" className={s.donaSvg} role="img" aria-label="Distribución de retiros por genética" onMouseLeave={() => setActivo(null)}>
-        <circle r={R} cx="100" cy="100" fill="none" stroke="var(--panel-3)" strokeWidth="20" />
-        {data.map((d, i) => (
-          <circle
-            key={d.id}
-            r={R} cx="100" cy="100" fill="none"
-            stroke={d.color}
-            strokeWidth={activo === i ? 27 : 20}
-            strokeDasharray={listo ? `${Math.max(0, lens[i] - 3)} ${C - lens[i] + 3}` : `0 ${C}`}
-            strokeDashoffset={-offs[i]}
-            transform="rotate(-90 100 100)"
-            style={{ transition: `stroke-dasharray 1s cubic-bezier(.2,.8,.2,1) ${i * 90}ms, stroke-width .25s, opacity .25s`, opacity: activo === null || activo === i ? 1 : 0.28, cursor: "pointer" }}
-            onMouseEnter={() => setActivo(i)}
-            onClick={() => setActivo(activo === i ? null : i)}
-          />
-        ))}
-        <text x="100" y={sel ? 88 : 96} textAnchor="middle" className={s.donaGrande}>{sel ? `${fmt(sel.value)} g` : `${fmt(tot)} g`}</text>
-        <text x="100" y={sel ? 108 : 116} textAnchor="middle" className={s.donaChica}>{sel ? sel.label : "en total"}</text>
-        {sel && <text x="100" y="126" textAnchor="middle" className={s.donaChica} fill={sel.color}>{Math.round((sel.value / tot) * 100)}%</text>}
-      </svg>
-      <div className={s.donaLeyenda}>
-        {orden.map((d) => (
-          <button key={d.id} type="button" className={`${s.donaItem} ${activo === d.i ? s.donaItemOn : ""}`} onMouseEnter={() => setActivo(d.i)} onMouseLeave={() => setActivo(null)} onFocus={() => setActivo(d.i)} onBlur={() => setActivo(null)}>
-            <span className="row between nowrap">
-              <span><i style={{ background: d.color }} />{d.label}</span>
-              <b>{Math.round((d.value / tot) * 100)}%</b>
+    <ol className={s.posiciones}>
+      {orden.map((d, i) => (
+        <li key={d.id} className={s.pos} style={{ "--c": d.color, animationDelay: `${i * 60}ms` } as CSSProperties}>
+          <span className={`numero ${s.posN}`}>P{i + 1}</span>
+          <span className={s.posCuerpo}>
+            <span className={s.posFila}>
+              <b>{d.label}</b>
+              <span className="mono">{fmt(d.value)} g</span>
             </span>
-            <span className={s.donaBarra}><i style={{ width: listo ? `${Math.round((d.value / tot) * 1000) / 10}%` : 0, background: d.color }} /></span>
-          </button>
-        ))}
-      </div>
-    </div>
+            <span className={s.posBarra}><i style={{ width: listo ? `${Math.round((d.value / lider) * 1000) / 10}%` : 0 }} /></span>
+            <span className={s.posDato}>
+              <span>{Math.round((d.value / tot) * 100)}% del total</span>
+              <span>{i === 0 ? "Lidera" : `a ${fmt(lider - d.value)} g`}</span>
+            </span>
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -87,29 +70,30 @@ export function RetirosVivos() {
   const hoy = retiros.filter((r) => r.fecha === HOY && !r.anulado).slice(0, 5);
   const g = hoy.reduce((a, r) => a + r.gramos, 0);
   return (
-    <div className={`card ${s.panel}`}>
+    <section className={s.panel}>
       <div className={s.panelHead}>
         <h2>Retiros de hoy</h2>
-        <span className="muted small"><Contador value={g} suf=" g" /> dispensados</span>
+        <span className="muted small"><b className={s.fuerte}><Contador value={g} suf=" g" /></b> dispensados</span>
       </div>
       <div className={s.feed}>
         {hoy.map((r, i) => {
           const so = socios.find((x) => x.n === r.socio);
           const ini = (so?.nombre ?? "?").split(" ").map((p) => p[0]).join("").slice(0, 2);
           return (
-            <div key={r.id} className={s.feedItem} style={{ animationDelay: `${i * 70}ms` }}>
-              <span className={s.avatar} style={{ background: `${GEN[r.gen].color}22`, color: GEN[r.gen].color, borderColor: `${GEN[r.gen].color}55` }}>{ini}</span>
+            <div key={r.id} className={s.feedItem} style={{ animationDelay: `${i * 70}ms`, "--c": GEN[r.gen].color } as CSSProperties}>
+              <span className={s.avatar}>{ini}</span>
               <span className={s.feedTexto}>
                 <b>{so?.nombre}</b>
-                <span>{GEN[r.gen].nombre} · lote {r.lote}</span>
+                <span>{GEN[r.gen].nombre} · lote <span className="mono">{r.lote}</span></span>
               </span>
               <span className={s.feedDato}><b>{r.gramos} g</b><span className="mono">{r.hora}</span></span>
             </div>
           );
         })}
+        {hoy.length === 0 && <p className="muted small">Todavía no hubo retiros hoy.</p>}
       </div>
       <Link href="/dispensa" className={`btn ghost sm ${s.feedBoton}`}>Registrar un retiro →</Link>
-    </div>
+    </section>
   );
 }
 
@@ -121,40 +105,55 @@ const EQUIPOS: { id: Dispositivo; icono: string; nombre: string }[] = [
   { id: "riego", icono: "cultivo", nombre: "Riego" },
 ];
 
+/** Posición en la escala de humedad (30 a 80%) para el medidor horizontal. */
+const escalaH = (v: number) => Math.max(0, Math.min(100, ((v - 30) / 50) * 100));
+
 export function SalaViva({ sala, hist, i }: { sala: Sala; hist: number[]; i: number }) {
   const alerta = salaEnAlerta(sala);
   const hOk = enRango(sala.h, sala.obj.h);
-  const color = hOk ? "#5ec8e8" : "#f2c25e";
-  // Anillo: humedad 0-100 con la franja objetivo marcada
-  const R = 30;
-  const C = 2 * Math.PI * R;
-  const arco = (a: number, b: number) => `${((b - a) / 100) * C} ${C}`;
+  const marcha = marchaDeSala(sala);
+  const [nombre, tipo] = sala.nombre.split(" · ");
   return (
-    <Link href="/cultivo" className={`card ${s.sala} ${alerta ? s.salaAlerta : ""}`} style={{ animationDelay: `${i * 80}ms` }}>
-      <div className="row between nowrap">
-        <span className={s.salaNombre}><span className={`${s.vivo} ${alerta ? s.vivoWarn : ""}`} />{sala.nombre}</span>
-        <span className={`pill ${alerta ? "warn" : "ok"}`}>{alerta ? "Alerta" : "Normal"}</span>
+    <Link href="/cultivo" className={`${s.sala} ${alerta ? s.salaAlerta : ""}`} style={{ animationDelay: `${i * 80}ms` }}>
+      <div className={s.salaHead}>
+        <span className={s.salaNombre}><b>{nombre}</b><span>{tipo}</span></span>
+        <span className={s.salaEstado}>
+          <Bandera tipo={alerta ? "amarilla" : "verde"} size={15} />
+          {alerta ? "Alerta" : "En rango"}
+        </span>
       </div>
-      <p className={s.salaEtapa}>{sala.detalleEtapa}</p>
-      <div className={s.salaDatos}>
-        <svg viewBox="0 0 80 80" className={s.anillo} aria-label={`Humedad ${sala.h}%`}>
-          <circle r={R} cx="40" cy="40" fill="none" stroke="var(--panel-3)" strokeWidth="7" />
-          <circle r={R} cx="40" cy="40" fill="none" stroke="#5fd38d" strokeOpacity=".28" strokeWidth="7" strokeDasharray={arco(sala.obj.h[0], sala.obj.h[1])} strokeDashoffset={-(sala.obj.h[0] / 100) * C} transform="rotate(-90 40 40)" />
-          <circle r={R} cx="40" cy="40" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(sala.h / 100) * C} ${C}`} transform="rotate(-90 40 40)" style={{ transition: "stroke-dasharray .8s ease, stroke .4s" }} />
-          <text x="40" y="44" textAnchor="middle" className={s.anilloTxt} fill={color}>{sala.h}%</text>
-        </svg>
-        <div className={s.salaNums}>
-          <span className={s.temp}><Contador value={sala.t} dec={1} suf=" °C" ms={700} /></span>
-          <span className="muted small">VPD {fmt(vpd(sala.t, sala.h), 2)} kPa · {sala.co2} ppm</span>
+
+      <div className={s.salaMedio}>
+        <span className={s.salaTemp}>
+          <span className={`numero ${s.temp}`}><Contador value={sala.t} dec={1} ms={700} /><small>°C</small></span>
+          <span className="muted tiny">VPD {fmt(vpd(sala.t, sala.h), 2)} kPa · CO₂ {sala.co2}</span>
+        </span>
+        <span className={s.salaCambio} title={NOMBRE_MARCHA[marcha]}>
+          <CajaCambios marcha={marcha} size={54} />
+          <span>{marcha === 0 ? "Punto muerto" : `Parte ${marcha}`}</span>
+        </span>
+      </div>
+
+      <div className={s.medidor}>
+        <div className={s.medidorPista}>
+          <span className={s.medidorBanda} style={{ left: `${escalaH(sala.obj.h[0])}%`, width: `${escalaH(sala.obj.h[1]) - escalaH(sala.obj.h[0])}%` }} />
+          <span className={`${s.medidorMarca} ${hOk ? "" : s.medidorAlto}`} style={{ left: `${escalaH(sala.h)}%` }} />
+        </div>
+        <div className={s.medidorTxt}>
+          <span>Humedad <b className={hOk ? "" : "warn-text"}>{sala.h}%</b></span>
+          <span>objetivo {sala.obj.h[0]}–{sala.obj.h[1]}%</span>
         </div>
       </div>
-      <AreaSpark values={hist} color={color} band={sala.obj.h} id={`sala-${sala.id}`} height={42} />
+
+      <AreaSpark values={hist} color={hOk ? "var(--etiqueta)" : "var(--warn)"} band={sala.obj.h} height={34} />
+
       <div className={s.equipos}>
         {EQUIPOS.map((e) => (
           <span key={e.id} className={`${s.equipo} ${sala.dev[e.id] ? s.equipoOn : ""}`} title={`${e.nombre} ${sala.dev[e.id] ? "encendido" : "apagado"}`}>
             <Icono nombre={e.icono} size={13} />
           </span>
         ))}
+        <span className={s.salaEtapa}>{sala.detalleEtapa}</span>
       </div>
     </Link>
   );
@@ -178,26 +177,26 @@ export function Informe({ partes }: { partes: { t: string; d: string }[] }) {
     return { t: p.t.slice(0, local), d: p.d.slice(0, Math.max(0, local - p.t.length - 1)), completo: local >= largos[i] };
   });
   return (
-    <div className={`card ${s.panel}`}>
+    <section className={`${s.panel} ${s.informePanel}`}>
       <div className={s.panelHead}>
-        <h2>Informe semanal en lenguaje simple</h2>
-        <span className={s.ia}><Icono nombre="asistente" size={13} /> IA</span>
+        <h2>Informe semanal</h2>
+        <span className={s.ia}><Icono nombre="asistente" size={13} /> Lo escribe el asistente</span>
       </div>
       <div className={s.informe}>
         {visibles.map((p, i) => (p.t ? (
           <p key={i}><b>{p.t}</b> {p.d}{escribiendo && !p.completo && <span className={s.cursor} />}</p>
         ) : null))}
       </div>
-      <div className="row" style={{ marginTop: 12 }}>
-        <button type="button" className="btn ghost sm" onClick={() => { setN(0); setRonda((r) => r + 1); }} disabled={escribiendo}>
-          <Icono nombre="asistente" size={13} /> Escribir de nuevo
-        </button>
+      <div className={s.informeAcciones}>
         <button type="button" className="btn green sm" disabled={escribiendo} onClick={() => { toast("Informe enviado por WhatsApp a la comisión directiva"); addAudit("Informe semanal", "Enviado a la comisión directiva"); }}>
           <Icono nombre="enviar" size={13} /> Enviar a la comisión
         </button>
+        <button type="button" className="btn ghost sm" onClick={() => { setN(0); setRonda((r) => r + 1); }} disabled={escribiendo}>
+          Escribir de nuevo
+        </button>
         <span className="muted tiny">Llega solo cada lunes.</span>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -215,31 +214,29 @@ export function Actividad() {
   const [sala, setSala] = useState<string>("todas");
   const lista = eventos.filter((e) => sala === "todas" || e.sala === sala).slice(0, 7);
   return (
-    <div className={`card ${s.panel}`}>
+    <section className={s.panel}>
       <div className={s.panelHead}>
         <h2>Actividad de las salas</h2>
-        <Link href="/automatizacion" className="small muted">Ver reglas →</Link>
+        <Link href="/automatizacion" className={s.verMas}>Ver reglas →</Link>
       </div>
-      <div className={s.filtros}>
+      <div className={s.filtros} role="tablist" aria-label="Filtrar por sala">
         {[{ id: "todas", nombre: "Todas" }, ...salas.map((x) => ({ id: x.id, nombre: x.nombre.split(" · ")[0] }))].map((f) => (
-          <button key={f.id} type="button" className={`${s.filtro} ${sala === f.id ? s.filtroOn : ""}`} onClick={() => setSala(f.id)}>{f.nombre}</button>
+          <button key={f.id} type="button" role="tab" aria-selected={sala === f.id} className={`${s.filtro} ${sala === f.id ? s.filtroOn : ""}`} onClick={() => setSala(f.id)}>{f.nombre}</button>
         ))}
       </div>
       <ol className={s.timeline}>
         {lista.map((e) => (
           <li key={e.id} className={`${s.evento} ${s[`tono_${e.nivel}`]}`}>
+            <span className={`mono ${s.eventoHora}`}>{e.hora}</span>
             <span className={s.eventoIco}><Icono nombre={iconoEvento(e.mensaje)} size={14} /></span>
-            <div className={s.eventoTexto}>
-              <span className="row between nowrap">
-                <b>{salas.find((x) => x.id === e.sala)?.nombre}</b>
-                <span className="mono muted tiny">{e.hora}</span>
-              </span>
+            <span className={s.eventoTexto}>
+              <b>{salas.find((x) => x.id === e.sala)?.nombre.split(" · ")[0]}</b>
               <span>{e.mensaje}</span>
-            </div>
+            </span>
           </li>
         ))}
         {lista.length === 0 && <li className="muted small">Sin actividad en esta sala todavía.</li>}
       </ol>
-    </div>
+    </section>
   );
 }

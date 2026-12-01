@@ -8,11 +8,11 @@
 
 /* ---------- Escáner de carnet ---------- */
 .scanWrap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
-.scanner { position: relative; width: 132px; height: 132px; border-radius: 12px; background: #050605; border: 1px solid var(--line-2); display: grid; place-items: center; overflow: hidden; flex: none; }
+.scanner { position: relative; width: 132px; height: 132px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line-2); display: grid; place-items: center; overflow: hidden; flex: none; }
 .scanner::before, .scanner::after { content: ""; position: absolute; width: 26px; height: 26px; border: 3px solid var(--verde); }
-.scanner::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; }
-.scanner::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; }
-.scanLine { position: absolute; left: 10px; right: 10px; height: 2px; background: var(--verde); box-shadow: 0 0 12px var(--verde); animation: scan 1.1s ease-in-out infinite alternate; }
+.scanner::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; border-radius: 4px 0 0 0; }
+.scanner::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; border-radius: 0 0 4px 0; }
+.scanLine { position: absolute; left: 10px; right: 10px; height: 2px; background: var(--verde); animation: scan 1.1s ease-in-out infinite alternate; }
 @keyframes scan { from { top: 11%; } to { top: 88%; } }
 .scanIdle { color: var(--muted); font-size: 11.5px; text-align: center; padding: 0 14px; }
 
@@ -20,27 +20,27 @@
 .checks { display: flex; flex-direction: column; gap: 6px; }
 .check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line); animation: checkIn .3s ease-out both; }
 .check.ok { border-color: var(--verde-line); }
-.check.fail { border-color: var(--crit-line); background: #1c1211; }
+.check.fail { border-color: var(--crit-line); background: var(--crit-bg); }
 .checkIco { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 700; }
-.ok .checkIco { background: var(--verde); color: #0b0c0b; }
-.fail .checkIco { background: var(--crit); color: #0b0c0b; }
+.ok .checkIco { background: var(--verde); color: #fff; }
+.fail .checkIco { background: var(--crit); color: #fff; }
 @keyframes checkIn { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 
-.bloqueo { padding: 12px 14px; border-radius: 8px; background: #1c1211; border: 1px solid var(--crit-line); }
+.bloqueo { padding: 12px 14px; border-radius: 6px; background: var(--crit-bg); border: 1px solid var(--crit-line); }
 .bloqueo b { color: var(--crit); }
 
 /* ---------- Cupo en vivo ---------- */
 .cupo { display: flex; gap: 16px; align-items: center; }
-.cupoNum { font-family: var(--f-display); font-weight: 800; font-size: 34px; line-height: 1; }
+.cupoNum { font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 34px; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 
 /* ---------- Comprobante ---------- */
-.recibo { border: 1px solid var(--verde-line); background: var(--verde-bg); border-radius: 10px; padding: 14px; }
-.recibo.pend { border-color: var(--warn-line); background: #1d1a10; }
+.recibo { border: 1px solid var(--verde-line); background: var(--verde-bg); border-radius: 6px; padding: 14px; }
+.recibo.pend { border-color: var(--warn-line); background: var(--warn-bg); }
 .reciboFila { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 3px 0; }
 .reciboFila span:first-child { color: var(--muted); }
 
 /* ---------- Offline ---------- */
-.offline { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: #1d1a10; border: 1px solid var(--warn-line); margin-bottom: 14px; }
+.offline { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 6px; background: var(--warn-bg); border: 1px solid var(--warn-line); margin-bottom: 14px; }
 .offline b { color: var(--warn); }
 .dotOff { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); animation: blink 1.2s infinite; flex: none; }
 @keyframes blink { 50% { opacity: .3; } }
@@ -67,7 +67,8 @@
 /* ---------- Umbral de stock ---------- */
 .umbral { position: relative; height: 8px; background: var(--panel-3); border-radius: 4px; }
 .umbral i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
-.umbral b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--fg); opacity: .7; }
+/* "La raya blanca es el umbral": blanca con contorno de tinta para que se vea sobre claro */
+.umbral b { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1px; border-radius: 1px; background: #fff; box-shadow: 0 0 0 1px var(--fg); }
 
 /* ---------- Frascos de curado ---------- */
 .frascos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -76,21 +77,23 @@
 .frasco .v { font-family: var(--f-mono); font-size: 17px; }
 
 /* ---------- Vitrina mini ---------- */
-.miniTv { background: #000; border: 1px solid var(--line-2); border-radius: 10px; padding: 12px; }
+/* Es la pantalla de la sede: queda oscura (lleva la clase .oscuro, como /vitrina) */
+.miniTv { background: #000; border: 1px solid var(--line-2); border-radius: 8px; padding: 12px; }
 .miniTv .gen { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; font-size: 13px; }
 
 /* ---------- Finanzas ---------- */
 .stack3 { display: flex; height: 12px; border-radius: 4px; overflow: hidden; background: var(--panel-3); }
 .stack3 i { display: block; height: 100%; }
-.ticketDrop { border: 1px dashed var(--line-2); border-radius: 10px; padding: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--panel-2); }
-.ticketImg { width: 84px; height: 108px; border-radius: 6px; object-fit: cover; background: #f2f2ee; flex: none; border: 1px solid var(--line-2); }
-.ticketFake { width: 84px; height: 108px; border-radius: 6px; background: #ecebe4; color: #333; font-family: var(--f-mono); font-size: 7.5px; padding: 8px 7px; line-height: 1.45; flex: none; overflow: hidden; }
+.ticketDrop { border: 1px dashed var(--line-2); border-radius: 6px; padding: 14px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--panel-2); }
+.ticketImg { width: 84px; height: 108px; border-radius: 4px; object-fit: cover; background: var(--panel-3); flex: none; border: 1px solid var(--line-2); }
+.ticketFake { width: 84px; height: 108px; border-radius: 3px; background: #fff; color: #333; border: 1px solid var(--line-2); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); font-family: var(--f-mono); font-size: 7.5px; padding: 8px 7px; line-height: 1.45; flex: none; overflow: hidden; }
 .leyendo { position: relative; overflow: hidden; }
-.leyendo::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--celeste); box-shadow: 0 0 10px var(--celeste); animation: scan2 1s ease-in-out infinite alternate; }
+.leyendo::after { content: ""; position: absolute; left: 0; right: 0; height: 3px; background: var(--celeste); animation: scan2 1s ease-in-out infinite alternate; }
 @keyframes scan2 { from { top: 4px; } to { top: calc(100% - 6px); } }
 .delta { font-size: 12px; font-weight: 600; }
 .csv { font-family: var(--f-mono); font-size: 11.5px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 10px; white-space: pre; overflow-x: auto; color: var(--muted); }
-.bigNum { font-family: var(--f-display); font-weight: 800; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bigNum { font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.bigNum span { font-style: normal; letter-spacing: 0; }
 
 /* ---------- Columnas por mes (HTML, sin deformar el texto) ---------- */
 .cols { display: flex; gap: 10px; align-items: stretch; }
@@ -114,12 +117,13 @@
 .typing i:nth-child(3) { animation-delay: .4s; }
 .chatForm { display: flex; gap: 8px; margin-top: 12px; }
 .chatForm input { flex: 1; min-width: 0; }
-.wa { background: #0b1410; border: 1px solid #1f3a2c; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.waHead { display: flex; gap: 10px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #1f3a2c; }
-.waAvatar { width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: #0b0c0b; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
-.waMsg { max-width: 88%; font-size: 12.5px; padding: 7px 10px; border-radius: 8px; white-space: pre-line; }
-.waMsg.me { align-self: flex-end; background: #1d3a2b; }
-.waMsg.ai { align-self: flex-start; background: #17201b; }
+/* Maqueta de WhatsApp en su versión clara */
+.wa { background: #efeae2; border: 1px solid var(--line-2); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; color: #111b21; }
+.waHead { display: flex; gap: 10px; align-items: center; padding: 8px 12px; margin: -12px -12px 0; background: #f0f2f5; border-bottom: 1px solid #d1d7db; border-radius: 7px 7px 0 0; }
+.waAvatar { width: 30px; height: 30px; border-radius: 50%; background: var(--etiqueta); color: var(--etiqueta-fg); display: grid; place-items: center; font-weight: 900; font-style: italic; font-size: 13px; }
+.waMsg { max-width: 88%; font-size: 12.5px; padding: 7px 10px; border-radius: 8px; white-space: pre-line; color: #111b21; box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13); }
+.waMsg.me { align-self: flex-end; background: #d9fdd3; }
+.waMsg.ai { align-self: flex-start; background: #ffffff; }
 
 @media (max-width: 600px) {
   .frascos { grid-template-columns: repeat(2, minmax(0, 1fr)); }

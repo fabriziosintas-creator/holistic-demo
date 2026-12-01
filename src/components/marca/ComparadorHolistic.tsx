@@ -385,7 +385,7 @@ export default function ComparadorHolistic({ modo = "embebido", irADia }: { modo
   const Titulo = modo === "pagina" ? "h1" : "h2";
 
   return (
-    <div ref={raiz} className={`${s.cmp} ${modo === "pagina" ? s.pagina : ""}`}>
+    <div ref={raiz} className={`${s.cmp} ${modo === "pagina" ? s.pagina : ""} oscuro`}>
       <header className={s.cabecera}>
         <div>
           <Titulo className={s.titulo}>La misma planta, en la mitad del tiempo</Titulo>

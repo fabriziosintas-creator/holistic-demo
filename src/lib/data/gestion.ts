@@ -390,10 +390,10 @@ export interface Curso {
 }
 
 export const CURSOS: Curso[] = [
-  { id: "inicial", titulo: "Cultivo inicial en casa", bajada: "De la semilla a la primera cosecha, sin errores de principiante.", color: "#5fd38d", precio: 18000, alumnos: 214, lecciones: [{ titulo: "Elegir espacio, luz y maceta", min: 6 }, { titulo: "Sustrato y primer riego", min: 5 }, { titulo: "Vegetativo: qué mirar cada día", min: 7 }, { titulo: "Pasar a floración", min: 6 }, { titulo: "Errores comunes y cómo evitarlos", min: 8 }] },
-  { id: "nutricion", titulo: "Nutrición con Holistic", bajada: "Cuándo usar Pro, Elite o Race y cómo leer la tabla de dosis.", color: "#5ec8e8", precio: 24000, alumnos: 167, lecciones: [{ titulo: "Las tres líneas y para quién es cada una", min: 7 }, { titulo: "pH y EC sin miedo", min: 6 }, { titulo: "Plan semana a semana", min: 8 }, { titulo: "Complementos: Bio, Cloner y Day 0", min: 5 }] },
-  { id: "cosecha", titulo: "Cosecha, secado y curado", bajada: "El último mes define el aroma: cómo no arruinarlo.", color: "#a98bf0", precio: 21000, alumnos: 139, lecciones: [{ titulo: "Cuándo cosechar: tricomas", min: 6 }, { titulo: "Corte y manicurado", min: 7 }, { titulo: "Secado a 18 °C y 60%", min: 5 }, { titulo: "Curado en frascos", min: 6 }] },
-  { id: "plagas", titulo: "Plagas y hongos", bajada: "Prevenir antes que curar: revisión semanal y manejo integrado.", color: "#f28ab8", precio: 18000, alumnos: 98, lecciones: [{ titulo: "Revisión semanal en 5 minutos", min: 5 }, { titulo: "Ácaros, trips y mosca blanca", min: 8 }, { titulo: "Botrytis y oídio", min: 7 }] },
+  { id: "inicial", titulo: "Cultivo inicial en casa", bajada: "De la semilla a la primera cosecha, sin errores de principiante.", color: "#258a4e", precio: 18000, alumnos: 214, lecciones: [{ titulo: "Elegir espacio, luz y maceta", min: 6 }, { titulo: "Sustrato y primer riego", min: 5 }, { titulo: "Vegetativo: qué mirar cada día", min: 7 }, { titulo: "Pasar a floración", min: 6 }, { titulo: "Errores comunes y cómo evitarlos", min: 8 }] },
+  { id: "nutricion", titulo: "Nutrición con Holistic", bajada: "Cuándo usar Pro, Elite o Race y cómo leer la tabla de dosis.", color: "#217fae", precio: 24000, alumnos: 167, lecciones: [{ titulo: "Las tres líneas y para quién es cada una", min: 7 }, { titulo: "pH y EC sin miedo", min: 6 }, { titulo: "Plan semana a semana", min: 8 }, { titulo: "Complementos: Bio, Cloner y Day 0", min: 5 }] },
+  { id: "cosecha", titulo: "Cosecha, secado y curado", bajada: "El último mes define el aroma: cómo no arruinarlo.", color: "#7356d0", precio: 21000, alumnos: 139, lecciones: [{ titulo: "Cuándo cosechar: tricomas", min: 6 }, { titulo: "Corte y manicurado", min: 7 }, { titulo: "Secado a 18 °C y 60%", min: 5 }, { titulo: "Curado en frascos", min: 6 }] },
+  { id: "plagas", titulo: "Plagas y hongos", bajada: "Prevenir antes que curar: revisión semanal y manejo integrado.", color: "#c8447e", precio: 18000, alumnos: 98, lecciones: [{ titulo: "Revisión semanal en 5 minutos", min: 5 }, { titulo: "Ácaros, trips y mosca blanca", min: 8 }, { titulo: "Botrytis y oídio", min: 7 }] },
 ];
 
 export interface Taller {
@@ -472,9 +472,9 @@ export interface Evento {
 }
 
 export const EVENTOS_ACADEMIA: Evento[] = [
-  { id: "ev1", nombre: "Feria de cultivo y emprendedores", fecha: "2026-12-13", lugar: "Sede del club", cupo: 300, vendidas: 214, precio: 5000, color: "#5ec8e8" },
-  { id: "ev2", nombre: "Encuentro de fin de año de socios", fecha: "2026-12-18", lugar: "Sede del club", cupo: 80, vendidas: 52, precio: 0, color: "#5fd38d" },
-  { id: "ev3", nombre: "Copa Holistic de cultivo en casa", fecha: "2027-01-23", lugar: "Salón a confirmar", cupo: 150, vendidas: 96, precio: 8000, color: "#a98bf0" },
+  { id: "ev1", nombre: "Feria de cultivo y emprendedores", fecha: "2026-12-13", lugar: "Sede del club", cupo: 300, vendidas: 214, precio: 5000, color: "#217fae" },
+  { id: "ev2", nombre: "Encuentro de fin de año de socios", fecha: "2026-12-18", lugar: "Sede del club", cupo: 80, vendidas: 52, precio: 0, color: "#258a4e" },
+  { id: "ev3", nombre: "Copa Holistic de cultivo en casa", fecha: "2027-01-23", lugar: "Salón a confirmar", cupo: 150, vendidas: 96, precio: 8000, color: "#7356d0" },
 ];
 
 export interface PostForo {

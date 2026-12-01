@@ -63,7 +63,7 @@ export default function TableroTV() {
   const ultEvento = eventos.find((e) => e.nivel === "warn" || e.nivel === "crit");
 
   return (
-    <div className={t.tv}>
+    <div className={`${t.tv} oscuro oscuro-pagina`}>
       <header className={t.head}>
         <div className={t.brand}>
           Holistic · Tablero del club

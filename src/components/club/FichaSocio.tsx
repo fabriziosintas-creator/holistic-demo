@@ -274,7 +274,7 @@ function TabRetiros({ s }: { s: Socio }) {
     <div className="stack">
       <div className="card flat">
         <h2>Gramos por mes</h2>
-        <Columns data={meses.map((m) => ({ label: mesNombre(+m.slice(5)).slice(0, 3), value: lista.filter((r) => !r.anulado && r.fecha.startsWith(m)).reduce((a, r) => a + r.gramos, 0) }))} unit=" g" height={130} color="#5fd38d" />
+        <Columns data={meses.map((m) => ({ label: mesNombre(+m.slice(5)).slice(0, 3), value: lista.filter((r) => !r.anulado && r.fecha.startsWith(m)).reduce((a, r) => a + r.gramos, 0) }))} unit=" g" height={130} color="#258a4e" />
         <p className="tiny muted" style={{ margin: 0 }}>Cupo mensual autorizado: {s.cupo} g. Nunca se supera: el sistema lo bloquea.</p>
       </div>
       <div className="tablewrap">

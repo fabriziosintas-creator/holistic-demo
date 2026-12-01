@@ -23,7 +23,7 @@ import s from "./marca.module.css";
 const ComparadorHolistic = dynamic(() => import("./ComparadorHolistic"), {
   ssr: false,
   loading: () => (
-    <div className={s.stage}>
+    <div className={`${s.stage} oscuro`}>
       <div className={s.loading3d}>Cargando el comparador 3D…</div>
     </div>
   ),
@@ -98,7 +98,7 @@ function Ensayo({ onVer3D }: { onVer3D: (semana: number) => void }) {
             {(["holistic", "generica"] as const).map((v) => (
               <div key={v} className={s.photo}>
                 <Planta2D variante={v} semana={w} ancho={22} />
-                <span className={s.photoTag} style={{ color: v === "holistic" ? "var(--verde)" : "#c9ccca" }}>Carpa {v === "holistic" ? "A · Holistic" : "B · genérica"}</span>
+                <span className={s.photoTag} style={{ color: v === "holistic" ? "var(--verde)" : "var(--muted)" }}>Carpa {v === "holistic" ? "A · Holistic" : "B · genérica"}</span>
                 <span className={s.photoStamp}>Día {dia} · {fmt(v === "holistic" ? d.altA : d.altB, 1)} cm</span>
               </div>
             ))}
@@ -120,7 +120,7 @@ function Ensayo({ onVer3D }: { onVer3D: (semana: number) => void }) {
           <div>
             <div className="row between small"><b>Altura promedio (cm)</b><span className="legend"><span><i style={{ background: "var(--verde)" }} />Carpa A</span><span><i style={{ background: "#8a8f8b" }} />Carpa B</span></span></div>
             <Lineas
-              series={[{ nombre: "Carpa A", color: "#5fd38d", valores: DIAS_ENSAYO.map((x) => x.altA) }, { nombre: "Carpa B", color: "#8a8f8b", valores: DIAS_ENSAYO.map((x) => x.altB) }]}
+              series={[{ nombre: "Carpa A", color: "#258a4e", valores: DIAS_ENSAYO.map((x) => x.altA) }, { nombre: "Carpa B", color: "#8a8f8b", valores: DIAS_ENSAYO.map((x) => x.altB) }]}
               marcador={dia - 1}
               alto={140}
               etiquetasX={[0, 4, 8, 12, 16].map((k) => ({ i: Math.max(0, k * 7 - 1), t: `S${k}` }))}
@@ -445,7 +445,7 @@ function Tarjetas() {
     <div className={s.ideaGrid}>
       <Tarjeta titulo="Kits de inicio" idea="Kits de inicio por perfil" texto="Cajas con la línea completa, guía impresa y QR al plan digital.">
         <div className="stack tight">
-          {[["Primer cultivo", "Pro 25 g × 4 + guía", 29900, "#5fd38d"], ["Indoor pro", "Race completa 250 ml", 49900, "#a98bf0"], ["Exterior", "Pro 100 g × 4 + Bio", 89900, "#f2c25e"]].map(([n, c, p, col]) => (
+          {[["Primer cultivo", "Pro 25 g × 4 + guía", 29900, "#258a4e"], ["Indoor pro", "Race completa 250 ml", 49900, "#7356d0"], ["Exterior", "Pro 100 g × 4 + Bio", 89900, "#c98a0e"]].map(([n, c, p, col]) => (
             <div key={n as string} className="row between nowrap" style={{ borderLeft: `3px solid ${col}`, paddingLeft: 8 }}>
               <span><b>{n}</b><div className="tiny muted">{c}</div></span>
               <span className="mono">{money(p as number)}</span>
@@ -474,7 +474,7 @@ function Tarjetas() {
       </Tarjeta>
 
       <Tarjeta titulo="Copa Holistic" idea="Copa Holistic" texto="Competencia anual de cultivo con categorías por línea y premios en productos y equipamiento.">
-        <BarsH rows={[{ label: "Categoría Pro", value: 64, color: "#5fd38d" }, { label: "Categoría Race", value: 48, color: "#a98bf0" }, { label: "Categoría Elite", value: 27, color: "#f2f2ee" }]} unit=" inscriptos" height={7} />
+        <BarsH rows={[{ label: "Categoría Pro", value: 64, color: LINEA_INFO.Pro.color }, { label: "Categoría Race", value: 48, color: LINEA_INFO.Race.color }, { label: "Categoría Elite", value: 27, color: LINEA_INFO.Elite.color }]} unit=" inscriptos" height={7} />
         <div className="tiny muted" style={{ marginTop: 6 }}>Cierre de inscripción: 15 de marzo · jurado con datos de sensores</div>
       </Tarjeta>
 
@@ -487,7 +487,7 @@ function Tarjetas() {
       <Tarjeta titulo="Un ciclo en vivo" idea="Contenido de “un ciclo en vivo”" texto="Una carpa transmitida en redes de semilla a cosecha, con los datos de sensores a la vista.">
         <div className="row between"><span className={s.live}>EN VIVO</span><span className="small muted">{vivo.nombre} · {vivo.plan}</span></div>
         <div className="row between small" style={{ margin: "6px 0" }}><span>{fmt(vivo.t, 1)} °C</span><span>{vivo.h}% HR</span><span>pH {fmt(vivo.ph, 1)}</span><span>EC {fmt(vivo.ec, 1)}</span></div>
-        <Spark values={historial[vivo.id]?.t ?? []} color="#5ec8e8" height={34} />
+        <Spark values={historial[vivo.id]?.t ?? []} color="#217fae" height={34} />
       </Tarjeta>
 
       <Tarjeta titulo="Venta B2B a clubes" idea="Venta B2B a clubes y cultivadores solidarios" texto="Paquetes por volumen para otras ONG, con plan de nutrición y seguimiento agronómico incluido.">

@@ -49,9 +49,11 @@ export function Planta2D({ variante, semana, className, ancho = 0 }: { variante:
   const cx = 60;
   const topeTallo = base - e.tallo * k;
   const tallo = "#5f8a4f";
+  // Contorno de los cogollos: son casi blancos y sobre el fondo claro de la foto se perderían
+  const bordeCogollo = mezclar(p.cogolloColor, "#000000", 0.32);
   return (
     <svg viewBox={`${-ancho} 0 ${120 + ancho * 2} 150`} className={className} role="img" aria-label={`Planta ${variante === "holistic" ? "con Holistic" : "genérica"}, semana ${Math.round(semana)}`}>
-      <ellipse cx={cx} cy={base + 19} rx={34} ry={3} fill="#000" opacity=".5" />
+      <ellipse cx={cx} cy={base + 19} rx={34} ry={3} fill="#000" opacity=".14" />
       {e.tallo > 0 && <line x1={cx} y1={base} x2={cx} y2={f2(topeTallo)} stroke={tallo} strokeWidth={f2(0.8 + Math.min(1, e.tallo / 1.5) * 1.8)} strokeLinecap="round" />}
       {e.nodos.map((n, i) => {
         const y = base - n.y * k;
@@ -75,7 +77,7 @@ export function Planta2D({ variante, semana, className, ancho = 0 }: { variante:
               <>
                 <line x1={cx} y1={f2(y)} x2={f2(rx)} y2={f2(ry)} stroke={tallo} strokeWidth={0.9} strokeLinecap="round" />
                 <Abanico x={rx} y={ry} angulo={lado > 0 ? -55 : -125} largo={n.hoja * 11 * n.rama} color={oscuro} />
-                {n.cogollo > 0.02 && <ellipse cx={f2(rx)} cy={f2(ry - 1.5)} rx={f2(n.cogollo * 2.6)} ry={f2(n.cogollo * 3.8)} fill={p.cogolloColor} />}
+                {n.cogollo > 0.02 && <ellipse cx={f2(rx)} cy={f2(ry - 1.5)} rx={f2(n.cogollo * 2.6)} ry={f2(n.cogollo * 3.8)} fill={p.cogolloColor} stroke={bordeCogollo} strokeWidth=".35" />}
               </>
             )}
             {frente ? (
@@ -91,13 +93,13 @@ export function Planta2D({ variante, semana, className, ancho = 0 }: { variante:
                 <Abanico x={cx - dx} y={y + dy} angulo={180 - caida} largo={largo * 0.92} color={oscuro} folios={7} />
               </>
             )}
-            {n.cogollo > 0.02 && <ellipse cx={cx} cy={f2(y - 2)} rx={f2(n.cogollo * 3.2)} ry={f2(n.cogollo * 4.8)} fill={p.cogolloColor} />}
+            {n.cogollo > 0.02 && <ellipse cx={cx} cy={f2(y - 2)} rx={f2(n.cogollo * 3.2)} ry={f2(n.cogollo * 4.8)} fill={p.cogolloColor} stroke={bordeCogollo} strokeWidth=".35" />}
           </g>
         );
       })}
-      {e.cola > 0.05 && <ellipse cx={cx} cy={f2(topeTallo - (e.cola * k) / 2)} rx={f2(2.2 + e.flor * 2.8 * p.cogollo)} ry={f2((e.cola * k) / 2 + 2)} fill={p.cogolloColor} />}
+      {e.cola > 0.05 && <ellipse cx={cx} cy={f2(topeTallo - (e.cola * k) / 2)} rx={f2(2.2 + e.flor * 2.8 * p.cogollo)} ry={f2((e.cola * k) / 2 + 2)} fill={p.cogolloColor} stroke={bordeCogollo} strokeWidth=".4" />}
       <path d={`M37 ${base} L83 ${base} L78 ${base + 19} L42 ${base + 19} Z`} fill="#1b1e1d" stroke="#2c302e" />
-      <rect x="37" y={base} width="46" height="3.5" fill={variante === "holistic" ? "#5fd38d" : "#6b706d"} />
+      <rect x="37" y={base} width="46" height="3.5" fill={variante === "holistic" ? "#258a4e" : "#6b706d"} />
       <rect x="39" y={base - 1.5} width="42" height="2" fill="#3a2a1e" />
     </svg>
   );
@@ -111,27 +113,26 @@ export function HojaFoto({ sintoma, className }: { sintoma: Sintoma; className?:
   const angs = [-72, -48, -24, 0, 24, 48, 72];
   const esc = [0.42, 0.66, 0.88, 1, 0.88, 0.66, 0.42];
   const r = seeded(sintoma.length * 97);
+  // Contorno de los foliolos para que la hoja se recorte sobre el fondo claro
+  const borde = mezclar(base, "#000000", 0.3);
   return (
     <svg viewBox="0 0 120 100" className={className} role="img" aria-label="Foto de ejemplo de una hoja">
       <defs>
-        <radialGradient id={`bg${uid}`} cx="50%" cy="40%" r="70%">
-          <stop offset="0" stopColor="#1f2b23" />
-          <stop offset="1" stopColor="#0b0d0c" />
-        </radialGradient>
         <linearGradient id={`lf${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor={base} />
           <stop offset={sintoma === "exceso" ? "0.78" : "0.6"} stopColor={base} />
           <stop offset="1" stopColor={punta} />
         </linearGradient>
       </defs>
-      <rect width="120" height="100" fill={`url(#bg${uid})`} />
+      {/* Fondo de estudio claro y plano */}
+      <rect width="120" height="100" fill="var(--menta)" />
       <line x1="60" y1="98" x2="60" y2="82" stroke="#5f8a4f" strokeWidth="2" />
       <g transform="translate(60 82)">
         {angs.map((a, i) => {
           const l = 62 * esc[i];
           return (
             <g key={a} transform={`rotate(${a - 90})`}>
-              <ellipse cx={f2(l / 2)} cy={0} rx={f2(l / 2)} ry={f2(l * 0.12)} fill={`url(#lf${uid})`} />
+              <ellipse cx={f2(l / 2)} cy={0} rx={f2(l / 2)} ry={f2(l * 0.12)} fill={`url(#lf${uid})`} stroke={borde} strokeWidth=".4" />
               <line x1={2} y1={0} x2={f2(l - 2)} y2={0} stroke="#000" strokeOpacity=".18" strokeWidth=".6" />
               {sintoma === "calmag" &&
                 [0.35, 0.55, 0.72].map((f) => <circle key={f} cx={f2(l * f)} cy={f2((r() - 0.5) * l * 0.1)} r={f2(1 + r() * 1.6)} fill="#a8642b" opacity=".9" />)}
@@ -178,18 +179,15 @@ export function FotoCosecha({ color, semilla, className }: { color: string; semi
           <stop offset="0" stopColor={mezclar(verde, "#ffffff", 0.45)} />
           <stop offset="1" stopColor={mezclar(verde, "#1c2a18", 0.35)} />
         </radialGradient>
-        <radialGradient id={`f${uid}`} cx="50%" cy="45%" r="65%">
-          <stop offset="0" stopColor="#1f2620" />
-          <stop offset="1" stopColor="#0b0d0c" />
-        </radialGradient>
       </defs>
-      <rect width="120" height="90" fill={`url(#f${uid})`} />
-      <ellipse cx="62" cy="74" rx="44" ry="5" fill="#000" opacity=".45" />
+      {/* Fondo de estudio claro y plano */}
+      <rect width="120" height="90" fill="var(--panel-2)" />
+      <ellipse cx="62" cy="74" rx="44" ry="5" fill="#000" opacity=".12" />
       <path d="M14 70 Q 19 67 24 64" stroke="#5f7a45" strokeWidth="2.4" fill="none" strokeLinecap="round" />
       {hojitas.map((h, i) => (
         <ellipse key={`h${i}`} cx={h.x} cy={h.y} rx={h.l} ry={f2(h.l * 0.22)} transform={`rotate(${h.rot} ${h.x} ${h.y}) translate(${f2(h.l * 0.6)} 0)`} fill={mezclar("#3d6131", color, 0.12)} />
       ))}
-      {calices.map((c, i) => <ellipse key={i} cx={c.x} cy={c.y} rx={c.rx} ry={c.ry} transform={`rotate(${c.rot} ${c.x} ${c.y})`} fill={`url(#c${uid})`} stroke="#0b0d0c" strokeOpacity=".2" strokeWidth=".4" />)}
+      {calices.map((c, i) => <ellipse key={i} cx={c.x} cy={c.y} rx={c.rx} ry={c.ry} transform={`rotate(${c.rot} ${c.x} ${c.y})`} fill={`url(#c${uid})`} stroke="#1c2a18" strokeOpacity=".32" strokeWidth=".4" />)}
       {pistilos.map((p, i) => <path key={`p${i}`} d={`M${p.x} ${p.y} q ${p.dx} ${p.dy} ${f2(p.dx * 1.4)} ${f2(p.dy * 0.4)}`} stroke="#d9823b" strokeWidth=".7" fill="none" />)}
       {tric.map((t, i) => <circle key={`t${i}`} cx={t.x} cy={t.y} r=".55" fill="#ffffff" opacity=".75" />)}
     </svg>
@@ -221,7 +219,7 @@ export function Lineas({ series, marcador, alto = 150, unidad = "", etiquetasX }
       {marcador !== undefined && (
         <g>
           <line x1={f2(x(marcador))} x2={f2(x(marcador))} y1={pad.t} y2={H - pad.b} stroke="var(--fg)" strokeDasharray="3 3" opacity=".6" />
-          {series.map((s) => s.valores[marcador] !== undefined && <circle key={s.nombre} cx={f2(x(marcador))} cy={f2(y(s.valores[marcador]))} r="3.5" fill={s.color} stroke="var(--bg)" />)}
+          {series.map((s) => s.valores[marcador] !== undefined && <circle key={s.nombre} cx={f2(x(marcador))} cy={f2(y(s.valores[marcador]))} r="3.5" fill={s.color} stroke="var(--panel)" />)}
         </g>
       )}
     </svg>

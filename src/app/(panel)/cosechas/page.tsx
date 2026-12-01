@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BarrasDobles, BlockHead, IdeaCard, LineaChart, css } from "@/components/cultivo/piezas";
+import { BarrasDobles, BlockHead, IdeaCard, LineaChart, css, tintaSobre } from "@/components/cultivo/piezas";
 import { AlertBox, BarsH, GenDot, IdeaTag, Kpi, PageHead, Pill, Spark } from "@/components/ui";
 import { CUOTA_MENSUAL, FINANZAS_MESES, GEN, GENETICAS_DISPONIBLES, OBJETIVOS, PROYECCION, enRango, totalGastos, vpd, type GeneticaId, type Sala } from "@/lib/data";
 import { APRENDIZAJE, merma } from "@/lib/data/cultivo";
@@ -211,7 +211,7 @@ function Anomalias() {
               <b>{it.titulo}</b>
               <span>{it.detalle}</span>
             </div>
-            {it.spark && <div style={{ width: 90, flex: "none" }}><Spark values={it.spark} color={it.tono === "crit" ? "#f26d5e" : "#f2c25e"} height={30} /></div>}
+            {it.spark && <div style={{ width: 90, flex: "none" }}><Spark values={it.spark} color={it.tono === "crit" ? "var(--crit)" : "var(--warn)"} height={30} /></div>}
           </div>
         ))}
       </div>
@@ -309,7 +309,7 @@ function Clustering() {
                     aria-label={`${o} y ${g.nombre}: ${n} socios`}
                     style={{ background: "none", border: 0, padding: 2, height: 44, cursor: n ? "pointer" : "default" }}
                   >
-                    <span className={css.bubble} style={{ width: d, height: d, background: n ? g.color : "var(--line)", opacity: on || !n ? 1 : 0.55, outline: on ? "2px solid var(--fg)" : undefined, outlineOffset: 2 }}>{n > 1 ? n : ""}</span>
+                    <span className={css.bubble} style={{ width: d, height: d, background: n ? g.color : "var(--line)", color: tintaSobre(g.color), opacity: on || !n ? 1 : 0.55, outline: on ? "2px solid var(--fg)" : undefined, outlineOffset: 2 }}>{n > 1 ? n : ""}</span>
                   </button>
                 );
               })}
@@ -354,7 +354,7 @@ function InformeSemanal() {
 function IaAprende() {
   return (
     <IdeaCard idea="IA que aprende del cultivo" desc="Con cada ciclo ajusta la receta de clima y nutrición que mejor rinde en sus salas. Gramos por planta de los últimos ciclos:">
-      <LineaChart values={APRENDIZAJE.map((a) => a.gPlanta)} labels={APRENDIZAJE.map((a) => a.ciclo)} color="#5fd38d" unit=" g" height={130} marcar={APRENDIZAJE.length - 1} />
+      <LineaChart values={APRENDIZAJE.map((a) => a.gPlanta)} labels={APRENDIZAJE.map((a) => a.ciclo)} color="var(--verde)" unit=" g" height={130} marcar={APRENDIZAJE.length - 1} />
       <div className="tiny muted">Último ajuste: {APRENDIZAJE[APRENDIZAJE.length - 1].ajuste.toLowerCase()} (+{APRENDIZAJE[APRENDIZAJE.length - 1].gPlanta - APRENDIZAJE[APRENDIZAJE.length - 2].gPlanta} g por planta).</div>
     </IdeaCard>
   );

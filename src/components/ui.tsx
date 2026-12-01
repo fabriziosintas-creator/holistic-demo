@@ -108,7 +108,8 @@ export function QR({ value, size = 140 }: { value: string; size?: number }) {
 
 export function GenTag({ gen }: { gen: GeneticaId }) {
   const g = GEN[gen];
-  return <span className="tag" style={{ borderColor: g.color, color: g.color }}>{g.nombre}</span>;
+  // Muestra de color + nombre en tinta: se lee bien sobre claro con cualquier genética.
+  return <span className="tag"><i style={{ background: g.color }} />{g.nombre}</span>;
 }
 
 export function GenDot({ gen }: { gen: GeneticaId }) {
@@ -116,7 +117,7 @@ export function GenDot({ gen }: { gen: GeneticaId }) {
 }
 
 /** Gráfico de radar (huella de terpenos, perfiles). */
-export function Radar({ axes, color = "#5fd38d", size = 240, compare }: { axes: { label: string; value: number; max: number }[]; color?: string; size?: number; compare?: { values: number[]; color: string } }) {
+export function Radar({ axes, color = "#258a4e", size = 240, compare }: { axes: { label: string; value: number; max: number }[]; color?: string; size?: number; compare?: { values: number[]; color: string } }) {
   const c = size / 2;
   const R = size / 2 - 42;
   const n = axes.length;
@@ -167,7 +168,7 @@ export function BarsH({ rows, max, unit = "", height = 10 }: { rows: { label: Re
 }
 
 /** Línea simple para series cortas (sensores, tendencias). */
-export function Spark({ values, color = "#5fd38d", width = 160, height = 40, min, max, band }: { values: number[]; color?: string; width?: number; height?: number; min?: number; max?: number; band?: [number, number] }) {
+export function Spark({ values, color = "#258a4e", width = 160, height = 40, min, max, band }: { values: number[]; color?: string; width?: number; height?: number; min?: number; max?: number; band?: [number, number] }) {
   if (values.length < 2) return null;
   const lo = min ?? Math.min(...values, band?.[0] ?? Infinity);
   const hi = max ?? Math.max(...values, band?.[1] ?? -Infinity);
@@ -184,7 +185,7 @@ export function Spark({ values, color = "#5fd38d", width = 160, height = 40, min
 }
 
 /** Columnas verticales (series por mes). */
-export function Columns({ data, height = 160, unit = "", color = "#5ec8e8", format }: { data: { label: string; value: number; color?: string }[]; height?: number; unit?: string; color?: string; format?: (v: number) => string }) {
+export function Columns({ data, height = 160, unit = "", color = "#217fae", format }: { data: { label: string; value: number; color?: string }[]; height?: number; unit?: string; color?: string; format?: (v: number) => string }) {
   const m = Math.max(...data.map((d) => d.value), 1);
   // En HTML (no SVG estirado) para que el texto no se deforme en contenedores anchos.
   return (

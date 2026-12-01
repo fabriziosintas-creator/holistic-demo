@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { Bandera } from "@/components/carrera";
 import { Icono } from "@/components/Icono";
 import { Spark } from "@/components/ui";
 import { ROLES, enRango, type Rol } from "@/lib/data";
@@ -11,7 +12,9 @@ import { HOY, HOY_LARGO, fmt } from "@/lib/format";
 import { NAV } from "@/lib/nav";
 import { salaEnAlerta, useStore } from "@/lib/store";
 
-type Tono = "ok" | "warn" | "crit" | "info";
+type Tono = "neutro" | "warn" | "crit";
+
+const FECHA = HOY_LARGO.replace(/ de \d{4}$/, "");
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -28,7 +31,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const activo = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
 
-  // Contadores en vivo que salen de los datos del store
+  // Contadores en vivo que salen de los datos del store. El color solo aparece
+  // cuando hay algo que atender (amarilla) o algo urgente (roja).
   const enAlerta = salas.filter(salaEnAlerta).length;
   const deudores = socios.filter((s) => s.cuota !== "Al día").length;
   const retirosHoy = retiros.filter((r) => r.fecha === HOY && !r.anulado).length;
@@ -36,26 +40,28 @@ export function Shell({ children }: { children: ReactNode }) {
   const enCarrito = carrito.reduce((a, c) => a + c.unidades, 0);
   const badges: Record<string, { n: number; tone: Tono; pulse?: boolean; title: string } | undefined> = {
     "/socios": deudores ? { n: deudores, tone: "warn", title: "Socios con cuota pendiente" } : undefined,
-    "/dispensa": { n: retirosHoy, tone: "ok", title: "Retiros de hoy" },
+    "/dispensa": { n: retirosHoy, tone: "neutro", title: "Retiros de hoy" },
     "/cultivo": enAlerta ? { n: enAlerta, tone: "warn", pulse: true, title: "Salas con alerta" } : undefined,
     "/calidad": cuarentena ? { n: cuarentena, tone: "crit", title: "Lotes en cuarentena" } : undefined,
-    "/growshop": enCarrito ? { n: enCarrito, tone: "info", title: "Productos en el carrito" } : undefined,
-    "/ideas": { n: 205, tone: "info", title: "Ideas aplicadas" },
+    "/growshop": enCarrito ? { n: enCarrito, tone: "neutro", title: "Productos en el carrito" } : undefined,
+    "/ideas": { n: 205, tone: "neutro", title: "Ideas aplicadas" },
   };
 
   const sala = salas[salaVivo % salas.length];
   const okSala = !salaEnAlerta(sala);
+  const hOk = enRango(sala.h, sala.obj.h);
   // Orden de aparición para la entrada escalonada
   const orden = Object.fromEntries(NAV.flatMap((g) => g.items.filter((it) => it.roles.includes(rol))).map((it, k) => [it.href, k]));
+  const iniciales = usuario.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 
   return (
     <div className="app">
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <aside className={`side ${open ? "open" : ""}`}>
         <Link href="/" className="side-brand" onClick={() => setOpen(false)} aria-label="Holistic, ir al inicio">
-          <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={148} height={30} priority />
+          <Image src="/marca/holistic-logo-blanco.png" alt="Holistic" width={147} height={30} priority />
           <span className="side-brand-sub">Club · Panel de gestión</span>
-          <span className="side-stripes" aria-hidden="true"><i /><i /><i /><i /></span>
+          <span className="side-cuadros" aria-hidden="true" />
         </Link>
 
         <nav aria-label="Módulos" className="side-nav">
@@ -64,9 +70,8 @@ export function Shell({ children }: { children: ReactNode }) {
             if (!items.length) return null;
             const cerrado = !!cerrados[g.grupo];
             return (
-              <div className={`nav-group ${cerrado ? "cerrado" : ""}`} key={g.grupo} style={{ "--accent": g.color } as CSSProperties}>
+              <div className={`nav-group ${cerrado ? "cerrado" : ""}`} key={g.grupo}>
                 <button type="button" className="nav-group-title" aria-expanded={!cerrado} onClick={() => setCerrados((c) => ({ ...c, [g.grupo]: !c[g.grupo] }))}>
-                  <span className="nav-group-line" />
                   {g.grupo}
                   <Icono nombre="chevron" size={13} className="nav-chev" />
                 </button>
@@ -77,7 +82,7 @@ export function Shell({ children }: { children: ReactNode }) {
                       const estilo = { "--i": orden[it.href] } as CSSProperties;
                       const cuerpo = (
                         <>
-                          <span className="nav-ico"><Icono nombre={it.icono} size={16} /></span>
+                          <span className="nav-ico"><Icono nombre={it.icono} size={17} /></span>
                           <span className="nav-label">{it.label}</span>
                           {b && <span className={`nav-badge ${b.tone} ${b.pulse ? "pulse" : ""}`} title={b.title}>{b.n}</span>}
                           {it.externa && <Icono nombre="externo" size={13} className="nav-ext" />}
@@ -102,10 +107,10 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="live-sala">{sala.nombre}</span>
             <span className="live-datos">
               <span>{fmt(sala.t, 1)} °C</span>
-              <span className={enRango(sala.h, sala.obj.h) ? "" : "warn-text"}>{sala.h}% HR</span>
-              <span className="muted">{sala.co2} ppm</span>
+              <span className={hOk ? "" : "alto"}>{sala.h}% HR</span>
+              <span style={{ opacity: 0.6 }}>{sala.co2} ppm</span>
             </span>
-            <Spark values={historial[sala.id]?.h ?? []} color={okSala ? "#5ec8e8" : "#f2c25e"} band={sala.obj.h} height={26} />
+            <Spark values={historial[sala.id]?.h ?? []} color={okSala ? "#8fd6a5" : "#f1b82d"} height={26} />
           </span>
         </Link>
 
@@ -118,22 +123,23 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="main-wrap">
         <div className="topbar">
           <button type="button" className="menu-btn" onClick={() => setOpen(true)} aria-label="Abrir menú">☰ Menú</button>
-          <span className="muted small">{HOY_LARGO}</span>
+          <span className="top-fecha"><b>{FECHA[0].toUpperCase() + FECHA.slice(1)}</b></span>
           <span className="spacer" />
           {enAlerta > 0 && (
-            <Link href="/cultivo" className="pill warn" style={{ textDecoration: "none" }}>
+            <Link href="/cultivo" className="top-bandera" title="Bandera amarilla: hay algo para atender">
+              <Bandera tipo="amarilla" size={16} />
               {enAlerta} {enAlerta === 1 ? "sala con alerta" : "salas con alerta"}
             </Link>
           )}
-          <label className="row nowrap" style={{ margin: 0, gap: 8 }}>
-            <span className="small">Ver como</span>
-            <select value={rol} onChange={(e) => setRol(e.target.value as Rol)} style={{ width: "auto", padding: "5px 8px" }} aria-label="Rol">
+          <label className="top-rol">
+            <span>Ver como</span>
+            <select value={rol} onChange={(e) => setRol(e.target.value as Rol)} aria-label="Rol">
               {ROLES.map((r) => (
                 <option key={r.id} value={r.id}>{r.nombre}</option>
               ))}
             </select>
           </label>
-          <span className="pill info">{usuario}</span>
+          <span className="top-user"><span className="top-ini" aria-hidden="true">{iniciales}</span><b>{usuario}</b></span>
         </div>
         <main className="page" id="contenido">{children}</main>
       </div>

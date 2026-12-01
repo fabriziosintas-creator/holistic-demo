@@ -5,12 +5,14 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { IdeaTag, Modal } from "@/components/ui";
-import { PROD, planNutricion, presentacionesPara, totalPorProducto, type TipoCultivo } from "@/lib/data";
+import { PROD, planNutricion, presentacionesPara, totalPorProducto, type Etapa, type TipoCultivo } from "@/lib/data";
 import { ETAPA_COLOR, LINEAS, LINEA_INFO, TIPOS, tamTxt, type LineaNutri } from "@/lib/data/marca";
 import { HOY, fechaCorta, fechaDiaMes, fmt, money, sumarDias } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import s from "./marca.module.css";
 
+/** Color de la etapa para usar como texto: el ámbar de Preflora no se lee chico sobre claro. */
+const tintaEtapa = (e: Etapa) => (e === "Preflora" ? "var(--warn)" : ETAPA_COLOR[e]);
 const unidad = (id: string) => PROD[id].unidad;
 const cant = (id: string, v: number) => `${fmt(v, v < 10 ? 1 : 0)} ${unidad(id)}`;
 
@@ -116,7 +118,7 @@ export default function Calculadora({ carrito }: { carrito: ReactNode }) {
                 <div className="row between tiny muted"><span>5 L · 1 maceta</span><span>200 L · cultivo grande</span></div>
               </div>
               <div>
-                <label htmlFor="semana">Semana actual: <b style={{ color: "var(--fg)" }}>{semana} de {plan.length}</b> · <span style={{ color: ETAPA_COLOR[actual.etapa] }}>{actual.etapa}</span></label>
+                <label htmlFor="semana">Semana actual: <b style={{ color: "var(--fg)" }}>{semana} de {plan.length}</b> · <span style={{ color: tintaEtapa(actual.etapa) }}>{actual.etapa}</span></label>
                 <input id="semana" type="range" min={1} max={plan.length} value={semana} onChange={(e) => setSemana(+e.target.value)} />
                 <div style={{ display: "flex", gap: 2, marginTop: 4 }}>
                   {plan.map((w) => (
@@ -133,7 +135,7 @@ export default function Calculadora({ carrito }: { carrito: ReactNode }) {
               </div>
               <div className={s.doseGrid}>
                 {actual.productos.map((p) => (
-                  <div key={p.id} className={s.dose} style={{ borderTopColor: PROD[p.id].color === "#f2f2ee" ? "#cfd2cf" : PROD[p.id].color }}>
+                  <div key={p.id} className={s.dose} style={{ borderTopColor: PROD[p.id].color }}>
                     <div className="small muted">{PROD[p.id].nombre}</div>
                     <div className={s.big}>{cant(p.id, p.dosis * litros)}</div>
                     <div className="small">en {litros} L · <span className="mono">{fmt(p.dosis, 2)} {unidad(p.id)}/L</span></div>
@@ -204,7 +206,7 @@ export default function Calculadora({ carrito }: { carrito: ReactNode }) {
           {plan.map((w) => (
             <button key={w.semana} type="button" className={`${s.week} ${w.semana === semana ? s.now : ""}`} style={{ borderTopColor: ETAPA_COLOR[w.etapa], textAlign: "left", opacity: w.semana < semana ? 0.55 : 1 }} onClick={() => setSemana(w.semana)} title="Tocá para ver la dosis de esta semana">
               <div className={s.wk}><span>Sem {w.semana}</span><span>{fechaDiaMes(fechaSemana(w.semana))}</span></div>
-              <div className="small" style={{ color: ETAPA_COLOR[w.etapa], fontWeight: 600 }}>{w.etapa}{w.semana === semana ? " · hoy" : ""}</div>
+              <div className="small" style={{ color: tintaEtapa(w.etapa), fontWeight: 600 }}>{w.etapa}{w.semana === semana ? " · hoy" : ""}</div>
               <ul>
                 {w.productos.map((p) => (
                   <li key={p.id}><span>{PROD[p.id].nombre.replace("Línea ", "")}</span><span className="mono">{cant(p.id, p.dosis * litros)}</span></li>
@@ -219,7 +221,7 @@ export default function Calculadora({ carrito }: { carrito: ReactNode }) {
       <Modal open={wa} onClose={() => setWa(false)} title="Mandar el plan por WhatsApp">
         <div className="grid g2">
           <div className={s.phone}>
-            <div className={s.phoneHead}><span className={s.dot} style={{ background: "var(--verde)" }} />Holistic · asistente</div>
+            <div className={s.phoneHead}><span className={s.dot} />Holistic · asistente</div>
             <div className={s.bubble}>{textoWa}<small>{fechaDiaMes(HOY)}</small></div>
           </div>
           <div className="stack">

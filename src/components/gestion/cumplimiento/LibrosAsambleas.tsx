@@ -198,7 +198,7 @@ Sin más temas, se levanta la sesión. Firman la presidenta, la tesorera y el vo
         <div className="stack">
           <div className="row between">
             <div>
-              <div style={{ fontFamily: "var(--f-display)", fontSize: 30, fontWeight: 700 }}>{presentes} <span className="muted" style={{ fontSize: 14 }}>presentes</span></div>
+              <div><span className="numero" style={{ fontSize: 30 }}>{presentes}</span> <span className="muted" style={{ fontSize: 14 }}>presentes</span></div>
               <div className="small muted">Quórum: mitad más uno de {conVoto} socios al día = {quorum}</div>
             </div>
             <Pill tone={hayQuorum ? "ok" : "warn"}>{hayQuorum ? "Hay quórum" : "Esperando quórum"}</Pill>

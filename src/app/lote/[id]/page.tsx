@@ -24,7 +24,7 @@ export default function PasaporteLote() {
   const lote = lotes.find((l) => l.id === id);
 
   return (
-    <div className={s.page}>
+    <div className={`${s.page} oscuro oscuro-pagina`}>
       <div className={s.franjas} aria-hidden>
         <i style={{ background: "var(--verde)" }} /><i style={{ background: "var(--celeste)" }} /><i style={{ background: "var(--violeta)" }} /><i style={{ background: "var(--rosa)" }} />
       </div>

@@ -178,7 +178,7 @@ function IconoMic() {
 
 /* ---------------- Bandeja unificada ---------------- */
 
-const CANAL_COLOR: Record<Canal, string> = { WhatsApp: "#5fd38d", Instagram: "#f28ab8", Mail: "#5ec8e8" };
+const CANAL_COLOR: Record<Canal, string> = { WhatsApp: "#258a4e", Instagram: "#c8447e", Mail: "#217fae" };
 
 function sugerida(c: Conversacion, s: Socio, stock: Record<GeneticaId, number>, usuario: string): string {
   const nombre = primerNombre(s.nombre);
@@ -530,7 +530,7 @@ function Cartelera() {
         <h2>Cartelera digital en la sede</h2>
         <IdeaTag>Cartelera digital en la sede</IdeaTag>
       </div>
-      <div className={css.tv} onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}>
+      <div className={`${css.tv} oscuro`} onMouseEnter={() => setPausa(true)} onMouseLeave={() => setPausa(false)}>
         <div className={css.tvTop}><span className={css.tvMarca}>HOLISTIC</span><span className="mono tiny">{HOY.split("-").reverse().join("/")} · se actualiza sola</span></div>
         {slide === 0 && (
           <div className={css.tvSlide}>

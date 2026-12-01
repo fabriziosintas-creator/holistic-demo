@@ -75,21 +75,35 @@ export function Franjas({ height = 6 }: { height?: number }) {
   );
 }
 
-/** Sello de calidad Holistic. Si el lote no lo cumple, se ve apagado. */
+/** Color de texto legible sobre un relleno: tinta oscura sobre ámbar o amarillo, blanco sobre el resto. */
+export function tintaSobre(fondo: string): string {
+  const m = /^#([0-9a-f]{6})$/i.exec(fondo);
+  if (!m) return "#fff";
+  const lin = (i: number) => {
+    const v = parseInt(m[1].slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * lin(0) + 0.7152 * lin(2) + 0.0722 * lin(4);
+  return lum > 0.28 ? "#1d1600" : "#fff";
+}
+
+/** Sello de calidad Holistic: un círculo de etiqueta verde con las franjas Race. Si el lote no lo cumple, se ve apagado. */
 export function Sello({ ok, size = 96 }: { ok: boolean; size?: number }) {
   const c = size / 2;
   const R = size / 2 - 6;
   const C = 2 * Math.PI * R;
-  const colores = ["#5fd38d", "#5ec8e8", "#a98bf0", "#f28ab8"];
+  const colores = ["var(--verde)", "var(--celeste)", "var(--violeta)", "var(--rosa)"];
+  // Texto sobre la etiqueta verde: crema para la marca, verde claro si está verificado
+  const sub = ok ? "#7fd39a" : "rgba(243, 241, 234, .6)";
   return (
     <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} role="img" aria-label={ok ? "Sello de calidad Holistic" : "Sello de calidad pendiente"} style={{ opacity: ok ? 1 : 0.35, flex: "none" }}>
       {colores.map((col, i) => (
-        <circle key={col} r={R} cx={c} cy={c} fill="none" stroke={ok ? col : "#5a5f5b"} strokeWidth="5" strokeDasharray={`${C / 4 - 4} ${C - C / 4 + 4}`} strokeDashoffset={-(C / 4) * i} transform={`rotate(-90 ${c} ${c})`} />
+        <circle key={col} r={R} cx={c} cy={c} fill="none" stroke={ok ? col : "var(--muted)"} strokeWidth="5" strokeDasharray={`${C / 4 - 4} ${C - C / 4 + 4}`} strokeDashoffset={-(C / 4) * i} transform={`rotate(-90 ${c} ${c})`} />
       ))}
-      <circle r={R - 9} cx={c} cy={c} fill="#111312" stroke="#343937" />
-      <text x={c} y={c - size * 0.08} textAnchor="middle" fill="#f2f2ee" fontSize={size * 0.13} fontWeight="800" letterSpacing=".08em">HOLISTIC</text>
-      <text x={c} y={c + size * 0.07} textAnchor="middle" fill={ok ? "#5fd38d" : "#9a9f9b"} fontSize={size * 0.1} fontWeight="700">{ok ? "CALIDAD" : "EN"}</text>
-      <text x={c} y={c + size * 0.2} textAnchor="middle" fill={ok ? "#5fd38d" : "#9a9f9b"} fontSize={size * 0.1} fontWeight="700">{ok ? "VERIFICADA" : "REVISIÓN"}</text>
+      <circle r={R - 9} cx={c} cy={c} fill="var(--etiqueta)" />
+      <text x={c} y={c - size * 0.08} textAnchor="middle" fill="var(--etiqueta-fg)" fontSize={size * 0.135} fontWeight="900" fontStyle="italic" letterSpacing="-.01em" style={{ fontFamily: "var(--f-display)" }}>HOLISTIC</text>
+      <text x={c} y={c + size * 0.07} textAnchor="middle" fill={sub} fontSize={size * 0.1} fontWeight="700">{ok ? "CALIDAD" : "EN"}</text>
+      <text x={c} y={c + size * 0.2} textAnchor="middle" fill={sub} fontSize={size * 0.1} fontWeight="700">{ok ? "VERIFICADA" : "REVISIÓN"}</text>
     </svg>
   );
 }
@@ -108,7 +122,7 @@ export function Gauge({ value, rango, min, max, color }: { value: number; rango:
 }
 
 /** Línea con ejes, franja objetivo y etiquetas (curado, aprendizaje, timelapse). */
-export function LineaChart({ values, labels, band, color = "#5ec8e8", height = 170, unit = "", min, max, marcar }: { values: number[]; labels: string[]; band?: [number, number]; color?: string; height?: number; unit?: string; min?: number; max?: number; marcar?: number }) {
+export function LineaChart({ values, labels, band, color = "var(--celeste)", height = 170, unit = "", min, max, marcar }: { values: number[]; labels: string[]; band?: [number, number]; color?: string; height?: number; unit?: string; min?: number; max?: number; marcar?: number }) {
   const W = 320;
   const H = height;
   const padL = 30;

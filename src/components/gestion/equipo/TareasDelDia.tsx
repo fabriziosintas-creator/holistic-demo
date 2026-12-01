@@ -125,7 +125,7 @@ export function TareasDelDia({ tareas, setTareas, comentarios, setComentarios, p
               <div className={s.camara}>
                 <div className="row between" style={{ padding: "12px 14px 0", color: "#fff" }}>
                   <span className="small">Foto de la tarea</span>
-                  <button type="button" className="btn ghost sm" onClick={() => setCamara(null)}>Cancelar</button>
+                  <button type="button" className="btn ghost sm" style={{ color: "#fff", borderColor: "rgba(255, 255, 255, 0.4)" }} onClick={() => setCamara(null)}>Cancelar</button>
                 </div>
                 <div className={`${s.visor} ${s.foto} ${flash ? s.flash : ""}`}>
                   <span className={s.fotoSello}>{mias.find((t) => t.id === camara)?.sala} · encuadrá la planta o el equipo</span>

@@ -1,7 +1,7 @@
 "use client";
 
 import { NICHOS_IDEAS, NIVEL_COLOR, ideasDe, type Idea, type NichoIdeaId } from "@/lib/data/ideas";
-import { ModLink, cv, nombreModulo } from "./comun";
+import { ModLink, NIVEL_FG, cv, nombreModulo } from "./comun";
 import s from "./ideas.module.css";
 
 /** Una tarjeta por nicho o área, con un cuadrito por idea coloreado según el ranking. */
@@ -34,7 +34,7 @@ export function MapaIdeas({ sel, onNicho, onIdea }: { sel: NichoIdeaId | "todos"
                     key={i.id}
                     type="button"
                     className={`${s.dot} ${i.ranking ? s.rk : ""}`}
-                    style={i.ranking ? cv(NIVEL_COLOR[i.ranking.nivel]) : undefined}
+                    style={i.ranking ? cv(NIVEL_COLOR[i.ranking.nivel], NIVEL_FG[i.ranking.nivel]) : undefined}
                     title={`${i.codigo} ${i.nombre}${i.estrella ? " ★" : ""}${i.ranking ? ` · #${i.ranking.puesto} ${i.ranking.nivel}` : ""}`}
                     aria-label={`Idea ${i.codigo}: ${i.nombre}`}
                     onClick={() => onIdea(i)}
