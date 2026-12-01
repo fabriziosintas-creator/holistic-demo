@@ -9,6 +9,7 @@ import { MES_ACTUAL, MES_ANTERIOR, UMBRAL_STOCK, costoPorGramo } from "@/lib/dat
 import { HOY, HOY_LARGO, dias, fmt, money } from "@/lib/format";
 import { salaEnAlerta, useStore } from "@/lib/store";
 import { Bar, IdeaTag, Spark } from "@/components/ui";
+import { LogoHolistic3D } from "@/components/LogoHolistic3D";
 import t from "./tv.module.css";
 
 const COSTO = costoPorGramo(MES_ACTUAL);
@@ -66,10 +67,12 @@ export default function TableroTV() {
     <div className={t.tv}>
       <header className={t.head}>
         <div className={t.brand}>
-          Holistic · Tablero del club
+          Tablero del club
           <small>OFICINA · DATOS DE EJEMPLO</small>
+          <span className={t.live}><i />EN VIVO</span>
         </div>
-        <span className={t.live}><i />EN VIVO</span>
+        {/* El logo 3D animado de la marca, grande y al centro */}
+        <LogoHolistic3D variante="resina" className={t.logo} />
         <Reloj />
       </header>
 

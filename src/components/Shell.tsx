@@ -125,7 +125,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           {/* Logo grande, centrado en la barra */}
           <Link href="/" className="top-logo" aria-label="Holistic, ir al inicio">
-            {/* Variantes: "resina", "tricoma", "etapas", "brote" o "bidon" */}
+            {/* Variantes: "resina", "tricoma", "etapas", "brote", "bidon", "grafito" o "menta" */}
             <LogoHolistic3D variante="resina" />
           </Link>
           <div className="top-der">

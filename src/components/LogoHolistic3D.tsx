@@ -9,7 +9,7 @@
 import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
-export type VarianteLogo = "resina" | "tricoma" | "etapas" | "brote" | "bidon";
+export type VarianteLogo = "resina" | "tricoma" | "etapas" | "brote" | "bidon" | "grafito" | "menta";
 
 interface Variante { id: VarianteLogo; nombre: string; face: [string, string, string] | null; ex: [string, string] | null; edge: string; gloss: number }
 
@@ -19,6 +19,10 @@ const VARIANTES: Record<VarianteLogo, Variante> = {
   etapas: { id: "etapas", nombre: "Cuatro etapas", face: ["#ffffff", "#e3e8e5", "#aab5af"], ex: null, edge: "#ffffff", gloss: 0.35 },
   brote: { id: "brote", nombre: "Brote", face: ["#c7f5d9", "#7fdca4", "#3aa868"], ex: ["#1d6e42", "#07170e"], edge: "#eafff1", gloss: 0.22 },
   bidon: { id: "bidon", nombre: "Bidón", face: null, ex: ["#18382a", "#050c08"], edge: "#7fe0a8", gloss: 0.2 },
+  // Sobrias (01/12): cara plateada con canto grafito como la carcasa del Controlador H y filo menta,
+  // o el verde llevado a la menta del panel. Sin gotas.
+  grafito: { id: "grafito", nombre: "Grafito y menta", face: ["#ffffff", "#dfe4e2", "#a9b2ae"], ex: ["#3a3f44", "#121417"], edge: "#96e4c0", gloss: 0.32 },
+  menta: { id: "menta", nombre: "Menta sobria", face: ["#d4f6e6", "#96e4c0", "#5aa889"], ex: ["#1d4a38", "#07120d"], edge: "#eafff1", gloss: 0.22 },
 };
 
 interface Geo { x: number; w: number; ch: { x: number; w: number }[]; top: number; slant: number }
