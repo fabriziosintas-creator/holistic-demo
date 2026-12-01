@@ -61,7 +61,9 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
 ## Logo 3D en la barra superior (01/12/2026)
 - Barra superior: logo HOLISTIC grande y centrado. Es el logo 3D de `../Logo-3D-Holistic-5-variantes.html`
   pasado a componente (`src/components/LogoHolistic3D.tsx`, SVG + CSS, sigue al mouse). Están las 5 variantes;
-  en `Shell.tsx` se elige con `variante="resina" | "tricoma" | "etapas" | "brote" | "bidon"` (hoy: resina).
+  en `Shell.tsx` y en `/tv` se elige con `variante=` (resina, tricoma, etapas, brote, bidon, grafito, menta).
+  Vigente: **grafito** ("Grafito y menta", elegida por Fabrizio el 01/12: letras plateadas, canto grafito
+  como la carcasa del Controlador H y filo menta). El verde con gotas (resina) le resultaba demasiado.
 - Usa Archivo itálica expandida (next/font, variable `--font-archivo-it`). Mientras carga la fuente se ve el PNG.
 - La barra lateral sigue con el logo plano (PNG).
 

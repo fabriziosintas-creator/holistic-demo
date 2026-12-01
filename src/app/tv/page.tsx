@@ -72,7 +72,7 @@ export default function TableroTV() {
           <span className={t.live}><i />EN VIVO</span>
         </div>
         {/* El logo 3D animado de la marca, grande y al centro */}
-        <LogoHolistic3D variante="resina" className={t.logo} />
+        <LogoHolistic3D variante="grafito" className={t.logo} />
         <Reloj />
       </header>
 
