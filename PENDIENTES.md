@@ -38,6 +38,30 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
 
+## Rediseño "La etiqueta, con volumen" (30/11/2026) — EN CURSO, etapa 1 hecha, sin commit ni deploy
+Guía completa: `../PROMPT-rediseno-Holistic.md` (leerlo antes de seguir). Suma profundidad, fotos, 3D y movimiento.
+- Etapa 1 HECHA (sistema + `/` + `/acceso`), tsc/eslint limpios, barrido de 27 rutas sin errores:
+  - Tipografía: Archivo variable (wdth) en cursiva expandida para títulos y números + Plex Mono para
+    rótulos y telemetría (reemplaza a SF Pro/Inter, como pide el prompt).
+  - globals.css: tokens --tinta, --elite, --luz-* (duotono); grano de plástico y luz cenital; tarjeta
+    `.etq` (etiqueta pegada); botones y pestañas con corte a 15°; semáforo de largada en los títulos
+    (PageHead); barra lateral con borde en ola y solapa que viaja (motion layoutId); barrido de cuadros
+    en cada acción que sale bien (Toasts); clase `.claro` para etiquetas claras en pantallas oscuras.
+  - Componentes en src/components/marca2/: Ola, PanelFoto (duotono con filtro SVG), Etiqueta,
+    Instrumentos (Odometro, Reloj, Liquido), Bidon3D (R3F). CajaCambios ahora hace el cambio animado.
+  - Inicio: etiqueta grande (foto de sala en duotono del color de su etapa | saludo), tablero de
+    instrumentos, podio P1-P3, salas con palanca animada.
+  - Acceso: bidón 3D (gira cada 4 s y cambia la etiqueta), asfalto en duotono, formulario como etiqueta,
+    salida con barrido de cuadros y ola (GSAP). En celular, foto del bidón en vez de 3D. La API de
+    acceso acepta JSON. En local no se puede entrar (no hay DEMO_PASSWORD): probar la salida online.
+  - Fotos y HDRI con licencia libre en public/marca/fotos y public/marca/hdri; créditos en
+    public/marca/fotos/CREDITOS.md; registro en src/lib/fotos.ts (generado con medida y blur).
+  - Librerías nuevas: motion, gsap, @gsap/react, @react-three/fiber, @react-three/drei.
+- Falta (orden del prompt): Club (socios, dispensa, socio) → Cultivo (cultivo, cosechas, calidad,
+  trazabilidad) → Gestión → Marca (growshop, fertilizantes, comparador) → Pantallas (vitrina, tv, lote).
+  Componentes pendientes: Carnet (tilt), Circuito (lote), BarridoCuadros grande y Semaforo ya existen.
+- Aviso conocido: three avisa "THREE.Clock deprecado" desde @react-three/fiber (es de la librería).
+
 ## Rediseño "La etiqueta" (29/11/2026) — zonas 1 y 2 publicadas el 30/11 (GitHub + Vercel)
 Pedido: que no parezca hecho con IA, más de la marca, cada sección con algo propio, sin degradés.
 Dirección: el bidón Race. Fondo claro (blanco hueso), barra lateral verde etiqueta, títulos y números

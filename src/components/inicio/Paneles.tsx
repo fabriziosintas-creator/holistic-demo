@@ -5,10 +5,13 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Bandera, CajaCambios, NOMBRE_MARCHA, marchaDeSala } from "@/components/carrera";
 import { Icono } from "@/components/Icono";
 import { GEN, enRango, vpd, type Dispositivo, type GeneticaId, type Sala } from "@/lib/data";
-import { HOY, fmt } from "@/lib/format";
+import { HOY, HOY_LARGO, fmt } from "@/lib/format";
 import { salaEnAlerta, useStore } from "@/lib/store";
 import s from "@/app/(panel)/inicio.module.css";
 import { AreaSpark, Contador } from "./anim";
+
+// "sábado 28 de noviembre de 2026" → "sábado 28 de noviembre"
+const HOY_CORTO = HOY_LARGO.replace(/ de \d{4}$/, "");
 
 /* ---------- Saludo con reloj ---------- */
 export function Saludo({ nombre }: { nombre: string }) {
@@ -23,44 +26,44 @@ export function Saludo({ nombre }: { nombre: string }) {
   const hora = ahora ? ahora.toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }) : "--:--:--";
   return (
     <>
-      <span className={s.etqMeta}>
-        <span className={s.reloj}><Icono nombre="reloj" size={13} /> {hora}</span>
-        <span className={s.sello}>Datos de ejemplo</span>
+      <span className={s.meta}>
+        <span className="rotulo">{HOY_CORTO} · <span className={s.reloj}>{hora}</span></span>
+        <span className="demo-flag" style={{ margin: 0 }}>Datos de ejemplo</span>
       </span>
-      <h1 className={s.saludo}>{saludo}, {nombre}</h1>
+      <h1 className={`titulo-largada ${s.saludo}`}>{saludo}, {nombre}</h1>
     </>
   );
 }
 
-/* ---------- Clasificación de genéticas, como una tabla de posiciones ---------- */
-export function Clasificacion({ data }: { data: { id: GeneticaId; label: string; value: number; color: string }[] }) {
-  const [listo, setListo] = useState(false);
-  useEffect(() => {
-    const r = requestAnimationFrame(() => setListo(true));
-    return () => cancelAnimationFrame(r);
-  }, []);
+/* ---------- Podio de genéticas: los tres primeros en escalones, el resto abajo ---------- */
+const ESCALON: Record<number, { orden: number; alto: number }> = { 0: { orden: 2, alto: 96 }, 1: { orden: 1, alto: 70 }, 2: { orden: 3, alto: 52 } };
+
+export function Podio({ data }: { data: { id: GeneticaId; label: string; value: number; color: string }[] }) {
   const tot = data.reduce((a, d) => a + d.value, 0) || 1;
   const orden = [...data].sort((a, b) => b.value - a.value);
   const lider = orden[0]?.value || 1;
   return (
-    <ol className={s.posiciones}>
-      {orden.map((d, i) => (
-        <li key={d.id} className={s.pos} style={{ "--c": d.color, animationDelay: `${i * 60}ms` } as CSSProperties}>
-          <span className={`numero ${s.posN}`}>P{i + 1}</span>
-          <span className={s.posCuerpo}>
-            <span className={s.posFila}>
-              <b>{d.label}</b>
-              <span className="mono">{fmt(d.value)} g</span>
-            </span>
-            <span className={s.posBarra}><i style={{ width: listo ? `${Math.round((d.value / lider) * 1000) / 10}%` : 0 }} /></span>
-            <span className={s.posDato}>
-              <span>{Math.round((d.value / tot) * 100)}% del total</span>
-              <span>{i === 0 ? "Lidera" : `a ${fmt(lider - d.value)} g`}</span>
-            </span>
-          </span>
-        </li>
-      ))}
-    </ol>
+    <div className={s.podio}>
+      <ol className={s.escalones}>
+        {orden.slice(0, 3).map((d, i) => (
+          <li key={d.id} className={`${s.escalon} ${i === 0 ? s.escalonP1 : ""}`} style={{ order: ESCALON[i].orden, "--c": d.color, "--alto": `${ESCALON[i].alto}px`, animationDelay: `${120 + i * 110}ms` } as CSSProperties}>
+            <span className={s.escalonNombre}><i />{d.label}</span>
+            <span className={`mono ${s.escalonG}`}>{fmt(d.value)} g · {Math.round((d.value / tot) * 100)} %</span>
+            <span className={s.escalonBloque}><span className="numero">P{i + 1}</span></span>
+          </li>
+        ))}
+      </ol>
+      <ol className={s.resto} start={4}>
+        {orden.slice(3).map((d, i) => (
+          <li key={d.id} style={{ "--c": d.color } as CSSProperties}>
+            <span className={`numero ${s.restoN}`}>P{i + 4}</span>
+            <span className={s.restoNombre}><i />{d.label}</span>
+            <span className="mono">{fmt(d.value)} g</span>
+            <span className={`mono ${s.restoGap}`}>a {fmt(lider - d.value)} g</span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -177,7 +180,7 @@ export function Informe({ partes }: { partes: { t: string; d: string }[] }) {
     return { t: p.t.slice(0, local), d: p.d.slice(0, Math.max(0, local - p.t.length - 1)), completo: local >= largos[i] };
   });
   return (
-    <section className={`${s.panel} ${s.informePanel}`}>
+    <section className={`etq ${s.panel} ${s.informePanel}`}>
       <div className={s.panelHead}>
         <h2>Informe semanal</h2>
         <span className={s.ia}><Icono nombre="asistente" size={13} /> Lo escribe el asistente</span>

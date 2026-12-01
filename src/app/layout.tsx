@@ -1,15 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter } from "next/font/google";
+import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Movimiento } from "@/components/Movimiento";
 import { Toasts } from "@/components/Shell";
 import { StoreProvider } from "@/lib/store";
 import "./globals.css";
 
-// Tipografía de Apple (SF Pro) vía fuente del sistema. SF Pro no se puede incrustar
-// en la web por licencia: en Mac y iPhone se ve SF Pro real; en Windows y Android,
-// Inter, que es la alternativa libre más parecida.
-// Cursiva pesada (800-900) para títulos y números grandes: la voz del logo y de "RACE".
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800", "900"], style: ["normal", "italic"], variable: "--font-inter" });
-const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
+// Voz de la marca: Archivo variable con el eje de ancho (wdth 62-125), como el
+// HOLISTIC y el RACE del bidón. Una carga para texto y otra en cursiva para
+// títulos y números grandes. Telemetría (sensores, lotes, gramos) en Plex Mono.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
+const archivoCursiva = Archivo({ subsets: ["latin"], axes: ["wdth"], style: "italic", variable: "--font-archivo-it", display: "swap" });
+const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-mono" });
 
 export const metadata: Metadata = {
   title: "Holistic Club · Sistema integral",
@@ -26,11 +27,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es-AR" className={`${inter.variable} ${plexMono.variable}`}>
+    <html lang="es-AR" className={`${archivo.variable} ${archivoCursiva.variable} ${plexMono.variable}`}>
       <body>
         <StoreProvider>
-          {children}
-          <Toasts />
+          <Movimiento>
+            {children}
+            <Toasts />
+          </Movimiento>
         </StoreProvider>
       </body>
     </html>

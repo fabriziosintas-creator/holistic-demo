@@ -1,0 +1,22 @@
+/* Instrumentos del tablero (odómetro, reloj, líquido). */
+
+/* Odómetro: cada dígito es una tira 0-9 que rueda. Cifras parejas. */
+.odo { display: inline-flex; align-items: flex-start; line-height: 1; font-variant-numeric: tabular-nums; }
+.odoCol { display: block; height: 1em; overflow-x: visible; overflow-y: clip; }
+.odoTira { display: flex; flex-direction: column; transition: transform 1.15s var(--curva); }
+.odoTira span, .odoSep { display: block; height: 1em; }
+.odoSep { padding: 0 .01em; }
+.odoSuf { display: block; height: 1em; margin-left: .12em; font-size: .5em; line-height: 2.05; letter-spacing: 0; }
+
+/* Reloj de aguja */
+.reloj { display: block; width: 100%; max-width: 132px; height: auto; overflow: visible; }
+
+/* Líquido */
+.liq { display: flex; align-items: stretch; gap: 6px; width: 100%; }
+.liqVaso {
+  position: relative; flex: 1; overflow: hidden; border: 1.5px solid var(--line-2); border-radius: 3px 3px 7px 7px;
+  background: var(--panel-2);
+}
+.liqNivel { position: absolute; left: 0; right: 0; bottom: 0; transition: height 1.3s var(--curva); }
+.liqOla { position: absolute; left: 0; top: -5px; width: 200%; height: 6px; animation: oleaje 5s linear infinite; }
+@keyframes oleaje { to { transform: translateX(-50%); } }

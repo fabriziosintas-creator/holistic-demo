@@ -3,6 +3,7 @@
 // Piezas del universo de carreras de la marca (bidón Línea Race):
 // banderas para los estados y la caja de cambios "PART 1-4" para las etapas.
 
+import { motion } from "motion/react";
 import { useId } from "react";
 import type { Sala } from "@/lib/data";
 
@@ -89,12 +90,19 @@ export function CajaCambios({ marcha, size = 56, className }: { marcha: Marcha; 
           {m}
         </text>
       ))}
-      <g style={{ transform: `translate(${x}px, ${y}px)`, transition: "transform .5s cubic-bezier(.3, 1.4, .5, 1)" }}>
+      {/* Cambio de marcha: sale de punto muerto, recorre la H y entra con un "clac" (rebote corto).
+          key = marcha: cada cambio vuelve a hacer el recorrido. */}
+      <motion.g
+        key={marcha}
+        initial={{ x: POS[0][0], y: POS[0][1] }}
+        animate={{ x: [POS[0][0], x, x], y: [POS[0][1], POS[0][1], y] }}
+        transition={{ duration: 0.62, times: [0, 0.42, 1], ease: ["easeInOut", [0.3, 1.7, 0.5, 1]], delay: 0.25 }}
+      >
         <circle r="7.5" fill={marcha === 0 ? "var(--panel)" : "var(--verde)"} stroke={marcha === 0 ? "var(--muted)" : "var(--etiqueta)"} strokeWidth="1.2" />
         <text y="3.4" textAnchor="middle" fontSize="9.5" fontWeight="900" fontStyle="italic" fill={marcha === 0 ? "var(--fg)" : "#fff"}>
           {marcha === 0 ? "N" : marcha}
         </text>
-      </g>
+      </motion.g>
     </svg>
   );
 }

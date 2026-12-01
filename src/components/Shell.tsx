@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -82,6 +83,8 @@ export function Shell({ children }: { children: ReactNode }) {
                       const estilo = { "--i": orden[it.href] } as CSSProperties;
                       const cuerpo = (
                         <>
+                          {/* La solapa activa viaja de un item al otro (layoutId) */}
+                          {!it.externa && activo(it.href) && <motion.span layoutId="nav-activo" className="nav-activo" transition={{ type: "spring", stiffness: 520, damping: 42 }} />}
                           <span className="nav-ico"><Icono nombre={it.icono} size={17} /></span>
                           <span className="nav-label">{it.label}</span>
                           {b && <span className={`nav-badge ${b.tone} ${b.pulse ? "pulse" : ""}`} title={b.title}>{b.n}</span>}
@@ -123,7 +126,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <div className="main-wrap">
         <div className="topbar">
           <button type="button" className="menu-btn" onClick={() => setOpen(true)} aria-label="Abrir menú">☰ Menú</button>
-          <span className="top-fecha"><b>{FECHA[0].toUpperCase() + FECHA.slice(1)}</b></span>
+          <span className="top-fecha"><b>{FECHA}</b></span>
           <span className="spacer" />
           {enAlerta > 0 && (
             <Link href="/cultivo" className="top-bandera" title="Bandera amarilla: hay algo para atender">
@@ -147,13 +150,18 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Cada acción que sale bien cierra con la bandera a cuadros barriendo la
+ *  pantalla (400 ms) y un parte corto, como los de dirección de carrera. */
 export function Toasts() {
   const { toasts } = useStore();
   return (
-    <div className="toasts" role="status" aria-live="polite">
-      {toasts.map((t) => (
-        <div className="toast" key={t.id}>{t.msg}</div>
-      ))}
-    </div>
+    <>
+      {toasts.map((t) => <span key={`b-${t.id}`} className="barrido" aria-hidden="true" />)}
+      <div className="toasts" role="status" aria-live="polite">
+        {toasts.map((t) => (
+          <div className="toast" key={t.id}><small>Listo · {t.hora}</small>{t.msg}</div>
+        ))}
+      </div>
+    </>
   );
 }

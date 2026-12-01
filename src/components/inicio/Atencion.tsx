@@ -84,7 +84,7 @@ export function Atencion() {
   };
 
   return (
-    <section className={`${s.panel} ${s.atencion}`}>
+    <section className={`etq ${s.panel} ${s.atencion}`}>
       <div className={s.panelHead}>
         <h2>Necesita atención</h2>
         <span className={s.contadorAtencion}><span className="numero">{avisos.length}</span> {avisos.length === 1 ? "aviso" : "avisos"}</span>

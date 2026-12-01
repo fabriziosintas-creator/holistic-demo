@@ -15,11 +15,22 @@ export function PageHead({ fase, titulo, lead, children }: { fase: string; titul
       <div style={{ minWidth: 0, flex: "1 1 420px" }}>
         <span className="demo-flag">Datos de ejemplo</span>
         <div className="phase">{fase}</div>
-        <h1>{titulo}</h1>
+        {/* Arranque de largada: el título entra a 15° y se endereza; las luces pasan de rojo a verde */}
+        <h1 className="titulo-largada" key={titulo}>{titulo}</h1>
+        <Semaforo />
         {lead && <p className="lead">{lead}</p>}
       </div>
       {children && <div className="row" style={{ marginBottom: 20 }}>{children}</div>}
     </header>
+  );
+}
+
+/** Cinco luces de largada que se prenden en rojo y pasan a verde; después sale la línea. */
+export function Semaforo({ className }: { className?: string }) {
+  return (
+    <div className={`semaforo ${className ?? ""}`} aria-hidden="true">
+      <i /><i /><i /><i /><i /><b />
+    </div>
   );
 }
 
