@@ -1,5 +1,8 @@
 # Pendientes: prototipo Holistic (localhost)
 
+> **Para retomar, leé primero `../RETOMAR-HOLISTIC.md`** (resumen de todo al 01/12/2026: dónde está cada cosa,
+> cómo publicar, decisiones de diseño vigentes y pendientes). Este archivo es el historial detallado.
+
 Pedido (27/11/2026): "aplicá todo lo que está dentro del zip y dame el localhost del proyecto".
 Zip: `club canabico/Holistic-propuesta (1).zip` = propuesta + 160 ideas (16 nichos) + 45 ideas de fertilizantes.
 
