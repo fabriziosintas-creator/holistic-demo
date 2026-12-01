@@ -8,7 +8,6 @@ import { GEN, GENETICAS_DISPONIBLES, type GeneticaId, type Socio } from "@/lib/d
 import { CANDIDATAS, VOTACION_CIERRE, type EntradaDiario } from "@/lib/data/club";
 import { HOY, fechaCorta, fechaDiaMes } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { Cara } from "@/components/club2/Cara";
 import { idClub, setClub, useClub } from "./useClub";
 import css from "./club.module.css";
 
@@ -66,6 +65,7 @@ export function Votacion({ socio, mostrarSiempre }: { socio: Socio; mostrarSiemp
 
 /* ---------------- Diario de bienestar ---------------- */
 
+export const CARAS = ["😣", "🙁", "😐", "🙂", "😊"];
 
 export function DiarioForm({ socio, onGuardado }: { socio: Socio; onGuardado?: (e: EntradaDiario) => void }) {
   const st = useStore();
@@ -96,9 +96,8 @@ export function DiarioForm({ socio, onGuardado }: { socio: Socio; onGuardado?: (
       <div>
         <span className="small muted">¿Cómo te fue con tu objetivo ({socio.objetivo.toLowerCase()})?</span>
         <div className={css.caras}>
-          {/* Caras dibujadas (set propio), no emojis */}
-          {[1, 2, 3, 4, 5].map((v) => (
-            <button key={v} type="button" className={obj === v ? css.caraOn : ""} onClick={() => setObj(v)} aria-label={`${v} de 5`}><Cara valor={v} size={24} /></button>
+          {CARAS.map((c, i) => (
+            <button key={c} type="button" className={obj === i + 1 ? css.caraOn : ""} onClick={() => setObj(i + 1)} aria-label={`${i + 1} de 5`}>{c}</button>
           ))}
         </div>
       </div>

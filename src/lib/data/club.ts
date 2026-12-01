@@ -355,8 +355,8 @@ export const VOTACION_ANTERIOR = {
   total: 76,
   resultados: [
     { nombre: "Purple Punch", votos: 41, color: GEN.purple.color },
-    { nombre: "Lemon Haze", votos: 21, color: "#d6b21c" },
-    { nombre: "Mango Kush", votos: 14, color: "#d06a2a" },
+    { nombre: "Lemon Haze", votos: 21, color: "#e8e05e" },
+    { nombre: "Mango Kush", votos: 14, color: "#f2a35e" },
   ],
 };
 
@@ -372,10 +372,10 @@ export interface Candidata {
 
 export const VOTACION_CIERRE = "2026-12-15";
 export const CANDIDATAS: Candidata[] = [
-  { id: "lemon", nombre: "Lemon Haze", tipo: "Sativa", familia: "Cítrica", para: "Ánimo y foco de día", color: "#d6b21c", base: 18 },
-  { id: "wedding", nombre: "Wedding Cake", tipo: "Híbrida", familia: "Dulce", para: "Calma y descanso", color: "#c8447e", base: 22 },
-  { id: "mango", nombre: "Mango Kush", tipo: "Índica", familia: "Frutal", para: "Dolor y apetito", color: "#d06a2a", base: 13 },
-  { id: "cbd", nombre: "Una CBD 1:1", tipo: "Híbrida", familia: "Terrosa", para: "Dolor con poco efecto psicoactivo", color: "#217fae", base: 17 },
+  { id: "lemon", nombre: "Lemon Haze", tipo: "Sativa", familia: "Cítrica", para: "Ánimo y foco de día", color: "#e8e05e", base: 18 },
+  { id: "wedding", nombre: "Wedding Cake", tipo: "Híbrida", familia: "Dulce", para: "Calma y descanso", color: "#f28ab8", base: 22 },
+  { id: "mango", nombre: "Mango Kush", tipo: "Índica", familia: "Frutal", para: "Dolor y apetito", color: "#f2a35e", base: 13 },
+  { id: "cbd", nombre: "Una CBD 1:1", tipo: "Híbrida", familia: "Terrosa", para: "Dolor con poco efecto psicoactivo", color: "#5ec8e8", base: 17 },
 ];
 
 /* =========================================================================

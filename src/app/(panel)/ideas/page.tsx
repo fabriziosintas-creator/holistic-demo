@@ -1,25 +1,16 @@
 "use client";
 
-// Mapa de las 205 ideas. Arriba, la etiqueta con la parrilla completa (asfalto en
-// duotono cortado por la ola | la composición por etapa y los números); después
-// la grilla de largada (cada nicho en su casilla, cada idea un auto con el color
-// de su etapa), las dos clasificaciones y el explorador con todas las ideas.
-
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ETAPA_COLOR, IrAlModulo, nombreModulo, posicion, tinta } from "@/components/ideas/comun";
+import { PageHead } from "@/components/ui";
+import { ETAPA_COLOR, IrAlModulo, colorEtapa, cv, nombreModulo } from "@/components/ideas/comun";
 import { IdeaCard } from "@/components/ideas/IdeaCard";
 import { MapaIdeas } from "@/components/ideas/MapaIdeas";
 import { Ranking } from "@/components/ideas/Rankings";
 import s from "@/components/ideas/ideas.module.css";
-import { Odometro } from "@/components/marca2/Instrumentos";
-import { Ola } from "@/components/marca2/Ola";
-import { PanelFoto } from "@/components/marca2/PanelFoto";
-import { PageHead } from "@/components/ui";
 import {
   ETAPAS_IDEA, IDEAS, NICHOS_IDEAS, NIVEL_COLOR, RANKING_TOP15, RANKING_TOP30, nombreNicho,
   type EtapaIdea, type Idea, type NichoIdeaId, type NivelRanking,
 } from "@/lib/data/ideas";
-import { FOTOS } from "@/lib/fotos";
 
 type FiltroNivel = "todos" | NivelRanking | "estrella" | "sin";
 type FiltroDoc = "todos" | "160" | "fertilizantes";
@@ -39,16 +30,6 @@ const EN_RANKING = IDEAS.filter((i) => i.ranking);
 const DESTACADAS = IDEAS.filter((i) => i.estrella || i.ranking).length;
 const RUTAS = new Set(IDEAS.map((i) => i.ruta));
 
-/** Cómo se reparte cada documento entre las etapas del roadmap (los colores de la grilla). */
-const COMPOSICION = [
-  { id: "club", total: DEL_CLUB, texto: "del club en 16 nichos", ideas: IDEAS.filter((i) => !i.nicho.startsWith("fert")) },
-  { id: "fert", total: DE_FERT, texto: "de fertilizantes en 3 áreas", ideas: IDEAS.filter((i) => i.nicho.startsWith("fert")) },
-].map((g) => ({
-  ...g,
-  tramos: ETAPAS_IDEA.map((e) => ({ id: String(e.id), nombre: e.nombre, n: g.ideas.filter((i) => i.etapa === e.id).length })).filter((t) => t.n > 0),
-}));
-const COMPOSICION_TXT = COMPOSICION.map((g) => `${g.total} ${g.texto}: ${g.tramos.map((t) => `${t.n} en ${t.nombre}`).join(", ")}`).join(". ");
-
 export default function IdeasPage() {
   const [q, setQ] = useState("");
   const [nicho, setNicho] = useState<NichoIdeaId | "todos">("todos");
@@ -56,7 +37,7 @@ export default function IdeasPage() {
   const [nivel, setNivel] = useState<FiltroNivel>("todos");
   const [etapa, setEtapa] = useState<EtapaIdea | "todas">("todas");
   const [foco, setFoco] = useState<string | null>(null);
-  const explorador = useRef<HTMLElement>(null);
+  const explorador = useRef<HTMLDivElement>(null);
 
   const filtradas = useMemo(() => {
     const nq = norm(q.trim());
@@ -76,7 +57,7 @@ export default function IdeasPage() {
   const grupos = NICHOS_IDEAS.map((n) => ({ n, ideas: filtradas.filter((i) => i.nicho === n.id) })).filter((g) => g.ideas.length > 0);
   const hayFiltros = q !== "" || nicho !== "todos" || doc !== "todos" || nivel !== "todos" || etapa !== "todas";
 
-  // Al elegir una idea en la grilla: se centra su ficha y se resalta un momento
+  // Al elegir una idea en el mapa: se centra su tarjeta y se resalta un momento
   useEffect(() => {
     if (!foco) return;
     const raf = requestAnimationFrame(() => document.getElementById(`idea-${foco}`)?.scrollIntoView({ behavior: "smooth", block: "center" }));
@@ -118,86 +99,88 @@ export default function IdeasPage() {
     }
   };
 
+  const porEtapa = ETAPAS_IDEA.map((e) => ({ ...e, n: IDEAS.filter((i) => i.etapa === e.id).length }));
+  const maxEtapa = Math.max(...porEtapa.map((e) => e.n));
+
   return (
-    <div className={s.pagina}>
+    <>
       <PageHead
         fase="Mapa de ideas · 160 + 45"
         titulo="Las 205 ideas, aplicadas"
         lead="Todas las ideas de los dos documentos tienen su lugar en el prototipo. Buscá cualquiera, mirá en qué etapa entraría en el sistema real y abrí el módulo donde funciona."
       />
 
-      {/* ---------- La etiqueta: asfalto en duotono | composición y números ---------- */}
-      <section className={`etq ${s.hero}`} aria-label="Las 205 ideas en números">
-        <PanelFoto foto={FOTOS.asfalto} linea="etiqueta" sizes="(max-width: 1060px) 100vw, 480px" enfoque="50% 65%" className={s.heroFoto}>
-          <span className={s.heroVelo} aria-hidden="true" />
-          <span className={`rotulo ${s.heroRot}`}>Parrilla completa · 160 + 45</span>
-          <span className={s.heroNum}>
-            <Odometro valor={TOTAL} className={`numero ${s.heroOdo}`} />
-            <small>ideas</small>
-          </span>
-          <Ola className={s.heroOla} color="var(--panel)" />
-          <Ola className={s.heroOlaH} sentido="horizontal" color="var(--panel)" />
-        </PanelFoto>
-
-        <div className={s.heroDatos}>
-          <div className={s.heroTop}>
-            <span className="rotulo">Dos documentos, una sola grilla</span>
+      <div className={s.hero}>
+        <div className="card">
+          <div className="row between" style={{ alignItems: "flex-end" }}>
+            <div className={s.bigNum}>
+              {TOTAL}
+              <small>ideas</small>
+            </div>
             <span className="pill ok">{RUTAS.size} pantallas del prototipo</span>
           </div>
-
-          <div className={s.split} role="img" aria-label={COMPOSICION_TXT}>
-            {COMPOSICION.map((g) => (
-              <div key={g.id} className={s.splitGrupo} style={{ flexGrow: g.total }}>
-                <span className={s.splitBarra} aria-hidden="true">
-                  {g.tramos.map((t) => (
-                    <i key={t.id} style={{ flexGrow: t.n, background: ETAPA_COLOR[t.id] }} title={`${t.nombre}: ${t.n}`} />
-                  ))}
-                </span>
-                <span className={s.splitTxt} aria-hidden="true"><b>{g.total}</b> {g.texto}</span>
-              </div>
-            ))}
+          <div className={`${s.splitBar} mt`} aria-hidden>
+            <span style={{ width: `${(DEL_CLUB / TOTAL) * 100}%`, background: "var(--verde)" }} />
+            <span style={{ width: `${(DE_FERT / TOTAL) * 100}%`, background: "var(--celeste)" }} />
           </div>
-
-          <div className={s.kpis}>
-            <div className={s.kpi}>
-              <span className="rotulo">Con ★</span>
-              <span className={`numero ${s.kpiVal}`}><Odometro valor={ESTRELLAS.length} /><span className="star">★</span></span>
+          <div className="legend mt" style={{ marginTop: 8 }}>
+            <span><i style={{ background: "var(--verde)" }} />{DEL_CLUB} del club en 16 nichos</span>
+            <span><i style={{ background: "var(--celeste)" }} />{DE_FERT} de fertilizantes en 3 áreas</span>
+          </div>
+          <div className={`${s.kpis} mt`}>
+            <div>
+              <b className="star">{ESTRELLAS.length} ★</b>
               <span>marcadas en los documentos ({ESTRELLAS.filter((i) => !i.nicho.startsWith("fert")).length} + {ESTRELLAS.filter((i) => i.nicho.startsWith("fert")).length})</span>
             </div>
-            <div className={s.kpi}>
-              <span className="rotulo">En ranking</span>
-              <span className={`numero ${s.kpiVal}`}><Odometro valor={EN_RANKING.length} /></span>
+            <div>
+              <b>{EN_RANKING.length}</b>
               <span>en los rankings: top {RANKING_TOP30.length} y top {RANKING_TOP15.length}</span>
             </div>
-            <div className={s.kpi}>
-              <span className="rotulo">Interactivas</span>
-              <span className={`numero ${s.kpiVal}`}><Odometro valor={DESTACADAS} /></span>
+            <div>
+              <b>{DESTACADAS}</b>
               <span>funcionan de verdad, con datos y acciones</span>
             </div>
           </div>
-
-          <p className="note" style={{ marginBottom: 0 }}>
+          <p className="note mt" style={{ marginBottom: 0 }}>
             Las {DESTACADAS} destacadas (★ y ranking) son interactivas. Las otras {TOTAL - DESTACADAS} aparecen en su módulo como tarjeta &quot;así funcionaría&quot; con un dato de ejemplo. Cada bloque lleva la etiqueta de la idea de la que sale.
           </p>
         </div>
-      </section>
 
-      {/* ---------- Grilla de largada ---------- */}
-      <MapaIdeas sel={nicho} etapa={etapa} foco={foco} onNicho={elegirNicho} onIdea={elegirIdea} onEtapa={elegirEtapa} />
+        <div className="card">
+          <div className="card-head">
+            <h2>Dónde entra en el roadmap</h2>
+            <span className="small muted">Tocá una etapa para filtrar</span>
+          </div>
+          <div className={s.etapas}>
+            {porEtapa.map((e) => (
+              <button key={String(e.id)} type="button" className={`${s.etapa} ${etapa === e.id ? s.on : ""}`} style={cv(colorEtapa(e.id))} onClick={() => elegirEtapa(e.id)} aria-pressed={etapa === e.id}>
+                <span className={s.lab}>
+                  {e.nombre}
+                  <small>{e.id === "marca" ? "Fertilizantes" : e.detalle}</small>
+                </span>
+                <span className={s.track}><i style={{ width: `${(e.n / maxEtapa) * 100}%` }} /></span>
+                <span className={s.cnt}>{e.n}</span>
+              </button>
+            ))}
+          </div>
+          <p className="note mt" style={{ marginBottom: 0 }}>
+            Etapas del sistema real en unos seis meses: primero socios y dispensas, después cultivo y stock, clima y riego, y por último IA y growshop. Las de fertilizantes se suman como línea propia de la marca.
+          </p>
+        </div>
+      </div>
 
-      {/* ---------- Clasificaciones ---------- */}
-      <div className={s.clasificaciones}>
+      <div className="mt">
+        <MapaIdeas sel={nicho} onNicho={elegirNicho} onIdea={elegirIdea} />
+      </div>
+
+      <div className="stack mt">
         <Ranking titulo="Ranking: las 30 mejores de las 160" criterio="Impacto para el club, efecto sorpresa en la reunión y facilidad para construirlas" ideas={RANKING_TOP30} />
         <Ranking titulo="Ranking: las 15 mejores de fertilizantes" criterio="Impacto en ventas, costo y velocidad para ponerlas en marcha" ideas={RANKING_TOP15} />
       </div>
 
-      {/* ---------- Explorador ---------- */}
-      <section ref={explorador} className={`etq ${s.explorador}`} aria-labelledby="explorador-titulo">
-        <div className={s.explHead}>
-          <div>
-            <span className="rotulo">Explorador · {TOTAL} ideas</span>
-            <h2 id="explorador-titulo">Todas las ideas</h2>
-          </div>
+      <div ref={explorador} className="card mt2" style={{ scrollMarginTop: 70 }}>
+        <div className="card-head">
+          <h2>Todas las ideas</h2>
           <span className="small muted">Nombre y descripción tal cual los documentos</span>
         </div>
 
@@ -262,7 +245,7 @@ export default function IdeasPage() {
           return (
             <section key={n.id} id={`nicho-${n.id}`} className={s.grupo}>
               <div className={s.grupoHead}>
-                <span className={`numero ${s.grupoPos}`} aria-hidden="true">{posicion(n)}</span>
+                <span className={s.num}>{n.documento === "160" ? `${n.numero}.` : `F${n.numero}.`}</span>
                 <h2>{nombreNicho(n.id)}</h2>
                 <span className="pill">{ideas.length} {ideas.length === 1 ? "idea" : "ideas"}</span>
                 <span className={s.go}>
@@ -282,18 +265,18 @@ export default function IdeasPage() {
             </section>
           );
         })}
-      </section>
+      </div>
 
-      <p className="note">
+      <p className="note mt">
         Fuentes: &quot;Holistic: 160 ideas para el sistema soñado&quot; y &quot;Holistic fertilizantes: ideas para vender más&quot; (27/11/2026). Colores del ranking como en los documentos:
-        <span style={{ color: tinta(NIVEL_COLOR.Excelente), fontWeight: 600 }}> verde excelente</span>,
-        <span style={{ color: tinta(NIVEL_COLOR["Muy buena"]), fontWeight: 600 }}> amarillo muy buena</span> y
-        <span style={{ color: tinta(NIVEL_COLOR.Buena), fontWeight: 600 }}> naranja buena</span>. Colores de etapa:
+        <span style={{ color: NIVEL_COLOR.Excelente }}> verde excelente</span>,
+        <span style={{ color: NIVEL_COLOR["Muy buena"] }}> amarillo muy buena</span> y
+        <span style={{ color: NIVEL_COLOR.Buena }}> naranja buena</span>. Colores de etapa:
         {Object.entries(ETAPA_COLOR).map(([k, c]) => (
-          <span key={k} style={{ color: tinta(c), fontWeight: 600 }}> {k === "marca" ? "Marca Holistic" : `Etapa ${k}`}</span>
+          <span key={k} style={{ color: c }}> {k === "marca" ? "Marca Holistic" : `Etapa ${k}`}</span>
         ))}
         .
       </p>
-    </div>
+    </>
   );
 }

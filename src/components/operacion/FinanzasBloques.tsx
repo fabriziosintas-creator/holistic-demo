@@ -1,20 +1,10 @@
 "use client";
 
-// Bloques de Finanzas, "un libro de caja con sellos" (no un tablero):
-// el marcador del mes (resultado en odómetro sobre la mitad oscura de la
-// etiqueta, cortada por la ola), el libro de caja de seis meses con columnas
-// mono y barras inclinadas a 15° (la H del isotipo), gastos por categoría,
-// costo real por gramo, cuotas con débito automático, gastos con una foto,
-// conciliación (lo que cruza se sella), presupuesto por sala, simulador de
-// cuota, tablero de la comisión, balance para el contador, fondo de reserva
-// (se llena como el bidón) y aportes voluntarios.
+// Bloques de Finanzas: costo real por gramo, cuotas con débito automático,
+// gastos con una foto, conciliación, presupuesto por sala, simulador de cuota,
+// tablero de la comisión, balance para el contador, fondo de reserva y aportes.
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Bandera } from "@/components/carrera";
-import { SelloMini } from "@/components/gestion/cumplimiento/Sello";
-import { BarraLiquida, Odometro } from "@/components/marca2/Instrumentos";
-import { Ola } from "@/components/marca2/Ola";
-import { IdeaTag, Tabs } from "@/components/ui";
+import { useEffect, useRef, useState } from "react";
 import { CUOTA_MENSUAL, FINANZAS_MESES, GEN, totalGastos, type Socio } from "@/lib/data";
 import {
   COLOR_CATEGORIA, FONDO_RESERVA, GASTOS_RECIENTES, MES_ACTUAL, MES_ANTERIOR, MOVIMIENTOS, PRESUPUESTO_SALAS,
@@ -22,7 +12,8 @@ import {
 } from "@/lib/data/operacion";
 import { HOY, fechaDiaMes, fmt, horaAhora, money } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import f from "./finanzas.module.css";
+import { Bar, IdeaTag } from "@/components/ui";
+import s from "./operacion.module.css";
 
 export const CATEGORIAS_LOCALES = [...Object.keys(COLOR_CATEGORIA), "Gastos bancarios"];
 export const colorCategoria = (c: string) => COLOR_CATEGORIA[c] ?? "#5e6661";
@@ -30,249 +21,10 @@ export const colorCategoria = (c: string) => COLOR_CATEGORIA[c] ?? "#5e6661";
 const deudaDe = (x: Socio) => (x.cuota === "Debe 2 meses" ? 2 : x.cuota === "Debe 1 mes" ? 1 : 0) * CUOTA_MENSUAL;
 export const deudaTotal = (socios: Socio[]) => socios.reduce((a, x) => a + deudaDe(x), 0);
 
-/** Porcentaje redondeado a un decimal (los decimales largos en style rompen la hidratación). */
-const ancho = (v: number, max: number) => `${Math.round(Math.max(0, Math.min(1, v / (max || 1))) * 1000) / 10}%`;
-
 function Delta({ actual, anterior, invertir }: { actual: number; anterior: number; invertir?: boolean }) {
-  const d = anterior ? ((actual - anterior) / Math.abs(anterior)) * 100 : 0;
+  const d = anterior ? ((actual - anterior) / anterior) * 100 : 0;
   const bueno = invertir ? d <= 0 : d >= 0;
-  return <span className={f.delta} style={{ color: Math.abs(d) < 0.05 ? "var(--muted)" : bueno ? "var(--ok)" : "var(--crit)" }}>{d >= 0 ? "▲" : "▼"} {fmt(Math.abs(d), 1)}%</span>;
-}
-
-/** Signo de pesos chico, arriba, al lado de un número de odómetro. */
-function Pesos({ valor, className }: { valor: number; className?: string }) {
-  return (
-    <span className={`numero ${f.pesos} ${className ?? ""}`}>
-      <span className={f.signo} aria-hidden="true">$</span>
-      <Odometro valor={valor} />
-    </span>
-  );
-}
-
-/** Barra inclinada a 15° (la H): pista y nivel en paralelogramo. Opcional: el tope (presupuesto) y una marca (proyección). */
-function BarraInclinada({ valor, max, color, tope, marca, marcaColor = "var(--fg)", titulo }: { valor: number; max: number; color: string; tope?: number; marca?: number; marcaColor?: string; titulo: string }) {
-  return (
-    <span className={f.bInc} role="img" aria-label={titulo}>
-      <span className={f.bIncPista} />
-      <span className={f.bIncNivel} style={{ width: ancho(valor, max), background: color }} />
-      {tope != null && <span className={f.bIncTope} style={{ left: ancho(tope, max) }} />}
-      {marca != null && <span className={f.bIncMarca} style={{ left: ancho(marca, max), background: marcaColor }} />}
-    </span>
-  );
-}
-
-/* ---------- Marcador del mes ---------- */
-export function MarcadorMes({ gastosExtra }: { gastosExtra: number }) {
-  const { socios } = useStore();
-  const ingNov = MES_ACTUAL.cuotas + MES_ACTUAL.aportes;
-  const ingOct = MES_ANTERIOR.cuotas + MES_ANTERIOR.aportes;
-  const gasNov = totalGastos(MES_ACTUAL) + gastosExtra;
-  const gasOct = totalGastos(MES_ANTERIOR);
-  const res = ingNov - gasNov;
-  const resOct = ingOct - gasOct;
-  const deudores = socios.filter((x) => x.cuota !== "Al día");
-  const ultimo = FINANZAS_MESES.length - 1;
-  // Cada mes es una vuelta: el resultado de junio a noviembre, el último en la luz de la línea.
-  const vueltas = FINANZAS_MESES.map((m, i) => ({ mes: m.mes, v: m.cuotas + m.aportes - totalGastos(m) - (i === ultimo ? gastosExtra : 0) }));
-  const maxV = Math.max(...vueltas.map((x) => Math.abs(x.v)), 1);
-  const dRes = resOct ? ((res - resOct) / Math.abs(resOct)) * 100 : 0;
-
-  return (
-    <section className={f.marcador} aria-label="Marcador de noviembre">
-      <div className={f.marcadorNegro}>
-        <span className={`rotulo ${f.marcadorRot}`}>Resultado de noviembre · marcador al {fechaDiaMes(HOY)}</span>
-        <Pesos valor={res} className={`${f.marcadorNum} ${res < 0 ? f.negativo : ""}`} />
-        <span className={f.marcadorDelta}>{dRes >= 0 ? "▲" : "▼"} {fmt(Math.abs(dRes), 1)}% vs. octubre</span>
-        <span className={f.vueltas} role="img" aria-label={`Resultado de cada mes: ${vueltas.map((x) => `${x.mes} ${money(x.v)}`).join(", ")}`}>
-          {vueltas.map((x, i) => (
-            <span key={x.mes} className={f.vuelta} aria-hidden="true">
-              <i
-                className={`${i === ultimo ? f.vueltaActual : ""} ${x.v < 0 ? f.vueltaNegativa : ""}`}
-                style={{ height: Math.max(4, Math.round((Math.abs(x.v) / maxV) * 30)), animationDelay: `${250 + i * 60}ms` }}
-              />
-              <small>{x.mes.slice(0, 3)}</small>
-            </span>
-          ))}
-        </span>
-        <Ola className={f.ola} color="var(--panel)" />
-        <Ola className={f.olaH} sentido="horizontal" color="var(--panel)" />
-      </div>
-
-      <div className={f.marcadorCuenta}>
-        <div className={f.cuentaCab} aria-hidden="true"><span>Noviembre</span><span>$</span><span>vs. oct.</span></div>
-        <dl className={f.cuenta}>
-          <div className={f.cuentaFila}><dt>Cuotas sociales</dt><dd>{fmt(MES_ACTUAL.cuotas)}</dd><dd><Delta actual={MES_ACTUAL.cuotas} anterior={MES_ANTERIOR.cuotas} /></dd></div>
-          <div className={f.cuentaFila}><dt>Aportes de los socios por retiros</dt><dd>{fmt(MES_ACTUAL.aportes)}</dd><dd><Delta actual={MES_ACTUAL.aportes} anterior={MES_ANTERIOR.aportes} /></dd></div>
-          <div className={`${f.cuentaFila} ${f.subtotal}`}><dt>Ingresos</dt><dd>{fmt(ingNov)}</dd><dd><Delta actual={ingNov} anterior={ingOct} /></dd></div>
-          <div className={f.cuentaFila}>
-            <dt>Gastos{gastosExtra > 0 && <small>incluye {money(gastosExtra)} cargados hoy</small>}</dt>
-            <dd>−{fmt(gasNov)}</dd>
-            <dd><Delta actual={gasNov} anterior={gasOct} invertir /></dd>
-          </div>
-          <div className={`${f.cuentaFila} ${f.total}`}><dt>Resultado</dt><dd>{fmt(res)}</dd><dd><Delta actual={res} anterior={resOct} /></dd></div>
-        </dl>
-        <div className={f.pendientes}>
-          <Bandera tipo={deudores.length ? "amarilla" : "verde"} size={16} />
-          <span><b>{deudores.length === 1 ? "1 cuota pendiente" : `${deudores.length} cuotas pendientes`}</b> · {money(deudaTotal(socios))} a cobrar</span>
-          <a href="#cuotas" className={f.irA}>Ver cuotas →</a>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Libro de caja de seis meses ---------- */
-type Serie = "entrasale" | "resultado" | "costo";
-const SERIES: { id: Serie; label: string }[] = [
-  { id: "entrasale", label: "Entra y sale" },
-  { id: "resultado", label: "Resultado" },
-  { id: "costo", label: "Costo por gramo" },
-];
-// Tinta con significado: lo que entra en los verdes de la etiqueta, lo que sale en gris tinta.
-const C_CUOTAS = "var(--etiqueta)";
-const C_APORTES = "var(--verde)";
-const C_GASTOS = "var(--muted)";
-
-function Leyenda({ items }: { items: { label: string; color: string }[] }) {
-  return (
-    <span className={f.leyenda}>
-      {items.map((x) => <span key={x.label}><i style={{ background: x.color }} />{x.label}</span>)}
-    </span>
-  );
-}
-
-export function LibroCaja() {
-  const [serie, setSerie] = useState<Serie>("entrasale");
-  const filas = FINANZAS_MESES.map((m) => {
-    const ing = m.cuotas + m.aportes;
-    const gas = totalGastos(m);
-    return { mes: m.mes, cuotas: m.cuotas, aportes: m.aportes, ing, gas, res: ing - gas, cpg: gas / m.gramos };
-  });
-  const tot = FINANZAS_MESES.reduce((a, m) => ({ ing: a.ing + m.cuotas + m.aportes, gas: a.gas + totalGastos(m), gramos: a.gramos + m.gramos }), { ing: 0, gas: 0, gramos: 0 });
-  const maxIng = Math.max(...filas.map((x) => Math.max(x.ing, x.gas)));
-  const maxRes = Math.max(...filas.map((x) => x.res));
-  const maxCpg = Math.max(...filas.map((x) => x.cpg));
-  const ultimo = filas.length - 1;
-  const cpgOct = filas[ultimo - 1].cpg;
-  const cpgNov = filas[ultimo].cpg;
-
-  const leyenda = serie === "entrasale"
-    ? [{ label: "Cuotas", color: C_CUOTAS }, { label: "Aportes", color: C_APORTES }, { label: "Gastos", color: C_GASTOS }]
-    : serie === "resultado" ? [{ label: "Resultado", color: "var(--verde)" }] : [{ label: "Costo por gramo", color: "var(--fg)" }];
-
-  const barras = (x: (typeof filas)[number], i: number): ReactNode => {
-    const d = { "--d": `${i * 60}ms` } as CSSProperties;
-    if (serie === "entrasale") {
-      return (
-        <>
-          <span className={f.barra} style={{ ...d, width: ancho(x.ing, maxIng) }} title={`Ingresos: ${money(x.ing)} (cuotas ${money(x.cuotas)}, aportes ${money(x.aportes)})`}>
-            <i style={{ flex: `${x.cuotas} 0 0`, background: C_CUOTAS }} />
-            <i style={{ flex: `${x.aportes} 0 0`, background: C_APORTES }} />
-          </span>
-          <span className={f.barra} style={{ ...d, width: ancho(x.gas, maxIng) }} title={`Gastos: ${money(x.gas)}`}>
-            <i style={{ flex: "1 0 0", background: C_GASTOS }} />
-          </span>
-        </>
-      );
-    }
-    const v = serie === "resultado" ? x.res : x.cpg;
-    const max = serie === "resultado" ? maxRes : maxCpg;
-    return (
-      <span className={`${f.barra} ${f.barraSola}`} style={{ ...d, width: ancho(v, max) }} title={serie === "resultado" ? `Resultado: ${money(v)}` : `Costo por gramo: ${money(v)}`}>
-        <i style={{ flex: "1 0 0", background: serie === "resultado" ? "var(--verde)" : "var(--fg)" }} />
-      </span>
-    );
-  };
-
-  return (
-    <section className={`etq ${f.bloque}`}>
-      <div className="card-head">
-        <h2>Libro de caja</h2>
-        <span className="small muted">junio a noviembre · en pesos</span>
-      </div>
-      <Tabs tabs={SERIES} value={serie} onChange={setSerie} />
-      <div className={f.libro} role="table" aria-label="Libro de caja de junio a noviembre, en pesos">
-        <div role="rowgroup">
-          <div role="row" className={`${f.lFila} ${f.lCab}`}>
-            <span role="columnheader" className={f.lMes}>Mes</span>
-            <span className={f.lBarras} aria-hidden="true"><Leyenda items={leyenda} /></span>
-            <span role="columnheader" className={`${f.lNum} ${f.lIng}`}>Ingresos</span>
-            <span role="columnheader" className={`${f.lNum} ${f.lGas}`}>Gastos</span>
-            <span role="columnheader" className={`${f.lNum} ${f.lRes}`}>Resultado</span>
-            <span role="columnheader" className={`${f.lNum} ${f.lCpg}`}>$/g</span>
-          </div>
-        </div>
-        <div role="rowgroup" key={serie}>
-          {filas.map((x, i) => (
-            <div key={x.mes} role="row" className={`${f.lFila} ${i === ultimo ? f.lActual : ""}`}>
-              <span role="rowheader" className={f.lMes}>{x.mes}</span>
-              <span className={f.lBarras} aria-hidden="true">{barras(x, i)}</span>
-              <span role="cell" className={`${f.lNum} ${f.lIng}`}>{fmt(x.ing)}</span>
-              <span role="cell" className={`${f.lNum} ${f.lGas}`}>{fmt(x.gas)}</span>
-              <span role="cell" className={`${f.lNum} ${f.lRes} ok-text`}>{fmt(x.res)}</span>
-              <span role="cell" className={`${f.lNum} ${f.lCpg}`}>{fmt(x.cpg)}</span>
-            </div>
-          ))}
-        </div>
-        <div role="rowgroup">
-          <div role="row" className={`${f.lFila} ${f.lTotal}`}>
-            <span role="rowheader" className={f.lMes}>Semestre</span>
-            <span className={f.lBarras} aria-hidden="true" />
-            <span role="cell" className={`${f.lNum} ${f.lIng}`}>{fmt(tot.ing)}</span>
-            <span role="cell" className={`${f.lNum} ${f.lGas}`}>{fmt(tot.gas)}</span>
-            <span role="cell" className={`${f.lNum} ${f.lRes} ok-text`}>{fmt(tot.ing - tot.gas)}</span>
-            <span role="cell" className={`${f.lNum} ${f.lCpg}`}>{fmt(tot.gas / tot.gramos)}</span>
-          </div>
-        </div>
-      </div>
-      <p className="tiny muted" style={{ margin: "10px 0 0" }}>
-        {serie === "costo"
-          ? `El costo por gramo bajó de ${money(cpgOct)} en octubre a ${money(cpgNov)} en noviembre: se produjo más con casi los mismos gastos fijos.`
-          : serie === "resultado"
-            ? "El resultado sube mes a mes porque las cuotas y los aportes crecen más rápido que los gastos."
-            : "Ingresos = cuotas sociales + aportes de los socios por los retiros. Abajo de cada mes, los gastos totales."}
-      </p>
-    </section>
-  );
-}
-
-/* ---------- Gastos por categoría ---------- */
-export function GastosCategoria({ extras }: { extras: Gasto[] }) {
-  const porCategoria = extras.reduce<Record<string, number>>((acc, g) => ({ ...acc, [g.categoria]: (acc[g.categoria] ?? 0) + g.monto }), { ...MES_ACTUAL.gastos });
-  const filas = Object.entries(porCategoria).map(([label, value]) => ({ label, value, color: colorCategoria(label) })).sort((a, b) => b.value - a.value);
-  const total = filas.reduce((a, d) => a + d.value, 0);
-
-  return (
-    <section className={`card ${f.bloque}`}>
-      <div className="card-head">
-        <h2>Gastos por categoría</h2>
-        <span className="small muted">noviembre</span>
-      </div>
-      <span className="rotulo">Gastos de noviembre</span>
-      <Pesos valor={total} className={f.cifraNum} />
-      {/* Una sola tira cortada a 15°: cada tramo, una categoría */}
-      <div className={f.tira} role="img" aria-label={`Gastos de noviembre por categoría: ${filas.map((d) => `${d.label} ${Math.round((d.value / total) * 100)}%`).join(", ")}`}>
-        {filas.map((d, i) => (
-          <i key={d.label} title={`${d.label}: ${money(d.value)}`} style={{ flex: `${d.value} 0 0`, background: d.color, animationDelay: `${i * 50}ms` }} />
-        ))}
-      </div>
-      <div className="tablewrap">
-        <table className={f.libroTabla}>
-          <thead><tr><th>Categoría</th><th className={f.n}>$</th><th className={f.n}>%</th></tr></thead>
-          <tbody>
-            {filas.map((d) => (
-              <tr key={d.label}>
-                <td className={f.ajusta}><span className={f.muestra} style={{ background: d.color }} />{d.label}</td>
-                <td className={f.n}>{fmt(d.value)}</td>
-                <td className={f.n}>{Math.round((d.value / total) * 100)}%</td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot><tr><td>Total</td><td className={f.n}>{fmt(total)}</td><td className={f.n}>100%</td></tr></tfoot>
-        </table>
-      </div>
-    </section>
-  );
+  return <span className={s.delta} style={{ color: Math.abs(d) < 0.05 ? "var(--muted)" : bueno ? "var(--ok)" : "var(--crit)" }}>{d >= 0 ? "▲" : "▼"} {fmt(Math.abs(d), 1)}%</span>;
 }
 
 /* ---------- Costo real por gramo ---------- */
@@ -288,62 +40,60 @@ export function CostoPorGramo() {
   const [mesIdx, setMesIdx] = useState(FINANZAS_MESES.length - 1);
   const mes = FINANZAS_MESES[mesIdx];
   const c = costoPorGramo(mes);
-  const max = Math.max(...c.filas.map((x) => x.porGramo));
+  const max = Math.max(...c.filas.map((f) => f.porGramo));
   const orden = [...c.filas].sort((a, b) => b.porGramo - a.porGramo);
 
   return (
-    <section className={`etq ${f.bloque}`}>
+    <div className="card hl">
       <div className="card-head">
         <h2>Costo real por gramo</h2>
         <IdeaTag>Costo real por gramo</IdeaTag>
       </div>
-      <div className={f.cpgCab}>
-        <div style={{ minWidth: 0 }}>
-          <span className="rotulo">Promedio de {mes.mes.toLowerCase()}</span>
-          <div className={f.cpgLinea}>
-            <Pesos valor={Math.round(c.promedio)} className={f.cpgNum} />
-            <span className={f.cpgDet}>por gramo · {money(c.total)} de gastos y {fmt(mes.gramos)} g</span>
-          </div>
+      <div className="row between" style={{ alignItems: "flex-end", marginBottom: 12 }}>
+        <div>
+          <div className="tiny muted">Promedio de {mes.mes.toLowerCase()}</div>
+          <div className={s.bigNum}>{money(c.promedio)} <span className="small muted" style={{ fontFamily: "var(--f-body)", fontWeight: 400 }}>por gramo · {money(c.total)} de gastos y {fmt(mes.gramos)} g</span></div>
         </div>
-        <div className={f.meses} role="group" aria-label="Mes">
+        <div className="chips">
           {FINANZAS_MESES.map((m, i) => (
-            <button key={m.mes} type="button" className={f.mesBtn} aria-pressed={i === mesIdx} onClick={() => setMesIdx(i)}>{m.mes.slice(0, 3)}</button>
+            <button key={m.mes} type="button" className={`chip ${i === mesIdx ? "on" : ""}`} onClick={() => setMesIdx(i)}>{m.mes.slice(0, 3)}</button>
           ))}
         </div>
       </div>
 
       <div className="grid g2">
         <div className="stack" style={{ minWidth: 0 }}>
-          {orden.map((x, i) => (
-            <div key={x.gen}>
-              <div className="row between nowrap small" style={{ marginBottom: 5, alignItems: "flex-start" }}>
-                <span style={{ minWidth: 0 }}><span className={f.muestra} style={{ background: GEN[x.gen].color }} />{GEN[x.gen].nombre} <span className="muted tiny">· {x.plantas} plantas · {GEN[x.gen].semanasFlora} sem. de flora</span></span>
-                <b className="mono">{money(x.porGramo)}</b>
+          {orden.map((f) => (
+            <div key={f.gen}>
+              <div className="row between nowrap small" style={{ marginBottom: 4, alignItems: "flex-start" }}>
+                <span style={{ minWidth: 0 }}><span className="swatch" style={{ background: GEN[f.gen].color }} />{GEN[f.gen].nombre} <span className="muted tiny">· {f.plantas} plantas · {GEN[f.gen].semanasFlora} sem. de flora</span></span>
+                <b className="mono">{money(f.porGramo)}</b>
               </div>
-              <div key={mesIdx} className={f.partes} style={{ width: ancho(x.porGramo, max), animationDelay: `${i * 70}ms` }}>
+              <div className={s.stack3} style={{ width: `${(f.porGramo / max) * 100}%`, gap: 2, background: "transparent" }}>
                 {PARTES.map((p) => (
-                  <i key={p.k} title={`${p.label}: ${money(x[p.k] / x.gramos)} por gramo`} style={{ flex: `${x[p.k]} 0 0`, background: p.color }} />
+                  <i key={p.k} title={`${p.label}: ${money(f[p.k] / f.gramos)} por gramo`} style={{ flex: `${f[p.k]} 0 0`, background: p.color }} />
                 ))}
               </div>
             </div>
           ))}
-          <Leyenda items={PARTES.map((p) => ({ label: p.label, color: p.color }))} />
+          <div className="legend" style={{ marginTop: 4 }}>
+            {PARTES.map((p) => <span key={p.k}><i style={{ background: p.color }} />{p.label}</span>)}
+          </div>
         </div>
         <div style={{ minWidth: 0 }}>
           <div className="tablewrap">
-            <table className={f.libroTabla}>
-              <thead><tr><th>Genética</th><th className={f.n}>Gramos</th><th className={f.n}>Costo</th><th className={f.n}>Por gramo</th></tr></thead>
+            <table>
+              <thead><tr><th>Genética</th><th>Gramos</th><th>Costo</th><th>Por gramo</th></tr></thead>
               <tbody>
-                {orden.map((x) => (
-                  <tr key={x.gen}>
-                    <td><span className={f.muestra} style={{ background: GEN[x.gen].color }} />{GEN[x.gen].nombre}</td>
-                    <td className={f.n}>{fmt(x.gramos)} g</td>
-                    <td className={f.n}>{money(x.total)}</td>
-                    <td className={f.n}><b>{money(x.porGramo)}</b></td>
+                {orden.map((f) => (
+                  <tr key={f.gen}>
+                    <td><span className="swatch" style={{ background: GEN[f.gen].color }} />{GEN[f.gen].nombre}</td>
+                    <td className="mono">{fmt(f.gramos)} g</td>
+                    <td className="mono">{money(f.total)}</td>
+                    <td className="mono"><b>{money(f.porGramo)}</b></td>
                   </tr>
                 ))}
               </tbody>
-              <tfoot><tr><td>Promedio</td><td className={f.n}>{fmt(mes.gramos)} g</td><td className={f.n}>{money(c.total)}</td><td className={f.n}>{money(c.promedio)}</td></tr></tfoot>
             </table>
           </div>
           <p className="note" style={{ marginTop: 12 }}>
@@ -351,7 +101,7 @@ export function CostoPorGramo() {
           </p>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -378,28 +128,27 @@ export function CuotasDebito() {
   };
 
   return (
-    <div id="cuotas" className={`card ${f.ancla}`}>
+    <div className="card">
       <div className="card-head">
         <h2>Cuotas con débito automático</h2>
         <IdeaTag>Cuotas con débito automático</IdeaTag>
       </div>
-      <div className={f.datos3}>
-        <div><span className="rotulo">Adheridos al débito</span><b>{adheridos} de {socios.length}</b></div>
-        <div><span className="rotulo">Pendientes</span><b style={{ color: deudores.length ? "var(--warn)" : "var(--ok)" }}>{deudores.length} · {money(deudaTotal(socios))}</b></div>
-        <div><span className="rotulo">Próximo reintento</span><b>1/12</b></div>
+      <div className="grid g3" style={{ gap: 8, marginBottom: 12 }}>
+        <div className="card flat" style={{ padding: 10 }}><div className="tiny muted">Adheridos al débito</div><b className="mono">{adheridos} de {socios.length}</b></div>
+        <div className="card flat" style={{ padding: 10 }}><div className="tiny muted">Pendientes</div><b className="mono" style={{ color: deudores.length ? "var(--warn)" : "var(--ok)" }}>{deudores.length} · {money(deudaTotal(socios))}</b></div>
+        <div className="card flat" style={{ padding: 10 }}><div className="tiny muted">Próximo reintento</div><b className="mono">1/12</b></div>
       </div>
       {deudores.length === 0 ? (
         <div className="empty small">Todos los socios están al día.</div>
       ) : (
-        <div className={f.deudores}>
+        <div className="stack tight">
           {deudores.map((x, i) => (
-            <div key={x.n} className={f.deudor}>
-              <Bandera tipo={x.cuota === "Debe 2 meses" ? "roja" : "amarilla"} size={16} />
-              <div style={{ minWidth: 0 }} className="small">
-                <b>{x.nombre}</b> <span className="muted mono">#{x.n}</span>
+            <div key={x.n} className="row between nowrap small" style={{ padding: "6px 0", borderBottom: "1px solid var(--line)" }}>
+              <div style={{ minWidth: 0 }}>
+                <b>{x.nombre}</b> <span className="muted">#{x.n}</span>
                 <div className="tiny muted">{MOTIVOS_FALLO[(x.n + i) % MOTIVOS_FALLO.length]} · {money(deudaDe(x))}</div>
               </div>
-              <div className={f.deudorAcc}>
+              <div className="row nowrap" style={{ gap: 6 }}>
                 <span className={`pill ${x.cuota === "Debe 2 meses" ? "crit" : "warn"}`}>{x.cuota}</span>
                 <button type="button" className="btn ghost sm" disabled={cobrando != null} onClick={() => reintentar(x)}>
                   {cobrando === x.n ? "Cobrando…" : "Reintentar cobro"}
@@ -410,12 +159,9 @@ export function CuotasDebito() {
         </div>
       )}
       {cobrados.length > 0 && (
-        <div className={f.cobrados}>
+        <div className="stack tight" style={{ marginTop: 10 }}>
           {cobrados.map((c) => (
-            <div key={`${c.n}-${c.hora}`} className={f.cobrado}>
-              <SelloMini texto="Cobrado" tono="ok" semilla={`${c.n}-${c.hora}`} />
-              <span className="tiny"><span className="mono">{c.hora}</span> · {c.nombre}: {money(c.monto)} cobrados por MercadoPago</span>
-            </div>
+            <div key={`${c.n}-${c.hora}`} className="tiny ok-text">✓ {c.hora} · {c.nombre}: {money(c.monto)} cobrados por MercadoPago</div>
           ))}
         </div>
       )}
@@ -472,13 +218,13 @@ export function GastosFoto({ extras, onAgregar }: { extras: Gasto[]; onAgregar: 
         <h2>Gastos con una foto</h2>
         <IdeaTag>Gastos con una foto</IdeaTag>
       </div>
-      <div className={f.ticketDrop}>
-        <div className={leyendo ? f.leyendo : ""} style={{ flex: "none" }}>
+      <div className={s.ticketDrop}>
+        <div className={leyendo ? s.leyendo : ""} style={{ flex: "none" }}>
           {img ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={img} alt="Foto del ticket" className={f.ticketImg} />
+            <img src={img} alt="Foto del ticket" className={s.ticketImg} />
           ) : (
-            <div className={f.ticketFake} aria-hidden="true">
+            <div className={s.ticketFake} aria-hidden="true">
               <b>{ticket.proveedor.toUpperCase()}</b>
               <br />{fechaDiaMes(HOY)} 2026
               <br />—————————
@@ -522,19 +268,19 @@ export function GastosFoto({ extras, onAgregar }: { extras: Gasto[]; onAgregar: 
         </div>
       </div>
       <div className="tablewrap" style={{ marginTop: 12 }}>
-        <table className={f.libroTabla}>
-          <thead><tr><th>Fecha</th><th>Gasto</th><th className={f.n}>$</th></tr></thead>
+        <table>
+          <thead><tr><th>Fecha</th><th>Gasto</th><th style={{ textAlign: "right" }}>Monto</th></tr></thead>
           <tbody>
             {lista.map((g) => (
               <tr key={g.id}>
-                <td className={f.fecha}>{fechaDiaMes(g.fecha)}</td>
-                <td className={`small ${f.ajusta}`}>
+                <td className="mono small">{fechaDiaMes(g.fecha)}</td>
+                <td className="small" style={{ whiteSpace: "normal" }}>
                   {g.concepto}
-                  <div className="tiny muted"><span className={f.muestra} style={{ background: colorCategoria(g.categoria) }} />{g.categoria} · {g.proveedor}</div>
+                  <div className="tiny muted"><span className="swatch" style={{ background: colorCategoria(g.categoria) }} />{g.categoria} · {g.proveedor}</div>
                 </td>
-                <td className={f.n}>
-                  <div>{fmt(g.monto)}</div>
-                  <SelloMini texto={g.origen === "Foto" ? "con foto" : g.origen.toLowerCase()} tono={g.origen === "Foto" ? "ok" : "tinta"} semilla={g.id} />
+                <td style={{ textAlign: "right" }}>
+                  <div className="mono">{money(g.monto)}</div>
+                  <span className={`pill ${g.origen === "Foto" ? "info" : ""}`}>{g.origen === "Foto" ? "con foto" : g.origen.toLowerCase()}</span>
                 </td>
               </tr>
             ))}
@@ -565,21 +311,20 @@ export function Conciliacion({ onAgregar }: { onAgregar: (g: Gasto) => void }) {
         Cruza el banco y MercadoPago con lo registrado en el club. <b style={{ color: ok === MOVIMIENTOS.length ? "var(--ok)" : "var(--warn)" }}>{ok} de {MOVIMIENTOS.length}</b> movimientos coinciden.
       </p>
       <div className="tablewrap">
-        <table className={`wrap ${f.libroTabla}`}>
-          <thead><tr><th>Fecha</th><th>Origen</th><th>Movimiento</th><th className={f.n}>Entra $</th><th className={f.n}>Sale $</th><th>Estado</th></tr></thead>
+        <table className="wrap">
+          <thead><tr><th>Fecha</th><th>Origen</th><th>Movimiento</th><th>Monto</th><th>Estado</th></tr></thead>
           <tbody>
             {MOVIMIENTOS.map((m) => (
               <tr key={m.id}>
-                <td className={f.fecha}>{fechaDiaMes(m.fecha)}</td>
+                <td className="mono small" style={{ minWidth: 0, whiteSpace: "nowrap" }}>{fechaDiaMes(m.fecha)}</td>
                 <td className="small" style={{ minWidth: 0 }}>{m.origen}</td>
                 <td className="small">{m.concepto}</td>
-                <td className={`${f.n} ok-text`}>{m.monto >= 0 ? fmt(m.monto) : ""}</td>
-                <td className={f.n}>{m.monto < 0 ? fmt(-m.monto) : ""}</td>
+                <td className="mono" style={{ minWidth: 0, whiteSpace: "nowrap", color: m.monto >= 0 ? "var(--ok)" : undefined }}>{m.monto >= 0 ? "+" : "−"}{money(Math.abs(m.monto))}</td>
                 <td className="small">
                   {!m.problema ? (
-                    <div className={f.estado}><SelloMini texto="Conciliado" tono="ok" semilla={m.id} /><span className="tiny muted">{m.registrado}</span></div>
+                    <span className="ok-text">✓ {m.registrado}</span>
                   ) : resueltos[m.id] ? (
-                    <div className={f.estado}><SelloMini texto="Resuelto" tono="ok" semilla={m.id} /><span className="tiny muted">{resueltos[m.id]}</span></div>
+                    <span className="ok-text">✓ {resueltos[m.id]}</span>
                   ) : m.problema === "sin-registrar" ? (
                     <div className="stack tight">
                       <span className="warn-text">No está registrado</span>
@@ -644,23 +389,14 @@ export function PresupuestoSala() {
           const pct = p.gastado / p.presupuesto;
           return (
             <div key={p.sala}>
-              <div className="row between small" style={{ marginBottom: 6 }}>
+              <div className="row between small" style={{ marginBottom: 4 }}>
                 <span>{p.nombre}</span>
                 <span className="mono">{money(p.gastado)} <span className="muted">de {money(p.presupuesto)}</span></span>
               </div>
-              <BarraInclinada
-                valor={p.gastado}
-                max={Math.max(p.presupuesto, proy)}
-                tope={p.presupuesto}
-                marca={proy}
-                marcaColor={pasa ? "var(--crit)" : "var(--fg)"}
-                color={pasa ? "var(--crit)" : pct > 0.8 ? "var(--warn)" : "var(--verde)"}
-                titulo={`${p.nombre}: gastado ${money(p.gastado)} de ${money(p.presupuesto)}; proyección a fin de mes ${money(proy)}`}
-              />
-              <div className="row between tiny" style={{ marginTop: 5 }}>
-                <span className={pasa ? `crit-text ${f.conBandera}` : "muted"}>
-                  {pasa && <Bandera tipo="roja" size={13} />}
-                  {pasa ? `Al ritmo actual cierra en ${money(proy)}: se pasa ${money(proy - p.presupuesto)}` : `Proyección a fin de mes: ${money(proy)}`}
+              <Bar value={p.gastado} max={p.presupuesto} color={pasa ? "var(--crit)" : pct > 0.8 ? "var(--warn)" : "var(--verde)"} />
+              <div className="row between tiny" style={{ marginTop: 3 }}>
+                <span className={pasa ? "crit-text" : "muted"}>
+                  {pasa ? `⚠ Al ritmo actual cierra en ${money(proy)}: se pasa ${money(proy - p.presupuesto)}` : `Proyección a fin de mes: ${money(proy)}`}
                 </span>
                 {pasa && (
                   <button type="button" className="btn ghost sm" onClick={() => { addAudit("Presupuesto", `${p.nombre} va a superar su presupuesto`); toast(`Aviso enviado al responsable de ${p.nombre.split(" · ")[0]}`); }}>Avisar</button>
@@ -670,10 +406,6 @@ export function PresupuestoSala() {
             </div>
           );
         })}
-      </div>
-      <div className={f.leyendaBarra} aria-hidden="true">
-        <span><i className={f.leyTope} />Presupuesto</span>
-        <span><i className={f.leyMarca} />Proyección a fin de mes</span>
       </div>
     </div>
   );
@@ -700,11 +432,8 @@ export function SimuladorCuota({ saldoFondo }: { saldoFondo: number }) {
       <label htmlFor="sim-alq" style={{ marginTop: 8 }}>Aumento del alquiler: <b style={{ color: "var(--fg)" }}>{alq}%</b></label>
       <input id="sim-alq" type="range" min={0} max={100} step={5} value={alq} onChange={(e) => setAlq(+e.target.value)} />
       <div className="divider" />
-      <span className="rotulo">Cuota necesaria para mantener el resultado</span>
-      <div className={f.cifraLinea}>
-        <Pesos valor={cuota} className={f.cifraNum} />
-        <span className="small" style={{ color: subida > 0 ? "var(--warn)" : "var(--muted)" }}>{subida > 0 ? `+${fmt(subida, 1)}%` : "sin cambios"}</span>
-      </div>
+      <div className="tiny muted">Cuota necesaria para mantener el resultado</div>
+      <div className={s.bigNum}>{money(cuota)} <span className="small" style={{ color: subida > 0 ? "var(--warn)" : "var(--muted)", fontFamily: "var(--f-body)" }}>{subida > 0 ? `+${fmt(subida, 1)}%` : "sin cambios"}</span></div>
       <p className="small muted" style={{ margin: "6px 0 0" }}>
         Hoy {money(CUOTA_MENSUAL)}. Los costos suben {money(delta)} por mes, repartidos entre los {SOCIOS_QUE_PAGAN} socios que pagan.
         {delta > 0 && ` Si no se ajusta, el fondo de reserva lo cubre ${mesesFondo >= 24 ? "más de dos años" : `${fmt(mesesFondo, 0)} meses`}.`}
@@ -724,7 +453,6 @@ export function FondoReserva() {
   const objetivo = FONDO_RESERVA.objetivoMeses * (MES_ACTUAL.gastos["Sueldos y honorarios"] + MES_ACTUAL.gastos.Alquiler);
   const porMes = MES_ACTUAL.cuotas * (pct / 100);
   const meses = porMes > 0 ? Math.ceil(Math.max(0, objetivo - saldo) / porMes) : Infinity;
-  const va = Math.round((saldo / objetivo) * 100);
 
   return (
     <div className="card">
@@ -732,13 +460,10 @@ export function FondoReserva() {
         <h2>Fondo de reserva</h2>
         <IdeaTag>Fondo de reserva</IdeaTag>
       </div>
-      <span className="rotulo">Saldo separado</span>
-      <Pesos valor={Math.round(saldo)} className={f.cifraNum} />
-      {/* El fondo se llena como el bidón */}
-      <div style={{ marginTop: 8 }}>
-        <BarraLiquida valor={saldo / objetivo} color="var(--celeste)" titulo={`Fondo de reserva: va el ${va}% del objetivo`} alto={14} />
-      </div>
-      <p className="tiny muted" style={{ margin: "6px 0 10px" }}>Objetivo: {FONDO_RESERVA.objetivoMeses} meses de sueldos y alquiler ({money(objetivo)}). Va el {va}%.</p>
+      <div className="tiny muted">Saldo separado</div>
+      <div className={s.bigNum}>{money(saldo)}</div>
+      <Bar value={saldo} max={objetivo} color="var(--celeste)" />
+      <p className="tiny muted" style={{ margin: "4px 0 10px" }}>Objetivo: {FONDO_RESERVA.objetivoMeses} meses de sueldos y alquiler ({money(objetivo)}). Va el {Math.round((saldo / objetivo) * 100)}%.</p>
       <label htmlFor="fondo-pct">Se separa de cada cuota: <b style={{ color: "var(--fg)" }}>{pct}%</b></label>
       <input id="fondo-pct" type="range" min={0} max={20} step={1} value={pct} onChange={(e) => setPct(+e.target.value)} />
       <p className="small muted" style={{ margin: "6px 0 0" }}>
@@ -771,12 +496,12 @@ export function AportesVoluntarios() {
           return (
             <div key={p.id}>
               <div className="small"><b>{p.nombre}</b></div>
-              <div className="row between tiny muted" style={{ margin: "2px 0 5px" }}>
+              <div className="row between tiny muted" style={{ margin: "2px 0 4px" }}>
                 <span>{money(p.recaudado)} de {money(p.meta)} · {p.socios} socios</span>
                 <span className="mono">{Math.round(pct)}%</span>
               </div>
-              <BarraLiquida valor={p.recaudado / p.meta} color={p.color} titulo={`${p.nombre}: ${Math.round(pct)}% de la meta`} alto={12} />
-              <div className="row" style={{ marginTop: 8, gap: 6 }}>
+              <Bar value={p.recaudado} max={p.meta} color={p.color} />
+              <div className="row" style={{ marginTop: 6, gap: 6 }}>
                 <button type="button" className="btn ghost sm" onClick={() => aportar(p.id, 5000)}>Aportar $ 5.000</button>
                 <button type="button" className="btn ghost sm" onClick={() => aportar(p.id, 20000)}>$ 20.000</button>
               </div>
@@ -812,15 +537,15 @@ export function TableroComision({ gastosExtra }: { gastosExtra: number }) {
         <IdeaTag>Tablero para la comisión directiva</IdeaTag>
       </div>
       <div className="tablewrap">
-        <table className={f.libroTabla}>
-          <thead><tr><th /><th className={f.n}>Octubre</th><th className={f.n}>Noviembre</th><th className={f.n}>Cambio</th></tr></thead>
+        <table>
+          <thead><tr><th /><th>Octubre</th><th>Noviembre</th><th>Cambio</th></tr></thead>
           <tbody>
-            {filas.map((x) => (
-              <tr key={x.label}>
-                <td className="small">{x.label}</td>
-                <td className={`${f.n} muted`}>{x.money ? money(x.oct) : fmt(x.oct) + (x.unidad ?? "")}</td>
-                <td className={f.n}><b>{x.money ? money(x.nov) : fmt(x.nov) + (x.unidad ?? "")}</b></td>
-                <td className={f.n}><Delta actual={x.nov} anterior={x.oct} invertir={x.invertir} /></td>
+            {filas.map((f) => (
+              <tr key={f.label}>
+                <td className="small">{f.label}</td>
+                <td className="mono muted">{f.money ? money(f.oct) : fmt(f.oct) + (f.unidad ?? "")}</td>
+                <td className="mono"><b>{f.money ? money(f.nov) : fmt(f.nov) + (f.unidad ?? "")}</b></td>
+                <td><Delta actual={f.nov} anterior={f.oct} invertir={f.invertir} /></td>
               </tr>
             ))}
           </tbody>
@@ -873,9 +598,29 @@ export function BalanceContador({ extras }: { extras: Gasto[] }) {
         <IdeaTag>Balance listo para el contador</IdeaTag>
       </div>
       <p className="small muted" style={{ marginTop: -4 }}>Todos los movimientos de noviembre en el formato que pide el estudio contable. {lineas.length - 3} movimientos, resultado {money(totalIng - totalEgr)}.</p>
-      {/* La tira impresa del libro: así le llega al estudio */}
-      <div className={f.csv}>{lineas.slice(0, 6).join("\n")}{"\n"}…</div>
+      <div className={s.csv}>{lineas.slice(0, 6).join("\n")}{"\n"}…</div>
       <button type="button" className="btn green mt" onClick={descargar}>Descargar balance de noviembre (CSV)</button>
+    </div>
+  );
+}
+
+/* ---------- Columnas por mes ---------- */
+export function ColumnasMes({ data, color, format, height = 190 }: { data: { label: string; value: number }[]; color: string; format: (v: number) => string; height?: number }) {
+  const max = Math.max(...data.map((d) => d.value), 1);
+  return (
+    <div className={s.cols} style={{ height }} role="img" aria-label={data.map((d) => `${d.label}: ${format(d.value)}`).join(", ")}>
+      {data.map((d, i) => {
+        const h = (d.value / max) * 82;
+        return (
+          <div key={d.label} className={s.col} title={`${d.label}: ${format(d.value)}`}>
+            <div className={s.colArea}>
+              <i style={{ height: `${h}%`, background: color, opacity: i === data.length - 1 ? 1 : 0.5 }} />
+              <span className={s.colVal} style={{ bottom: `calc(${h}% + 4px)` }}>{format(d.value)}</span>
+            </div>
+            <span className={s.colLab}>{d.label}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }

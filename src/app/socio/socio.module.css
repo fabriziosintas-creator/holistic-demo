@@ -2,25 +2,22 @@
    celular ocupa toda la pantalla con la barra de pestañas fija abajo. */
 
 .stage {
-  position: relative;
-  isolation: isolate;
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   gap: 56px;
   padding: 36px 24px 48px;
-  background: #0b0d0c;
-  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 70% 20%, rgba(95, 211, 141, 0.08), transparent 70%),
+    radial-gradient(50% 40% at 20% 80%, rgba(169, 139, 240, 0.08), transparent 70%),
+    var(--bg);
 }
-/* La ola verde de la etiqueta abajo de la escena */
-.stageOla { position: absolute; left: 0; bottom: 0; z-index: -1; width: 100%; height: 34vh; transform: scaleY(-1); }
 
 .aside { width: 320px; position: sticky; top: 36px; display: flex; flex-direction: column; gap: 16px; }
-.aside h1 { font-size: 32px; margin-bottom: 0; }
+.aside h1 { font-size: 30px; }
 .lista { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); }
-.lista span { display: flex; align-items: center; gap: 10px; }
-.lista span::before { content: ""; width: 12px; height: 4px; flex: none; background: var(--verde); transform: skewX(-15deg); }
+.lista span::before { content: "✓"; color: var(--verde); margin-right: 8px; }
 
 .phone {
   width: 390px;
@@ -40,15 +37,14 @@
 .status { display: flex; justify-content: space-between; padding: 14px 28px 0; font-size: 12px; font-weight: 600; height: 40px; flex: none; }
 
 .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 16px 10px; flex: none; border-bottom: 1px solid var(--line); }
-.brand { font-family: var(--f-display); font-style: italic; font-stretch: 118%; font-variation-settings: "wdth" 118; font-weight: 900; letter-spacing: -0.01em; font-size: 18px; }
+.brand { font-family: var(--f-display); font-weight: 800; letter-spacing: 0.12em; font-size: 16px; }
 .brand small { display: block; font-family: var(--f-mono); font-weight: 400; font-size: 9px; letter-spacing: 0.14em; color: var(--muted); }
 .quien { display: flex; align-items: center; gap: 6px; }
 .quien select { width: auto; max-width: 128px; padding: 4px 6px; font-size: 12px; background: transparent; border-color: var(--line); color: var(--muted); }
 .campana { position: relative; background: var(--panel-2); border: 1px solid var(--line); border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; color: var(--fg); padding: 0; }
 .badge { position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--crit); color: #fff; font-size: 10px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
 
-.screen { flex: 1; overflow-y: auto; scrollbar-width: thin; }
-.screenIn { padding: 14px 14px 96px; display: flex; flex-direction: column; gap: 12px; }
+.screen { flex: 1; overflow-y: auto; padding: 14px 14px 96px; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; }
 .screen h2 { font-size: 13px; margin-bottom: 8px; }
 
 .tabbar {
@@ -57,21 +53,16 @@
 }
 .tabbar button { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); background: none; border: 0; padding: 4px 0; }
 .tabbar button svg { width: 22px; height: 22px; }
-.tabbar button { position: relative; }
 .tabbar .tabOn { color: var(--verde); }
-/* Pestaña activa: barrita cortada a 15° arriba del ícono */
-.tabbar .tabOn::before { content: ""; position: absolute; top: -9px; left: 30%; right: 30%; height: 3px; background: var(--verde); transform: skewX(-15deg); }
 
-.hola { font-family: var(--f-display); font-style: italic; font-stretch: 118%; font-variation-settings: "wdth" 118; font-weight: 900; font-size: 28px; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1; }
+.hola { font-family: var(--f-display); font-weight: 800; font-size: 24px; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.1; }
 
 .cupo { display: flex; align-items: center; gap: 16px; }
-.cupoBidon { width: 92px; flex: none; }
-.cupoResto { color: var(--fg); font-weight: 600; }
-.cupoNum { font-family: var(--f-display); font-style: italic; font-stretch: 118%; font-variation-settings: "wdth" 118; font-weight: 900; font-size: 32px; line-height: 1; }
+.cupoNum { font-family: var(--f-display); font-weight: 800; font-size: 30px; line-height: 1; }
 
-.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
 .tileHl { border-color: var(--verde-line); background: var(--verde-bg); }
-.tileRosa { border-color: color-mix(in srgb, var(--rosa) 35%, var(--panel)); background: color-mix(in srgb, var(--rosa) 12%, var(--panel)); }
+.tileRosa { border-color: #5a2a40; background: linear-gradient(135deg, rgba(242, 138, 184, 0.14), rgba(169, 139, 240, 0.1)); }
 
 .gen { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line); width: 100%; text-align: left; }
 .gen:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -104,8 +95,6 @@
   .phone { width: 100%; height: auto; min-height: 100dvh; border: 0; outline: 0; border-radius: 0; box-shadow: none; overflow: visible; }
   .notch, .status { display: none; }
   .head { position: sticky; top: 0; z-index: 4; background: rgba(8, 8, 8, 0.95); backdrop-filter: blur(8px); padding-top: 12px; }
-  .screen { overflow: visible; }
-  .screenIn { padding: 14px 16px 100px; }
-  .stageOla { display: none; }
+  .screen { overflow: visible; padding: 14px 16px 100px; }
   .tabbar { position: fixed; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
 }

@@ -1,38 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
-import { Bandera, CajaCambios, NOMBRE_MARCHA, marchaDeSala, type Marcha } from "@/components/carrera";
+import { useState } from "react";
 import { Calendario } from "@/components/cultivo/Calendario";
 import { DiagnosticoFoto, Timelapse } from "@/components/cultivo/Diagnostico";
 import { Gemelo } from "@/components/cultivo/Gemelo";
 import { BlockHead, IdeaCard, LoteTimeline, css } from "@/components/cultivo/piezas";
-import { Instrumento, RelojSensor, Tablero } from "@/components/cultivo/Tablero";
-import { BarraLiquida, Liquido, Odometro, Reloj } from "@/components/marca2/Instrumentos";
-import { Bar, GenDot, GenTag, PageHead, Spark, Toggle } from "@/components/ui";
+import { Bar, GenDot, GenTag, Kpi, PageHead, Pill, Spark, Toggle } from "@/components/ui";
 import { DISPOSITIVOS, EQUIPO, GEN, enRango, vpd, type Sala } from "@/lib/data";
 import { CLIMA_LOTE, GENETICAS_CON_RECETA, MADRES, PRONOSTICO, RECETAS, merma } from "@/lib/data/cultivo";
-import { clamp, fechaCorta, fechaDiaMes, fmt, sumarDias } from "@/lib/format";
+import { fechaCorta, fechaDiaMes, fmt, sumarDias } from "@/lib/format";
 import { salaEnAlerta, useStore } from "@/lib/store";
-import s from "./salas.module.css";
 
 const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const diaSemana = (f: string) => DIAS[new Date(f + "T12:00:00").getDay()];
 
-// Cuatro colores de línea = cuatro partes del plan (punto muerto: el verde de la etiqueta).
-const LINEA: Record<Marcha, string> = { 0: "var(--etiqueta)", 1: "var(--verde)", 2: "var(--celeste)", 3: "var(--violeta)", 4: "var(--rosa)" };
-const corto = (x: Sala) => x.nombre.split(" · ")[0];
-const escVpd = (v: number) => clamp((v - 0.3) / 1.7, 0, 1);
-
 export default function CultivoPage() {
   const { salas } = useStore();
-  const plantas = salas.reduce((a, x) => a + x.plantas.length, 0);
-  const conObs = salas.reduce((a, x) => a + x.plantas.filter((p) => p.estado === "warn").length, 0);
+  const plantas = salas.reduce((a, s) => a + s.plantas.length, 0);
+  const conObs = salas.reduce((a, s) => a + s.plantas.filter((p) => p.estado === "warn").length, 0);
   const alerta = salas.filter(salaEnAlerta);
   const s1 = salas[0];
-  const v1 = vpd(s1.t, s1.h);
-  const faltan = s1.semanasTotal - s1.semana;
-  const maxPlantas = Math.max(...salas.map((x) => x.plantas.length), 1);
 
   return (
     <>
@@ -44,68 +32,16 @@ export default function CultivoPage() {
         <Link href="/automatizacion" className="btn ghost sm">Reglas y automatización</Link>
       </PageHead>
 
-      {/* ---------- Tablero: los cuatro números del cultivo como instrumentos ---------- */}
-      <Tablero label="Indicadores del cultivo">
-        <Instrumento
-          i={0}
-          rotulo="Plantas en las salas"
-          valor={<Odometro valor={plantas} />}
-          indicador={
-            <Liquido
-              alto={46}
-              items={salas.filter((x) => x.plantas.length > 0).map((x) => ({ id: x.id, valor: x.plantas.length / maxPlantas, color: LINEA[marchaDeSala(x)], titulo: `${x.nombre}: ${x.plantas.length} plantas` }))}
-            />
-          }
-          detalle={`${conObs} con observación`}
-          tono={conObs ? "warn" : undefined}
-        />
-        <Instrumento
-          i={1}
-          rotulo="Salas en rango"
-          valor={<><Odometro valor={salas.length - alerta.length} /><small>de {salas.length}</small></>}
-          indicador={
-            <span className={s.salasMini}>
-              {salas.map((x) => (
-                <span key={x.id} className={salaEnAlerta(x) ? s.miniWarn : s.miniOk}>
-                  <Bandera tipo={salaEnAlerta(x) ? "amarilla" : "verde"} size={13} />
-                  {corto(x).replace("Sala ", "S")}
-                </span>
-              ))}
-            </span>
-          }
-          detalle={alerta.length ? `${alerta.map(corto).join(", ")} con alerta` : "Todo en orden"}
-          tono={alerta.length ? "warn" : undefined}
-        />
-        <Instrumento
-          i={2}
-          rotulo="VPD Sala 1 (flora)"
-          valor={<Odometro valor={v1} dec={2} suf="kPa" />}
-          indicador={
-            <span className={s.relojMini} aria-hidden="true">
-              <Reloj valor={escVpd(v1)} zona={[escVpd(s1.obj.vpd[0]), escVpd(s1.obj.vpd[1])]} etiqueta="VPD de la Sala 1" alerta={!enRango(v1, s1.obj.vpd)} />
-            </span>
-          }
-          detalle={`Objetivo ${fmt(s1.obj.vpd[0], 1)} a ${fmt(s1.obj.vpd[1], 1)} kPa`}
-          tono={enRango(v1, s1.obj.vpd) ? undefined : "warn"}
-        />
-        <Instrumento
-          i={3}
-          rotulo="Próxima cosecha"
-          valor={fechaDiaMes(sumarDias("2026-11-28", faltan * 7))}
-          indicador={
-            <span className={s.ciclo}>
-              <BarraLiquida valor={s1.semana / s1.semanasTotal} color={LINEA[marchaDeSala(s1)]} titulo={`Ciclo de la Sala 1: semana ${s1.semana} de ${s1.semanasTotal}`} />
-              <small>sem. {s1.semana}/{s1.semanasTotal}</small>
-            </span>
-          }
-          detalle={`Sala 1, en ${faltan} semanas`}
-        />
-      </Tablero>
+      <div className="grid g4">
+        <Kpi lab="Plantas en las salas" val={plantas} sub={`${conObs} con observación`} tone={conObs ? "warn" : undefined} />
+        <Kpi lab="Salas en rango" val={`${salas.length - alerta.length} de ${salas.length}`} sub={alerta.length ? `${alerta.map((s) => s.nombre.split(" · ")[0]).join(", ")} con alerta` : "Todo en orden"} tone={alerta.length ? "warn" : "ok"} />
+        <Kpi lab="VPD Sala 1 (flora)" val={`${fmt(vpd(s1.t, s1.h), 2)} kPa`} sub={`Objetivo ${fmt(s1.obj.vpd[0], 1)} a ${fmt(s1.obj.vpd[1], 1)} kPa`} tone={enRango(vpd(s1.t, s1.h), s1.obj.vpd) ? "ok" : "warn"} />
+        <Kpi lab="Próxima cosecha" val={fechaDiaMes(sumarDias("2026-11-28", (s1.semanasTotal - s1.semana) * 7))} sub={`Sala 1, en ${s1.semanasTotal - s1.semana} semanas`} />
+      </div>
 
-      {/* ---------- Salas en vivo: relojes de los sensores y caja de cambios ---------- */}
-      <section className={s.salas} aria-label="Salas en vivo">
-        {salas.map((x, i) => <SalaVivo key={x.id} sala={x} i={i} />)}
-      </section>
+      <div className="grid g2 mt">
+        {salas.map((s) => <SalaVivo key={s.id} sala={s} />)}
+      </div>
 
       <div className="mt"><Gemelo /></div>
       <div className="mt"><Calendario /></div>
@@ -129,84 +65,61 @@ export default function CultivoPage() {
   );
 }
 
-/** Una sala como etiqueta: relojes de temperatura, humedad y VPD (zona verde = objetivo de
- *  la etapa), la caja de cambios con la parte del plan, telemetría y equipos. */
-function SalaVivo({ sala, i }: { sala: Sala; i: number }) {
+function SalaVivo({ sala }: { sala: Sala }) {
   const { historial, toggleDevice } = useStore();
   const v = vpd(sala.t, sala.h);
   const resp = EQUIPO.find((p) => p.id === sala.responsable);
   const alerta = salaEnAlerta(sala);
   const h = historial[sala.id];
-  const marcha = marchaDeSala(sala);
-  const [nombre, tipo] = sala.nombre.split(" · ");
-  const parte = NOMBRE_MARCHA[marcha].split(" · ")[1];
-  const telemetria: { lab: string; val: string; ok: boolean }[] = [{ lab: "CO₂", val: `${sala.co2} ppm`, ok: true }];
+  const sensores: { lab: string; val: string; obj?: string; ok: boolean }[] = [
+    { lab: "Temperatura", val: `${fmt(sala.t, 1)} °C`, obj: `${sala.obj.t[0]} a ${sala.obj.t[1]}`, ok: enRango(sala.t, sala.obj.t) },
+    { lab: "Humedad", val: `${sala.h}%`, obj: `${sala.obj.h[0]} a ${sala.obj.h[1]}`, ok: enRango(sala.h, sala.obj.h) },
+    { lab: "VPD", val: `${fmt(v, 2)} kPa`, obj: `${fmt(sala.obj.vpd[0], 1)} a ${fmt(sala.obj.vpd[1], 1)}`, ok: enRango(v, sala.obj.vpd) },
+    { lab: "CO2", val: `${sala.co2} ppm`, ok: true },
+  ];
   if (sala.etapa !== "Secado") {
-    telemetria.push(
-      { lab: "pH", val: fmt(sala.ph, 1), ok: true },
-      { lab: "EC", val: fmt(sala.ec, 1), ok: true },
-      { lab: "Sustrato", val: `${fmt(sala.sustrato, 0)} %`, ok: sala.sustrato >= 35 },
-    );
+    sensores.push({ lab: "pH / EC", val: `${fmt(sala.ph, 1)} / ${fmt(sala.ec, 1)}`, ok: true });
+    sensores.push({ lab: "Sustrato", val: `${fmt(sala.sustrato, 0)}%`, ok: sala.sustrato >= 35 });
   }
   return (
-    <article className={`etq ${s.sala} ${alerta ? s.salaAlerta : ""}`} style={{ "--linea": LINEA[marcha], animationDelay: `${i * 80}ms` } as CSSProperties}>
-      <header className={s.salaHead}>
-        <div className={s.salaNombre}>
-          <span className="rotulo">{tipo} · {sala.plan}</span>
-          <h2>{nombre}</h2>
-          <span className={s.salaDetalle}>{sala.detalleEtapa} · Responsable: {resp?.nombre}</span>
-        </div>
-        <span className={s.salaEstado}>
-          <Bandera tipo={alerta ? "amarilla" : "verde"} size={18} />
-          {alerta ? "Alerta" : "Normal"}
+    <div className="card">
+      <div className="row between">
+        <h2 style={{ margin: 0 }}>{sala.nombre}</h2>
+        <span className="row" style={{ gap: 6 }}>
+          <Pill tone="info">{sala.plan}</Pill>
+          <Pill tone={alerta ? "warn" : "ok"}>{alerta ? "Alerta" : "Normal"}</Pill>
         </span>
-      </header>
-
-      <div className={s.salaTablero}>
-        <div className={s.relojes}>
-          <RelojSensor etiqueta="Temperatura" valor={sala.t} escala={[14, 32]} rango={sala.obj.t} texto={`${fmt(sala.t, 1)} °C`} objetivo={`${sala.obj.t[0]} a ${sala.obj.t[1]} °C`} />
-          <RelojSensor etiqueta="Humedad" valor={sala.h} escala={[30, 90]} rango={sala.obj.h} texto={`${sala.h} %`} objetivo={`${sala.obj.h[0]} a ${sala.obj.h[1]} %`} />
-          <RelojSensor etiqueta="VPD" valor={v} escala={[0.3, 2]} rango={sala.obj.vpd} texto={`${fmt(v, 2)} kPa`} objetivo={`${fmt(sala.obj.vpd[0], 1)} a ${fmt(sala.obj.vpd[1], 1)}`} />
-        </div>
-        <div className={s.cambio}>
-          <CajaCambios marcha={marcha} size={66} />
-          <span className={s.cambioTxt}>
-            <b>{marcha === 0 ? "Punto muerto" : `Parte ${marcha}`}</b>
-            <span>{parte}</span>
-          </span>
-        </div>
       </div>
-
-      <div className={s.telemetria}>
-        {telemetria.map((x) => (
-          <span key={x.lab} className={x.ok ? "" : s.alto}><small>{x.lab}</small>{x.val}</span>
+      <p className="muted small" style={{ margin: "2px 0 10px" }}>{sala.detalleEtapa} · Responsable: {resp?.nombre}</p>
+      <div className="grid" style={{ gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
+        {sensores.map((x) => (
+          <div key={x.lab} className="card flat" style={{ padding: "8px 10px" }}>
+            <div className="tiny muted">{x.lab}</div>
+            <div className={`mono ${x.ok ? "" : "warn-text"}`} style={{ fontSize: 16 }}>{x.val}</div>
+            {x.obj && <div className="tiny muted">Objetivo {x.obj}</div>}
+          </div>
         ))}
       </div>
-
-      <div className={s.sparks}>
+      <div className="grid" style={{ gap: 10, marginTop: 10, gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
         <div>
-          <div className="rotulo">Temperatura, últimas lecturas</div>
-          <Spark values={h?.t ?? []} color="#d06a2a" band={sala.obj.t} height={34} />
+          <div className="tiny muted">Temperatura, últimas lecturas</div>
+          <Spark values={h?.t ?? []} color="#f0a35e" band={sala.obj.t} height={34} />
         </div>
         <div>
-          <div className="rotulo">Humedad, últimas lecturas</div>
-          <Spark values={h?.h ?? []} color={enRango(sala.h, sala.obj.h) ? "var(--celeste)" : "var(--warn)"} band={sala.obj.h} height={34} />
+          <div className="tiny muted">Humedad, últimas lecturas</div>
+          <Spark values={h?.h ?? []} color={enRango(sala.h, sala.obj.h) ? "#5ec8e8" : "#f2c25e"} band={sala.obj.h} height={34} />
         </div>
       </div>
-
-      <div className={s.equipos}>
+      <div className="divider" />
+      <div className="grid" style={{ gap: "2px 14px", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
         {DISPOSITIVOS.map((d) => (
-          <div key={d.id} className={`${s.equipo} ${sala.dev[d.id] ? s.equipoOn : ""}`}>
-            <span className={s.equipoNombre}>
-              <i aria-hidden="true" />
-              {d.nombre}
-              <small>{fmt(d.watts)} W</small>
-            </span>
+          <div key={d.id} className="toggle">
+            <span className={`small ${sala.dev[d.id] ? css.devOn : css.devOff}`}>{d.nombre}</span>
             <Toggle on={sala.dev[d.id]} onClick={() => toggleDevice(sala.id, d.id)} label={`${d.nombre} de ${sala.nombre}`} />
           </div>
         ))}
       </div>
-    </article>
+    </div>
   );
 }
 

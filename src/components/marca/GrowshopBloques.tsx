@@ -4,9 +4,7 @@
 // proveedores, diagnóstico por foto, kits, mayoristas, reseñas y puntos.
 
 import Link from "next/link";
-import { useRef, useState, type CSSProperties } from "react";
-import { Bandera } from "@/components/carrera";
-import { Odometro } from "@/components/marca2/Instrumentos";
+import { useRef, useState } from "react";
 import { Bar, IdeaTag, Kpi, Pill, Toggle } from "@/components/ui";
 import { GEN, PROD, planNutricion, presentacionesPara, totalPorProducto, type Etapa, type TipoCultivo } from "@/lib/data";
 import {
@@ -15,9 +13,7 @@ import {
 } from "@/lib/data/marca";
 import { HOY, dias, fechaDiaMes, fmt, money, sumarDias } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { codigoSku } from "./codigos";
 import { FotoCosecha, HojaFoto } from "./Visuales";
-import g from "./growshop.module.css";
 import s from "./marca.module.css";
 
 const canalNombre = (c: Canal) => CANALES.find((x) => x.id === c)!.nombre;
@@ -43,7 +39,7 @@ export function Recompra() {
   };
 
   return (
-    <section className={`etq ${g.bloque}`}>
+    <div className="card">
       <div className="card-head">
         <h2>Recompra automática</h2>
         <IdeaTag>Recompra automática</IdeaTag>
@@ -57,7 +53,7 @@ export function Recompra() {
               {filas.map((c) => (
                 <tr key={c.socio} className={`click ${sel === c.socio ? "sel" : ""}`} onClick={() => setSel(c.socio)}>
                   <td>{nombreSocio(c.socio)}<div className="tiny muted">{canalNombre(c.canal)} · {fechaDiaMes(c.compra)}</div></td>
-                  <td>{PROD[c.prodId].nombre} {tamTxt(c.prodId, c.tam)}<div className="tiny muted">usa <span className="mono">{fmt(c.consumo, 1)} {PROD[c.prodId].unidad}</span> por semana · <span className={g.sku}>{codigoSku(c.prodId, c.tam)}</span></div></td>
+                  <td>{PROD[c.prodId].nombre} {tamTxt(c.prodId, c.tam)}<div className="tiny muted">usa {fmt(c.consumo, 1)} {PROD[c.prodId].unidad} por semana</div></td>
                   <td>{fechaDiaMes(c.fin)}<div className="tiny muted">en {c.quedan} días</div></td>
                   <td>
                     <div className="row nowrap" style={{ gap: 6 }}>
@@ -72,7 +68,7 @@ export function Recompra() {
         </div>
         <div className="stack">
           <div className={s.phone}>
-            <div className={s.phoneHead}><span className={s.dot} />WhatsApp a {nombreSocio(f.socio)}</div>
+            <div className={s.phoneHead}><span className={s.dot} style={{ background: "var(--verde)" }} />WhatsApp a {nombreSocio(f.socio)}</div>
             <div className={s.bubble}>
               {`Hola ${nombreSocio(f.socio).split(" ")[0]}, te queda poco ${PROD[f.prodId].nombre.replace(/^(Pro|Race|Elite) /, "")}: según tu dosis (${fmt(f.dosis, 2)} ${PROD[f.prodId].unidad}/L en ${f.litros} L por semana) se termina el ${fechaDiaMes(f.fin)}.\n\nPara no cortar el plan, reponé acá: `}
               <a href="#calculadora">mpago.la/holistic-ejemplo</a>
@@ -90,7 +86,7 @@ export function Recompra() {
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 }
 
@@ -202,30 +198,21 @@ export function StockUnico({ skus, ventas, ultimo, onVender }: { skus: Sku[]; ve
   const [filtro, setFiltro] = useState<Filtro>("top");
   const lista = filtro === "top" ? [...skus].sort((a, b) => b.ventasSemana - a.ventasSemana).slice(0, 8) : skus.filter((x) => x.linea === filtro);
   const u = ultimo ? skus.find((x) => x.id === ultimo.id) : undefined;
-  const codigo = (x: Sku) => (x.prodId && x.tam ? codigoSku(x.prodId, x.tam) : `HL-ACC-${x.id.replace("acc-", "").slice(0, 4).toUpperCase()}`);
   return (
-    <section className={`etq ${g.bloque}`}>
+    <div className="card">
       <div className="card-head">
         <h2>Stock único en todos los canales</h2>
         <IdeaTag>Stock único en todos los canales</IdeaTag>
       </div>
-      {/* Los cuatro canales venden del mismo inventario: cada caja cuenta las unidades de hoy */}
-      <div className={g.canales} role="list" aria-label="Ventas de hoy por canal">
-        {CANALES.map((c) => {
-          const vendio = ultimo?.canal === c.id;
-          return (
-            <div key={c.id} role="listitem" className={`${g.canal} ${vendio ? (ultimo!.n % 2 ? g.canalVenta1 : g.canalVenta2) : ""}`} style={{ "--c": c.color } as CSSProperties}>
-              <span className="rotulo">{c.nombre}</span>
-              <span className="numero"><Odometro valor={ventas[c.id]} /></span>
-              <span className={g.canalPie}>{vendio ? "vendió recién" : "unidades hoy"}</span>
-            </div>
-          );
-        })}
-      </div>
-      <div className="chips" style={{ marginBottom: 10 }}>
-        {(["top", "Pro", "Elite", "Race", "Complementos", "Accesorios"] as Filtro[]).map((f) => (
-          <button key={f} type="button" className={`chip ${filtro === f ? "on" : ""}`} onClick={() => setFiltro(f)}>{f === "top" ? "Más vendidos" : f}</button>
-        ))}
+      <div className="row between" style={{ marginBottom: 10 }}>
+        <div className="chips">
+          {(["top", "Pro", "Elite", "Race", "Complementos", "Accesorios"] as Filtro[]).map((f) => (
+            <button key={f} type="button" className={`chip ${filtro === f ? "on" : ""}`} onClick={() => setFiltro(f)}>{f === "top" ? "Más vendidos" : f}</button>
+          ))}
+        </div>
+        <div className="legend">
+          {CANALES.map((c) => <span key={c.id}><i style={{ background: c.color }} />{c.nombre}: {ventas[c.id]} hoy</span>)}
+        </div>
       </div>
       {u && ultimo && (
         <div className="alert ok" style={{ marginBottom: 10 }}>
@@ -235,15 +222,12 @@ export function StockUnico({ skus, ventas, ultimo, onVender }: { skus: Sku[]; ve
       <div className="tablewrap">
         <table>
           <thead>
-            <tr><th>Producto</th><th>Inventario único</th>{CANALES.map((c) => <th key={c.id}><span className={g.rayaFila} style={{ "--c": c.color } as CSSProperties} />{c.nombre}</th>)}</tr>
+            <tr><th>Producto</th><th>Inventario único</th>{CANALES.map((c) => <th key={c.id} style={{ color: c.color }}>{c.nombre}</th>)}</tr>
           </thead>
           <tbody>
             {lista.map((x) => (
               <tr key={x.id + (ultimo?.id === x.id ? `-${ultimo.n}` : "")} className={ultimo?.id === x.id ? s.flash : undefined}>
-                <td>
-                  <span className={g.rayaFila} style={{ "--c": x.color } as CSSProperties} />{x.nombre}
-                  <div className="tiny muted"><span className={g.sku}>{codigo(x)}</span> · <span className="mono">{money(x.precio)}</span></div>
-                </td>
+                <td><span className={s.dot} style={{ background: x.color, marginRight: 6 }} />{x.nombre}<div className="tiny muted">{money(x.precio)}</div></td>
                 <td><b className="mono" style={{ color: x.stock <= 3 ? "var(--crit)" : x.stock <= 6 ? "var(--warn)" : undefined }}>{x.stock}</b> u.</td>
                 {CANALES.map((c) => (
                   <td key={c.id}>
@@ -259,7 +243,7 @@ export function StockUnico({ skus, ventas, ultimo, onVender }: { skus: Sku[]; ve
         </table>
       </div>
       <p className="muted tiny" style={{ marginTop: 8 }}>Tocá &quot;Vender 1&quot; en cualquier canal: el inventario es uno solo y baja en los cuatro al mismo tiempo. Stock y precios de ejemplo.</p>
-    </section>
+    </div>
   );
 }
 
@@ -301,7 +285,7 @@ export function Proveedores({ skus, onRecibir }: { skus: Sku[]; onRecibir: (item
               <div><b>{prov}</b> <span className="muted small">· entrega en {items[0].entregaDias} días</span></div>
               {ordenes[prov] ? (
                 <div className="row" style={{ gap: 6 }}>
-                  <Pill tone="info"><span className="mono">{ordenes[prov]}</span> en camino</Pill>
+                  <Pill tone="info">{ordenes[prov]} en camino</Pill>
                   <button type="button" className="btn ghost sm" onClick={() => { onRecibir(items.map((i) => ({ id: i.id, unidades: i.pedir }))); setOrdenes((o) => { const n = { ...o }; delete n[prov]; return n; }); toast(`Mercadería de ${prov} recibida: el stock subió en los 4 canales`); }}>Recibir</button>
                 </div>
               ) : (
@@ -370,7 +354,7 @@ export function Diagnostico() {
           <div className={analizando ? s.scan : undefined}>
             {foto ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={foto} alt="Foto subida por el cliente" style={{ width: "100%", borderRadius: 6, display: "block", aspectRatio: "6 / 5", objectFit: "cover" }} />
+              <img src={foto} alt="Foto subida por el cliente" style={{ width: "100%", borderRadius: 8, display: "block", aspectRatio: "6 / 5", objectFit: "cover" }} />
             ) : (
               <HojaFoto sintoma={sel} className="" />
             )}
@@ -503,15 +487,7 @@ export function Mayoristas() {
               <span>{p.unidades} unidades · {fechaDiaMes(p.fecha)}</span>
               <span>{p.estado}</span>
             </div>
-            {/* Despachado = bandera azul (en camino); entregado = bandera a cuadros */}
-            <div className={g.trackB}>
-              {[1, 2, 3].map((i) => <i key={i} className={i <= paso[p.estado] ? g.on : ""} />)}
-              {p.estado === "Entregado" ? (
-                <span role="img" aria-label="Bandera a cuadros: entregado" style={{ lineHeight: 0 }}><Bandera tipo="cuadros" size={15} /></span>
-              ) : p.estado === "Despachado" ? (
-                <span role="img" aria-label="Bandera azul: en camino" style={{ lineHeight: 0 }}><Bandera tipo="azul" size={15} /></span>
-              ) : <span style={{ width: 15 }} />}
-            </div>
+            <div className={s.track}>{[1, 2, 3].map((i) => <i key={i} className={i <= paso[p.estado] ? s.on : ""} />)}</div>
           </div>
         ))}
       </div>

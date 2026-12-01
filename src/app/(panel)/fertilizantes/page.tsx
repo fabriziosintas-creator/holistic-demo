@@ -1,20 +1,15 @@
 "use client";
 
-// Fertilizantes Holistic. Arriba, el plan Race por etapa como la palanca
-// PART 1-4 del bidón: al hacer el cambio, el color de toda la página pasa al
-// de la línea. Abajo, las ideas para vender más en dos pestañas
+// Fertilizantes Holistic: ideas para vender más, en dos pestañas
 // (Comercialización e Infraestructura). La pestaña queda en el hash de la URL
 // (#infraestructura) para poder abrirla directo en la demo.
 // La sección 3 (Logística) vive en /logistica.
 
 import Link from "next/link";
-import { useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useSyncExternalStore } from "react";
 import Comercializacion from "@/components/marca/Comercializacion";
 import Infraestructura from "@/components/marca/Infraestructura";
-import { PlanPartes } from "@/components/marca/PlanPartes";
-import f from "@/components/marca/fertilizantes.module.css";
 import s from "@/components/marca/marca.module.css";
-import { PARTES, type Parte } from "@/components/marca/partes";
 import { PageHead, Pill, Tabs } from "@/components/ui";
 
 type Tab = "comercializacion" | "infraestructura";
@@ -48,7 +43,6 @@ const TONO = { Comercialización: "ok", Infraestructura: "info", Logística: "vi
 
 export default function Fertilizantes() {
   const hash = useSyncExternalStore(suscribir, leerHash, hashServidor);
-  const [parte, setParte] = useState<Parte>(1);
   const tab: Tab = hash === "#infraestructura" ? "infraestructura" : "comercializacion";
 
   const cambiar = (t: Tab) => {
@@ -58,7 +52,7 @@ export default function Fertilizantes() {
   };
 
   return (
-    <div className={f.pagina} style={{ "--acento": PARTES[parte].color } as CSSProperties}>
+    <>
       <PageHead
         fase="Marca Holistic · Fertilizantes"
         titulo="Vender más Holistic, con datos"
@@ -67,8 +61,6 @@ export default function Fertilizantes() {
         <Link href="/logistica" className="btn ghost sm">Logística →</Link>
         <Link href="/growshop" className="btn sm">Ir al growshop</Link>
       </PageHead>
-
-      <PlanPartes parte={parte} onParte={setParte} />
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="card-head">
@@ -83,11 +75,11 @@ export default function Fertilizantes() {
           {RANKING.map((r) =>
             r.area === "Logística" ? (
               <Link key={r.n} href="/logistica" className={s.rank}>
-                <b className={f.rankNum}>{r.n}</b><span>{r.idea}</span><Pill tone={TONO[r.area]}>Logística ↗</Pill>
+                <b>{r.n}</b><span>{r.idea}</span><Pill tone={TONO[r.area]}>Logística ↗</Pill>
               </Link>
             ) : (
               <button key={r.n} type="button" className={s.rank} style={{ textAlign: "left" }} onClick={() => cambiar(r.area === "Infraestructura" ? "infraestructura" : "comercializacion")}>
-                <b className={f.rankNum}>{r.n}</b><span>{r.idea}</span><Pill tone={TONO[r.area]}>{r.area === "Infraestructura" ? "Infra" : "Comercial"}</Pill>
+                <b>{r.n}</b><span>{r.idea}</span><Pill tone={TONO[r.area]}>{r.area === "Infraestructura" ? "Infra" : "Comercial"}</Pill>
               </button>
             ),
           )}
@@ -104,6 +96,6 @@ export default function Fertilizantes() {
       />
 
       {tab === "comercializacion" ? <Comercializacion /> : <Infraestructura />}
-    </div>
+    </>
   );
 }

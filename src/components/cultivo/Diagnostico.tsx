@@ -150,7 +150,7 @@ export function Timelapse() {
         {h.map((v, i) => {
           const bh = (v / max) * 100;
           const lenta = atrasadas.some((a) => a.i === i);
-          return <rect key={i} x={i * 10 + 1} y={110 - bh} width="8" height={bh} rx="2" fill={lenta ? "var(--warn)" : i < 16 ? "var(--celeste)" : "var(--rosa)"} opacity={lenta ? 1 : 0.8} />;
+          return <rect key={i} x={i * 10 + 1} y={110 - bh} width="8" height={bh} rx="2" fill={lenta ? "var(--warn)" : i < 16 ? "#5ec8e8" : "#f28ab8"} opacity={lenta ? 1 : 0.8} />;
         })}
         <line x1="0" x2="320" y1="110" y2="110" stroke="var(--line-2)" />
       </svg>

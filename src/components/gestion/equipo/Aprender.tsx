@@ -1,41 +1,17 @@
 "use client";
 
-// Manuales vivos (con video corto: un cuadro de la sala en duotono de la
-// etiqueta), onboarding de voluntarios y reconocimientos.
+// Manuales vivos (con video corto), onboarding de voluntarios y reconocimientos.
 
 import { useEffect, useRef, useState } from "react";
 import s from "@/app/(panel)/equipo/equipo.module.css";
-import { BarraLiquida } from "@/components/marca2/Instrumentos";
-import { PanelFoto } from "@/components/marca2/PanelFoto";
-import { Modal, Pill } from "@/components/ui";
+import { Bar, Modal, Pill } from "@/components/ui";
 import { AsiFunciona, Avatar, Bloque, COLOR_PERSONA, nombrePersona } from "@/components/gestion/comun";
 import { EQUIPO, enRango } from "@/lib/data";
 import { MANUALES, ONBOARDING, type Manual } from "@/lib/data/gestion";
-import { FOTOS, type Foto } from "@/lib/fotos";
 import { useStore } from "@/lib/store";
 import type { TareaUI } from "./TareasDelDia";
 
-/** El cuadro del video de cada manual: dónde se filma el procedimiento. */
-const FOTO_MANUAL: Record<string, Foto> = {
-  riego: FOTOS.salaLed,
-  ec: FOTOS.laboratorio,
-  clima: FOTOS.salaLed,
-  secado: FOTOS.tricomas,
-  poda: FOTOS.plantinManos,
-  esquejes: FOTOS.raices,
-  boveda: FOTOS.laboratorio,
-  envasado: FOTOS.laboratorio,
-  retiro: FOTOS.laboratorio,
-};
-
-/** Play y pausa dibujados (sin glifos). */
-function IcoVideo({ pausa, size = 16 }: { pausa?: boolean; size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden="true">
-      {pausa ? <path d="M4 2.5h2.6v11H4zM9.4 2.5H12v11H9.4z" fill="currentColor" /> : <path d="M4.5 2.3v11.4L13.2 8z" fill="currentColor" />}
-    </svg>
-  );
-}
+const COLORES = ["#5fd38d", "#5ec8e8", "#a98bf0", "#f28ab8"];
 
 export function ManualModal({ manual, onClose }: { manual: Manual | null; onClose: () => void }) {
   const [avance, setAvance] = useState(0);
@@ -60,17 +36,18 @@ export function ManualModal({ manual, onClose }: { manual: Manual | null; onClos
     }, 120);
   };
 
+  const i = manual ? MANUALES.indexOf(manual) : 0;
   const paso = manual ? Math.min(manual.pasos.length - 1, Math.floor((avance / 100) * manual.pasos.length)) : 0;
 
   return (
     <Modal open={!!manual} onClose={cerrar} title={manual ? manual.titulo : ""}>
       {manual && (
         <div className="stack">
-          <PanelFoto foto={FOTO_MANUAL[manual.id] ?? FOTOS.salaLed} linea="etiqueta" sizes="(max-width: 680px) 100vw, 600px" className={s.video}>
-            <button type="button" className={s.play} onClick={reproducir} aria-label={avance > 0 && avance < 100 ? "Reproduciendo el video" : "Reproducir video"}><IcoVideo pausa={avance > 0 && avance < 100} size={18} /></button>
+          <div className={`${s.video} ${s.foto}`} style={{ filter: `hue-rotate(${i * 25}deg)` }}>
+            <button type="button" className={s.play} onClick={reproducir} aria-label="Reproducir video">{avance > 0 && avance < 100 ? "❚❚" : "▶"}</button>
             <span className={s.fotoSello}>Video corto · {manual.minutos} min · {avance > 0 ? manual.pasos[paso] : "tocá para ver"}</span>
             <div className={s.progreso}><i style={{ width: `${avance}%` }} /></div>
-          </PanelFoto>
+          </div>
           <ol className="stack tight" style={{ paddingLeft: 18, margin: 0 }}>
             {manual.pasos.map((p, k) => (
               <li key={p} className="small" style={{ color: avance > 0 && k === paso ? "var(--verde)" : undefined }}>{p}</li>
@@ -87,11 +64,11 @@ export function ManualesVivos({ onAbrir, tareas }: { onAbrir: (id: string) => vo
   return (
     <Bloque titulo="Manuales vivos" idea="Manuales vivos">
       <div className="stack tight">
-        {MANUALES.map((m) => {
+        {MANUALES.map((m, i) => {
           const usos = tareas.filter((t) => t.manual === m.id).length;
           return (
-            <button key={m.id} type="button" className={s.manual} onClick={() => onAbrir(m.id)}>
-              <PanelFoto foto={FOTO_MANUAL[m.id] ?? FOTOS.salaLed} linea="etiqueta" sizes="60px" className={s.manualThumb}><IcoVideo size={13} /></PanelFoto>
+            <button key={m.id} type="button" className="row nowrap" onClick={() => onAbrir(m.id)} style={{ background: "var(--panel-2)", border: "1px solid var(--line)", borderRadius: 8, padding: 8, textAlign: "left" }}>
+              <span className={`${s.thumb} ${s.foto}`} style={{ width: 54, height: 38, filter: `hue-rotate(${i * 25}deg)`, display: "grid", placeItems: "center", color: "#fff", fontSize: 12 }}>▶</span>
               <span style={{ minWidth: 0, flex: 1 }}>
                 <b className="small">{m.titulo}</b>
                 <span className="tiny muted" style={{ display: "block" }}>{m.pasos.length} pasos · video de {m.minutos} min{usos ? ` · en ${usos} tareas de hoy` : ""}</span>
@@ -123,7 +100,7 @@ export function Onboarding() {
         <span><b>Voluntario nuevo</b> <span className="muted">· empezó hoy</span></span>
         <span className="muted">{Math.round(total / 60 * 10) / 10} h en total</span>
       </div>
-      <BarraLiquida valor={pct / 100} titulo={`Recorrido del voluntario: ${pct}%`} alto={12} />
+      <Bar value={pct} color="var(--verde)" />
       <div className="stack tight" style={{ marginTop: 10 }}>
         {ONBOARDING.map((p, i) => (
           <label key={p.paso} className="row nowrap small" style={{ margin: 0, color: "var(--fg)", cursor: "pointer" }}>
@@ -147,17 +124,17 @@ export function Reconocimientos({ tareas }: { tareas: TareaUI[] }) {
   const retiros = auditoria.filter((a) => a.accion === "Retiro" && a.usuario === "Iván T.").length;
 
   const premios = [
-    { titulo: "Más tareas completadas hoy", quien: top.p.id, dato: `${top.n} de ${top.total} tareas` },
-    { titulo: "Sala más estable", quien: respSala, dato: `${salaEstable.nombre}: clima en rango todo el día` },
-    { titulo: "Dispensa sin errores", quien: "ivan", dato: `${retiros} retiros hoy, cero diferencias en la bóveda` },
+    { titulo: "Más tareas completadas hoy", quien: top.p.id, dato: `${top.n} de ${top.total} tareas`, color: COLORES[0] },
+    { titulo: "Sala más estable", quien: respSala, dato: `${salaEstable.nombre}: clima en rango todo el día`, color: COLORES[1] },
+    { titulo: "Dispensa sin errores", quien: "ivan", dato: `${retiros} retiros hoy, cero diferencias en la bóveda`, color: COLORES[2] },
   ];
 
   return (
     <Bloque titulo="Reconocimientos" idea="Reconocimientos">
       <div className="stack tight">
         {premios.map((r, i) => (
-          <div key={r.titulo} className={s.premio}>
-            <span className={s.premioN} aria-hidden="true">{i + 1}</span>
+          <div key={r.titulo} className={s.badge}>
+            <span className={s.medalla} style={{ background: r.color }}>{i + 1}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div className="tiny muted">{r.titulo}</div>
               <div className="row nowrap" style={{ gap: 6 }}><Avatar nombre={nombrePersona(r.quien)} color={COLOR_PERSONA[r.quien]} size={20} /><b className="small">{nombrePersona(r.quien)}</b></div>

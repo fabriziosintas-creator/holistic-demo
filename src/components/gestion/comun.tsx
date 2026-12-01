@@ -71,12 +71,12 @@ export function Avatar({ nombre, color = "var(--panel-3)", size = 28 }: { nombre
   );
 }
 
-/** Color estable por persona del equipo: tintes claros, con el texto en var(--fg). */
+/** Color estable por persona del equipo. */
 export const COLOR_PERSONA: Record<string, string> = {
-  laura: "#ddd3f5",
-  gaston: "#cfe5d5",
-  mariela: "#cde3ef",
-  ivan: "#f1d3e1",
-  carla: "#f1e0b4",
-  bruno: "#dcdcd0",
+  laura: "#3b2f5c",
+  gaston: "#1f4a32",
+  mariela: "#1d3f4a",
+  ivan: "#5a2a40",
+  carla: "#4a3d1d",
+  bruno: "#2c3a2f",
 };

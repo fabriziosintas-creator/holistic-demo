@@ -27,7 +27,7 @@ export function Biblioteca() {
     <Bloque titulo="Biblioteca de genéticas" idea="Biblioteca de genéticas">
       <div className="chips" style={{ marginBottom: 14 }}>
         {GENETICAS.map((x) => (
-          <button key={x.id} type="button" className={`chip ${gen === x.id ? "on" : ""}`} onClick={() => setGen(x.id)} style={gen === x.id ? { borderColor: x.color, color: "var(--fg)", background: "var(--panel-2)", fontWeight: 650 } : undefined}>
+          <button key={x.id} type="button" className={`chip ${gen === x.id ? "on" : ""}`} onClick={() => setGen(x.id)} style={gen === x.id ? { borderColor: x.color, color: x.color, background: "var(--panel-2)" } : undefined}>
             <GenDot gen={x.id} />{x.nombre}
           </button>
         ))}
@@ -36,7 +36,7 @@ export function Biblioteca() {
         <div className="stack">
           <div>
             <div className="row" style={{ gap: 8 }}>
-              <h3 style={{ margin: 0, fontSize: 24, fontFamily: "var(--f-display)", fontWeight: 900, fontStyle: "italic", textTransform: "uppercase", color: `color-mix(in srgb, ${g.color} 80%, var(--fg))` }}>{g.nombre}</h3>
+              <h3 style={{ margin: 0, fontSize: 24, fontFamily: "var(--f-display)", textTransform: "uppercase", color: g.color }}>{g.nombre}</h3>
               <Pill>{g.tipo}</Pill>
               {g.disponible ? <Pill tone="ok">{fmt(stock[gen])} g en la dispensa</Pill> : <Pill tone="violeta">Próxima</Pill>}
             </div>

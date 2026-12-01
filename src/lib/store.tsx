@@ -104,7 +104,7 @@ export interface Store extends Estado, Acciones {
   usuario: string;
   stock: Record<GeneticaId, number>;
   socio: (n: number) => Socio | undefined;
-  toasts: { id: number; msg: string; hora: string }[];
+  toasts: { id: number; msg: string }[];
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -120,7 +120,7 @@ const nuevoId = (p: string) => `${p}${++seq}`;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [st, setSt] = useState<Estado>(inicial);
-  const [toasts, setToasts] = useState<{ id: number; msg: string; hora: string }[]>([]);
+  const [toasts, setToasts] = useState<{ id: number; msg: string }[]>([]);
   const ref = useRef(st);
   useEffect(() => {
     ref.current = st;
@@ -128,8 +128,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback((msg: string) => {
     const id = ++seq;
-    // La hora se toma al crear el aviso (en el evento), no en el render.
-    setToasts((t) => [...t.slice(-2), { id, msg, hora: horaAhora() }]);
+    setToasts((t) => [...t.slice(-2), { id, msg }]);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
   }, []);
 

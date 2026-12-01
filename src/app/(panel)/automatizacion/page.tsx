@@ -1,37 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bandera, type TipoBandera } from "@/components/carrera";
 import { BlockHead, Gauge, IdeaCard, css } from "@/components/cultivo/piezas";
-import { Instrumento, Tablero } from "@/components/cultivo/Tablero";
-import { Odometro } from "@/components/marca2/Instrumentos";
-import { Bar, BarsH, PageHead, Pill, Toggle } from "@/components/ui";
-import { DISPOSITIVOS, EQUIPO, PROD, enRango, planNutricion, vpd, type Dispositivo, type EventoSala, type Sala } from "@/lib/data";
+import { Bar, BarsH, Kpi, PageHead, Pill, Toggle } from "@/components/ui";
+import { DISPOSITIVOS, EQUIPO, PROD, enRango, planNutricion, vpd, type Dispositivo, type Sala } from "@/lib/data";
 import { INTEGRACIONES, MANTENIMIENTO, TARIFA_KWH, TARIFA_NOCHE, consumoSala, dosisTexto, lineaDePlan, objetivoFlora, semanaPlanSala } from "@/lib/data/cultivo";
 import { fmt, money, seeded } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { Circuito, REGLAS, Reles, estadoDe, leer, type Regla } from "./Circuito";
-import au from "./automatizacion.module.css";
 
 const corto = (s: Sala) => s.nombre.split(" · ")[0];
 const NOMBRE_DEV = Object.fromEntries(DISPOSITIVOS.map((d) => [d.id, d.nombre])) as Record<Dispositivo, string>;
 
 export default function AutomatizacionPage() {
-  const { salas, eventos, toast, addAudit } = useStore();
-  const [activas, setActivas] = useState<Record<string, boolean>>(() => Object.fromEntries(REGLAS.map((r) => [r.id, true])));
+  const { salas, eventos } = useStore();
   const costoDia = salas.reduce((a, s) => a + consumoSala(s).reduce((b, c) => b + c.costo, 0), 0);
   const alertas = eventos.filter((e) => e.nivel === "warn" || e.nivel === "crit").length;
-  const estados = REGLAS.map((r) => estadoDe(activas[r.id], leer(r, salas, eventos)));
-  const nActivas = estados.filter((e) => e !== "pausada").length;
-  const disparando = estados.filter((e) => e === "dispara").length;
-
-  const alternar = (r: Regla) => {
-    const on = !activas[r.id];
-    setActivas((x) => ({ ...x, [r.id]: on }));
-    addAudit("Regla", `${on ? "Activada" : "Pausada"}: ${r.si}`);
-    toast(on ? "Regla activada" : "Regla pausada. Queda en el registro.");
-  };
-
   return (
     <>
       <PageHead
@@ -39,49 +22,33 @@ export default function AutomatizacionPage() {
         titulo="Las salas se cuidan solas"
         lead="Cada sala sabe en qué semana está y ajusta clima, riego y luz al objetivo de esa etapa. Si algo se sale de rango, actúa y avisa. Vos solo mirás."
       />
-      <Tablero label="Indicadores de la automatización">
-        <Instrumento
-          i={0}
-          rotulo="Reglas activas"
-          valor={<><Odometro valor={nActivas} /><small>de {REGLAS.length}</small></>}
-          indicador={<Reles estados={estados} />}
-          detalle={disparando ? <><b>{disparando}</b> disparando ahora · clima, riego, luz y cortes</> : "Clima, riego, luz y cortes"}
-        />
-        <Instrumento i={1} rotulo="Eventos registrados hoy" valor={<Odometro valor={eventos.length} />} detalle="Se actualiza en vivo" />
-        <Instrumento i={2} rotulo="Costo de energía hoy" valor={money(costoDia)} detalle={`Tarifa de ejemplo ${money(TARIFA_KWH)} por kWh`} />
-        <Instrumento
-          i={3}
-          rotulo="Alertas de salas"
-          valor={<Odometro valor={alertas} />}
-          indicador={<Bandera tipo={alertas ? "amarilla" : "verde"} size={34} />}
-          detalle="Todas con respuesta automática"
-          tono={alertas ? "warn" : undefined}
-        />
-      </Tablero>
-
-      <Circuito salas={salas} eventos={eventos} activas={activas} onToggle={alternar} />
-
-      {/* El registro y el apagón al lado del circuito: lo que pasa acá enciende los cables de arriba */}
-      <div className="grid g2 mt">
-        <RegistroEventos />
-        <Apagon />
+      <div className="grid g4">
+        <Kpi lab="Reglas activas" val={REGLAS.length} sub="Clima, riego, luz y cortes" tone="ok" />
+        <Kpi lab="Eventos registrados hoy" val={eventos.length} sub="Se actualiza en vivo" />
+        <Kpi lab="Costo de energía hoy" val={money(costoDia)} sub={`Tarifa de ejemplo ${money(TARIFA_KWH)} por kWh`} />
+        <Kpi lab="Alertas de salas" val={alertas} sub="Todas con respuesta automática" tone={alertas ? "warn" : "ok"} />
       </div>
 
       <div className="mt"><PilotoClima /></div>
 
+      <div className="grid g2 mt">
+        <Reglas />
+        <RegistroEventos />
+      </div>
       <div className="grid g2 mt">
         <Fertirriego />
         <Alarmas />
       </div>
       <div className="grid g2 mt">
         <Escenas />
+        <Apagon />
+      </div>
+      <div className="grid g2 mt">
         <Energia />
-      </div>
-      <div className="grid g2 mt">
         <RiegoNecesidad />
-        <AmanecerAtardecer />
       </div>
-      <div className="grid g2 mt">
+      <div className="grid g3 mt">
+        <AmanecerAtardecer />
         <Mantenimiento />
         <Integracion />
       </div>
@@ -141,7 +108,7 @@ function PilotoClima() {
                 ["VPD", `${fmt(v, 2)}`, v, s.obj.vpd, 0.3, 2, `${fmt(s.obj.vpd[0], 1)} a ${fmt(s.obj.vpd[1], 1)}`],
               ] as const).map(([lab, txt, val, r, mn, mx, objTxt]) => (
                 <div key={lab} style={{ marginBottom: 6 }}>
-                  <div className="row between tiny"><span className="muted">{lab} <span>obj. {objTxt}</span></span><b className={`mono ${enRango(val, r as [number, number]) ? "" : "warn-text"}`}>{txt}</b></div>
+                  <div className="row between tiny"><span className="muted">{lab} <span style={{ opacity: 0.7 }}>obj. {objTxt}</span></span><b className={`mono ${enRango(val, r as [number, number]) ? "" : "warn-text"}`}>{txt}</b></div>
                   <Gauge value={val} rango={r as [number, number]} min={mn} max={mx} />
                 </div>
               ))}
@@ -177,15 +144,52 @@ function PilotoClima() {
   );
 }
 
-/* ---------- Registro de eventos ---------- */
+/* ---------- Reglas y registro ---------- */
 
-// Cada nivel con su bandera de carrera: lo resuelto cierra con la bandera a cuadros.
-const BANDERA_NIVEL: Record<EventoSala["nivel"], TipoBandera> = { info: "azul", warn: "amarilla", crit: "roja", ok: "cuadros" };
+const REGLAS = [
+  { id: "hum", si: "la humedad pasa el objetivo de la etapa", entonces: "prende el deshumidificador y avisa por WhatsApp al responsable" },
+  { id: "temp", si: "la temperatura pasa el objetivo", entonces: "extractor al 100%" },
+  { id: "riego", si: "el sustrato baja de 35%", entonces: "riega 2 L por maceta con la dosis Holistic de la semana" },
+  { id: "co2", si: "el CO2 baja de 600 ppm con las luces prendidas", entonces: "inyecta CO2 hasta 900 ppm" },
+  { id: "luz", si: "se corta la luz", entonces: "avisa al instante y reenciende de a uno" },
+  { id: "foto", si: "la sala pasa a floración", entonces: "cambia solo el fotoperíodo a 12/12" },
+];
+
+function Reglas() {
+  const { eventos, toast, addAudit } = useStore();
+  const [activas, setActivas] = useState<Record<string, boolean>>(Object.fromEntries(REGLAS.map((r) => [r.id, true])));
+  const veces = (id: string) => eventos.filter((e) => (id === "hum" ? /humedad/i.test(e.mensaje) : id === "temp" ? /temperatura/i.test(e.mensaje) : id === "riego" ? /riego/i.test(e.mensaje) : id === "luz" ? /luz|apag/i.test(e.mensaje) : false)).length;
+  return (
+    <div className="card">
+      <BlockHead titulo="Reglas activas" />
+      <div className="stack tight">
+        {REGLAS.map((r) => (
+          <div key={r.id} className="row nowrap" style={{ alignItems: "flex-start", padding: "6px 0", borderBottom: "1px dashed var(--line)" }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div className="small"><span className="muted">Si</span> {r.si} <span className="muted">→</span> {r.entonces}</div>
+              <div className="tiny muted">{veces(r.id)} veces hoy</div>
+            </div>
+            <Toggle
+              on={activas[r.id]}
+              label={`Regla: ${r.si}`}
+              onClick={() => {
+                const on = !activas[r.id];
+                setActivas((a) => ({ ...a, [r.id]: on }));
+                addAudit("Regla", `${on ? "Activada" : "Pausada"}: ${r.si}`);
+                toast(on ? "Regla activada" : "Regla pausada. Queda en el registro.");
+              }}
+            />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function RegistroEventos() {
   const { eventos, salas, addEvento, toast } = useStore();
   return (
-    <section className={`etq ${au.registro}`}>
+    <div className="card">
       <BlockHead titulo="Registro de eventos en vivo">
         <button
           type="button"
@@ -198,19 +202,16 @@ function RegistroEventos() {
           Probar una regla
         </button>
       </BlockHead>
-      <ol className={`${au.log} ${css.scroll}`}>
+      <div className={`stack tight ${css.scroll}`}>
         {eventos.map((e) => (
-          <li key={e.id} className={au.evento}>
-            <time>{e.hora}</time>
-            <Bandera tipo={BANDERA_NIVEL[e.nivel]} size={16} />
-            <span className={au.eventoTxt}>
-              <span className={`pill ${e.nivel}`}>{salas.find((s) => s.id === e.sala)?.nombre.split(" · ")[0] ?? "Todas"}</span>
-              {e.mensaje}
-            </span>
-          </li>
+          <div key={e.id} className="row nowrap small" style={{ alignItems: "flex-start" }}>
+            <span className="mono muted">{e.hora}</span>
+            <span className={`pill ${e.nivel}`}>{salas.find((s) => s.id === e.sala)?.nombre.split(" · ")[0] ?? "Todas"}</span>
+            <span>{e.mensaje}</span>
+          </div>
         ))}
-      </ol>
-    </section>
+      </div>
+    </div>
   );
 }
 

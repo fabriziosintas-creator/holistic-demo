@@ -38,7 +38,19 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
 
-## Rediseño completo por zonas (01/12/2026) — TODAS las tandas hechas y publicadas
+## VUELTA AL DISEÑO ORIGINAL (01/12/2026) — vigente
+Pedido de Fabrizio: "volvé a la idea original aunque parezca hecha con IA, yo después modifico".
+Motivo: los rediseños llevaron la estética de la etiqueta Race (autos, banderas, boxes) a todo el
+sistema, y el club es de cultivo y salud, no de carreras.
+- Se restauró `src/` y `public/` al commit 486b609 (diseño oscuro del 28/11), salvo la intro de
+  Fabrizio: `src/components/intro/`, `src/app/(panel)/layout.tsx` y `src/app/api/acceso/route.ts`
+  quedan como estaban (la intro se probó encima del diseño original y anda).
+- package.json no se tocó: quedan instaladas motion, gsap, R3F, drei y lenis (la intro usa three,
+  R3F, gsap y postprocessing).
+- Los rediseños de abajo quedan como historial: se pueden recuperar de los commits 30ae8c5
+  ("La etiqueta"), c7bf8f2 y d4c8036 ("La etiqueta, con volumen").
+
+## Rediseño completo por zonas (01/12/2026) — DESHECHO, ver arriba
 Etapa 1 (sistema, Inicio, acceso) commit c7bf8f2. Etapa 2 (todas las zonas) en el commit siguiente.
 - Club: padrón con mini-carnets y ficha que se expande desde la fila (layoutId) · alta como trámite de
   licencia con barra líquida · dispensa como mostrador (láser, balanza, cupo-bidón, bandera roja) ·
@@ -64,7 +76,7 @@ Etapa 1 (sistema, Inicio, acceso) commit c7bf8f2. Etapa 2 (todas las zonas) en e
   precios de ejemplo.
 - La intro del portal (src/components/intro/) la hace Fabrizio en otra sesión: no tocarla.
 
-## Rediseño "La etiqueta, con volumen" (30/11/2026) — etapa 1 hecha y publicada
+## Rediseño "La etiqueta, con volumen" (30/11/2026) — DESHECHO el 01/12, ver arriba
 Guía completa: `../PROMPT-rediseno-Holistic.md` (leerlo antes de seguir). Suma profundidad, fotos, 3D y movimiento.
 - Etapa 1 HECHA (sistema + `/` + `/acceso`), tsc/eslint limpios, barrido de 27 rutas sin errores:
   - Tipografía: Archivo variable (wdth) en cursiva expandida para títulos y números + Plex Mono para
@@ -88,7 +100,7 @@ Guía completa: `../PROMPT-rediseno-Holistic.md` (leerlo antes de seguir). Suma 
   Componentes pendientes: Carnet (tilt), Circuito (lote), BarridoCuadros grande y Semaforo ya existen.
 - Aviso conocido: three avisa "THREE.Clock deprecado" desde @react-three/fiber (es de la librería).
 
-## Rediseño "La etiqueta" (29/11/2026) — zonas 1 y 2 publicadas el 30/11 (GitHub + Vercel)
+## Rediseño "La etiqueta" (29/11/2026) — DESHECHO el 01/12, ver arriba
 Pedido: que no parezca hecho con IA, más de la marca, cada sección con algo propio, sin degradés.
 Dirección: el bidón Race. Fondo claro (blanco hueso), barra lateral verde etiqueta, títulos y números
 en cursiva pesada, colores planos, banderas de carrera para estados y caja de cambios "PART 1-4" para etapas.

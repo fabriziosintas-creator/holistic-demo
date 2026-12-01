@@ -1,6 +1,6 @@
 "use client";
 
-// Animaciones chicas del Inicio: números que cuentan y curvas planas.
+// Animaciones chicas del Inicio: números que cuentan y curvas con degradé.
 
 import { useEffect, useRef, useState } from "react";
 import { fmt } from "@/lib/format";
@@ -33,8 +33,8 @@ export function Contador({ value, dec = 0, pre = "", suf = "", ms }: { value: nu
   return <>{pre}{fmt(v, dec)}{suf}</>;
 }
 
-/** Curva con área plana (sin degradé) y franja del rango objetivo. */
-export function AreaSpark({ values, color, area = "var(--menta)", band, height = 46 }: { values: number[]; color: string; area?: string; band?: [number, number]; height?: number }) {
+/** Curva con área en degradé y franja del rango objetivo. */
+export function AreaSpark({ values, color, band, height = 46, id }: { values: number[]; color: string; band?: [number, number]; height?: number; id: string }) {
   if (values.length < 2) return <div style={{ height }} />;
   const W = 240;
   const lo0 = Math.min(...values, band ? band[0] : Infinity);
@@ -45,11 +45,18 @@ export function AreaSpark({ values, color, area = "var(--menta)", band, height =
   const x = (i: number) => (i / (values.length - 1)) * W;
   const y = (v: number) => height - ((v - lo) / (hi - lo)) * height;
   const linea = values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const gid = `area-${id}`;
   return (
     <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} preserveAspectRatio="none" role="img" aria-label="Tendencia">
-      {band && <rect x="0" y={y(band[1])} width={W} height={Math.max(0, y(band[0]) - y(band[1]))} fill="var(--verde-bg)" />}
-      <path d={`${linea}L${W},${height}L0,${height}Z`} fill={area} opacity={band ? 0.55 : 1} />
-      <path d={linea} fill="none" stroke={color} strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id={gid} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor={color} stopOpacity="0.38" />
+          <stop offset="100%" stopColor={color} stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {band && <rect x="0" y={y(band[1])} width={W} height={Math.max(0, y(band[0]) - y(band[1]))} fill="#5fd38d" opacity="0.07" />}
+      <path d={`${linea}L${W},${height}L0,${height}Z`} fill={`url(#${gid})`} />
+      <path d={linea} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
 }

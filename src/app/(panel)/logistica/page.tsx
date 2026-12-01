@@ -1,11 +1,5 @@
 "use client";
 
-// Logística de fertilizantes, "La etiqueta, con volumen": arriba el panel con
-// el tablero del día y el mapa de la Argentina (cada envío es una ruta con su
-// bandera de carrera); después los locales aliados, los envíos (seguimiento por
-// WhatsApp, etiquetas y remitos en papel), el depósito y la suscripción.
-// Todo con datos de ejemplo.
-
 import Link from "next/link";
 import { PageHead } from "@/components/ui";
 import { PedidosWhatsApp, PuntosRetiro, Reposicion } from "@/components/logistica/Aliados";
@@ -25,13 +19,11 @@ const SECCIONES = [
 ];
 
 function Seccion({ id, num, titulo, children }: { id: string; num: string; titulo: string; children: React.ReactNode }) {
-  const [n, de] = num.split(" / ");
   return (
     <section id={id} className={s.seccion}>
       <div className={s.seccionHead}>
-        <span className={s.seccionNum}>{n}<small>/ {de}</small></span>
+        <span className="phase">{num}</span>
         <h2>{titulo}</h2>
-        <span className={s.seccionLinea} aria-hidden="true" />
       </div>
       {children}
     </section>

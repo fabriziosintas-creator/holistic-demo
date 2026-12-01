@@ -2,27 +2,18 @@
 
 // Ficha completa del socio: semáforo, carnet con QR dinámico, perfil de gustos,
 // retiros, REPROCANN acompañado, cuidador, padrino, pausa/baja y legajo portable.
-//
-// Se abre expandiéndose desde la fila del padrón (motion, layoutId): la placa de
-// la fila crece hasta ser la hoja y el mini-carnet crece hasta el dorsal de la
-// cabecera. Esc, clic afuera o "Cerrar" la cierran y el foco vuelve a la fila.
 
-import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as RKeyboardEvent } from "react";
-import { Bandera, type TipoBandera } from "@/components/carrera";
-import { BarraLiquida } from "@/components/marca2/Instrumentos";
-import { Ola } from "@/components/marca2/Ola";
-import { AlertBox, BarsH, Columns, GenTag, IdeaTag, Pill, QR, Radar, Tabs } from "@/components/ui";
+import { useState } from "react";
+import { AlertBox, BarsH, Columns, GenTag, IdeaTag, Modal, Pill, QR, Radar, Tabs } from "@/components/ui";
 import { GEN, TERPENOS, type Socio } from "@/lib/data";
 import {
-  CUPO_SOCIOS, LISTA_ESPERA, LUZ_TEXTO, PASOS_RENOVACION, avisosReprocann, cuotaAdeudada, firma, ordenarEspera, perfilGustos, primerNombre, semaforo, type Luz,
+  CUPO_SOCIOS, LISTA_ESPERA, PASOS_RENOVACION, avisosReprocann, cuotaAdeudada, firma, ordenarEspera, perfilGustos, primerNombre, semaforo,
 } from "@/lib/data/club";
 import { HOY, dias, fechaCorta, fmt, horaAhora, mesNombre, money, sumarDias } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { CarnetDigital, hojaCss, imprimirHoja } from "./piezas";
+import { Avatar, CarnetDigital, LuzDot, Semaforo, hojaCss, imprimirHoja } from "./piezas";
 import { marcarEnviado, setClub, useClub } from "./useClub";
-import css from "./club.module.css";
 
 export type TabFicha = "resumen" | "gustos" | "retiros" | "reprocann" | "membresia" | "legajo";
 
@@ -35,180 +26,51 @@ const TABS: { id: TabFicha; label: string }[] = [
   { id: "legajo", label: "Legajo" },
 ];
 
-/** Curva de la marca para todo lo que viaja entre la fila y la ficha. */
-const VIAJE = { duration: 0.42, ease: [0.2, 0.8, 0.2, 1] as const };
-
-/** Lo de adentro de la hoja aparece cuando la hoja ya casi terminó de crecer. */
-const APARECE = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { delay: 0.16, duration: 0.26 } },
-  exit: { opacity: 0, transition: { duration: 0.1 } },
-};
-
-const ENFOCABLES = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-/** Bandera de carrera para cada luz del semáforo. */
-export const BANDERA_LUZ: Record<Luz, TipoBandera> = { ok: "verde", warn: "amarilla", crit: "roja" };
-
-const iniciales = (nombre: string) => nombre.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
-
-/** Semáforo de calle: rojo arriba, amarillo al medio, verde abajo. Se prende solo la del estado. */
-export function Luces({ luz, grande }: { luz: Luz; grande?: boolean }) {
-  return (
-    <span className={`${css.luces} ${grande ? css.lucesGrande : ""}`} role="img" aria-label={`Semáforo ${LUZ_TEXTO[luz].toLowerCase()}`}>
-      <i className={luz === "crit" ? css.lucesRoja : undefined} />
-      <i className={luz === "warn" ? css.lucesAmarilla : undefined} />
-      <i className={luz === "ok" ? css.lucesVerde : undefined} />
-    </span>
-  );
-}
-
-/** El carnet en chico: dorsal en la mitad verde y el semáforo en la blanca, como
- *  el carnet de verdad. Con `viaja`, comparte layoutId con la cabecera de la ficha. */
-export function MiniCarnet({ socio, luz, viaja }: { socio: Socio; luz: Luz; viaja?: boolean }) {
-  return (
-    <motion.span layoutId={viaja ? `carnet-${socio.n}` : undefined} className={css.miniCarnet} style={{ borderRadius: 6 }} transition={VIAJE}>
-      <span className={css.miniVerde}>
-        <span className={css.miniIni} aria-hidden="true">{iniciales(socio.nombre)}</span>
-        <motion.span layoutId={viaja ? `dorsal-${socio.n}` : undefined} className={css.miniNum} transition={VIAJE}>{socio.n}</motion.span>
-        <Ola className={css.miniOla} color="var(--panel)" respira={false} />
-      </span>
-      <span className={css.miniBlanca}><Luces luz={luz} /></span>
-    </motion.span>
-  );
-}
-
 export function FichaSocio({ n, tab, onClose, onAbrir }: { n: number | null; tab?: TabFicha; onClose: () => void; onAbrir: (n: number, tab?: TabFicha) => void }) {
   const { socio } = useStore();
   const s = n != null ? socio(n) : undefined;
-  const abierta = !!s;
-  const quienAbrio = useRef<HTMLElement | null>(null);
-
-  // Foco: se recuerda qué abrió la ficha (antes de que la hoja tome el foco) y se le devuelve al cerrarla.
-  useLayoutEffect(() => {
-    if (abierta) {
-      if (!quienAbrio.current && document.activeElement instanceof HTMLElement) quienAbrio.current = document.activeElement;
-    } else if (quienAbrio.current) {
-      quienAbrio.current.focus({ preventScroll: true });
-      quienAbrio.current = null;
-    }
-  }, [abierta]);
-
-  useEffect(() => {
-    if (!abierta) return;
-    const k = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
-  }, [abierta, onClose]);
-
+  if (!s) return null;
   return (
-    <AnimatePresence>
-      {s && <motion.div key="fondo" className={css.fichaFondo} onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} aria-hidden="true" />}
-      {s && <Hoja key={s.n} s={s} tab={tab ?? "resumen"} onClose={onClose} onAbrir={onAbrir} />}
-    </AnimatePresence>
-  );
-}
-
-function Hoja({ s, tab, onClose, onAbrir }: { s: Socio; tab: TabFicha; onClose: () => void; onAbrir: (n: number, tab?: TabFicha) => void }) {
-  const club = useClub();
-  const mem = club.membresia[s.n];
-  const sem = semaforo(s);
-  const titulo = useId();
-  const hoja = useRef<HTMLDivElement>(null);
-  const cerrar = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    cerrar.current?.focus({ preventScroll: true });
-  }, []);
-
-  // El foco queda adentro de la ficha mientras está abierta.
-  const atrapar = (e: RKeyboardEvent<HTMLDivElement>) => {
-    if (e.key !== "Tab" || !hoja.current) return;
-    const f = Array.from(hoja.current.querySelectorAll<HTMLElement>(ENFOCABLES)).filter((el) => el.offsetParent !== null);
-    if (!f.length) return;
-    const primero = f[0];
-    const ultimo = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === primero) {
-      e.preventDefault();
-      ultimo.focus();
-    } else if (!e.shiftKey && document.activeElement === ultimo) {
-      e.preventDefault();
-      primero.focus();
-    }
-  };
-
-  return (
-    <div className={css.fichaMarco}>
-      <motion.div
-        ref={hoja}
-        layoutId={`ficha-${s.n}`}
-        className={css.fichaHoja}
-        style={{ borderRadius: 12 }}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titulo}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0, transition: { duration: 0.3 } }}
-        transition={VIAJE}
-        onKeyDown={atrapar}
-      >
-        {/* La cabecera es la etiqueta: dorsal en verde | datos en blanco, cortados por la ola */}
-        <header className={css.fichaCabeza}>
-          <motion.div layoutId={`carnet-${s.n}`} className={css.fichaDorsal} style={{ borderRadius: 0 }} transition={VIAJE}>
-            <span className={css.fichaTipo}>{s.cuidador ? "Licencia de socio · con cuidador" : "Licencia de socio"}</span>
-            <span className={css.fichaDorsalFila}>
-              <span className={css.fichaIni} aria-hidden="true">{iniciales(s.nombre)}</span>
-              <span className={css.fichaN}>N°</span>
-              <motion.span layoutId={`dorsal-${s.n}`} className={css.fichaNumero} transition={VIAJE}>{s.n}</motion.span>
-            </span>
-            <span className={css.fichaTipo}>Socio desde {fechaCorta(s.alta)}</span>
-            <Ola className={css.fichaOla} color="var(--panel)" respira={false} />
-          </motion.div>
-          <motion.div className={css.fichaInfo} {...APARECE}>
-            <span className="rotulo">{s.objetivo} · nivel {s.nivel} · {s.edad} años</span>
-            <h2 id={titulo} className={css.fichaNombre}>{s.nombre}</h2>
-            <span className={css.fichaEstado}><Luces luz={sem.luz} grande />{sem.resumen}</span>
-            <span className={css.fichaBanderas}>
-              {sem.chequeos.map((c) => (
-                <span key={c.clave} className={css.fichaBandera} title={c.texto}>
-                  <Bandera tipo={BANDERA_LUZ[c.luz]} size={15} />{c.label}
-                </span>
-              ))}
-              {mem?.tipo === "pausa" && <span className={css.fichaBandera}><Bandera tipo="azul" size={15} />Membresía en pausa</span>}
-              {mem?.tipo === "baja" && <Pill tone="crit">Dado de baja</Pill>}
-              {s.cumple === HOY.slice(5) && <Pill tone="rosa">Cumple hoy</Pill>}
-            </span>
-          </motion.div>
-          <motion.div className={css.fichaAcciones} {...APARECE}>
-            <button ref={cerrar} type="button" className="btn ghost sm" onClick={onClose}>Cerrar</button>
-            <Link href={`/socio?n=${s.n}`} target="_blank" className={css.fichaApp}>Ver su app ↗</Link>
-          </motion.div>
-        </header>
-        <motion.div className={css.fichaCuerpo} {...APARECE}>
-          <FichaContenido key={tab} s={s} tabInicial={tab} onAbrir={onAbrir} />
-        </motion.div>
-      </motion.div>
-    </div>
+    <Modal open onClose={onClose} wide title={`Ficha de ${s.nombre} · #${s.n}`}>
+      <FichaContenido key={`${s.n}-${tab ?? "resumen"}`} s={s} tabInicial={tab ?? "resumen"} onAbrir={onAbrir} />
+    </Modal>
   );
 }
 
 function FichaContenido({ s, tabInicial, onAbrir }: { s: Socio; tabInicial: TabFicha; onAbrir: (n: number, tab?: TabFicha) => void }) {
   const [tab, setTab] = useState<TabFicha>(tabInicial);
+  const club = useClub();
+  const mem = club.membresia[s.n];
+
   return (
-    <>
-      <div className={css.fichaTabs}>
-        <Tabs tabs={TABS} value={tab} onChange={setTab} />
+    <div>
+      <div className="row between" style={{ marginBottom: 14 }}>
+        <div className="row">
+          <Avatar nombre={s.nombre} n={s.n} size={44} />
+          <div>
+            <div className="row" style={{ gap: 8 }}>
+              <b style={{ fontSize: 17 }}>{s.nombre}</b>
+              <span className="mono muted">#{s.n}</span>
+              <Semaforo socio={s} />
+            </div>
+            <div className="row small muted" style={{ gap: 6, marginTop: 2 }}>
+              <Pill tone={s.nivel === "Cosecha" ? "violeta" : s.nivel === "Planta" ? "info" : "ok"}>{s.nivel}</Pill>
+              <span>{s.objetivo}</span>
+              {mem && <Pill tone={mem.tipo === "baja" ? "crit" : "warn"}>{mem.tipo === "baja" ? "Dado de baja" : "Membresía en pausa"}</Pill>}
+              {s.cumple === HOY.slice(5) && <Pill tone="rosa">Cumple hoy</Pill>}
+            </div>
+          </div>
+        </div>
+        <Link href={`/socio?n=${s.n}`} target="_blank" className="btn ghost sm">Ver su app ↗</Link>
       </div>
+      <Tabs tabs={TABS} value={tab} onChange={setTab} />
       {tab === "resumen" && <TabResumen s={s} onAbrir={onAbrir} />}
       {tab === "gustos" && <TabGustos s={s} />}
       {tab === "retiros" && <TabRetiros s={s} />}
       {tab === "reprocann" && <TabReprocann s={s} />}
       {tab === "membresia" && <TabMembresia s={s} />}
       {tab === "legajo" && <TabLegajo s={s} />}
-    </>
+    </div>
   );
 }
 
@@ -223,80 +85,73 @@ function TabResumen({ s, onAbrir }: { s: Socio; onAbrir: (n: number, tab?: TabFi
   const ahijados = st.socios.filter((x) => x.padrino === s.n);
   const premio = club.enviados[`padrino-${s.n}`];
   const deuda = cuotaAdeudada(s);
-  const banderaCuota: TipoBandera = s.cuota === "Al día" ? "verde" : s.cuota === "Debe 1 mes" ? "amarilla" : "roja";
 
   return (
     <div className="stack">
       <div className="grid g2">
         <div className="stack">
-          <section className="card flat">
+          <div className="card flat">
             <div className="card-head">
               <h2>Semáforo</h2>
               <IdeaTag>Semáforo de cada socio</IdeaTag>
             </div>
-            <ul className={css.chequeos}>
-              {sem.chequeos.map((c) => (
-                <li key={c.clave}>
-                  <Bandera tipo={BANDERA_LUZ[c.luz]} size={17} />
-                  <span className="rotulo">{c.label}</span>
-                  <span className="small">{c.texto}</span>
-                </li>
-              ))}
-            </ul>
-            <AlertBox tone={sem.luz === "crit" ? "crit" : sem.luz === "ok" ? "ok" : "warn"} title={sem.resumen}>En la sede se ve así de un vistazo al escanear el carnet.</AlertBox>
-          </section>
-          <section className="card flat">
-            <h2>Datos de la licencia</h2>
-            <dl className={css.datos}>
-              {[
-                ["Edad", `${s.edad} años`],
-                ["DNI", s.dni],
-                ["Teléfono", s.telefono],
-                ["Socio desde", fechaCorta(s.alta)],
-                ["Objetivo", s.objetivo],
-                ["Cupo mensual", `${s.cupo} g (usó ${s.usado} g)`],
-                ["Cultiva en casa", s.cultivaEnCasa ? "Sí" : "No"],
-                ["Consentimiento de datos", s.consentimientoDatos ? "Firmado" : "Pendiente"],
-              ].map(([k, v]) => (
-                <div key={k}><dt className="rotulo">{k}</dt><dd>{v}</dd></div>
-              ))}
-            </dl>
-            <div className="row" style={{ marginTop: 10, gap: 4 }}>
-              <span className="rotulo" style={{ marginRight: 4 }}>Favoritas</span>
+            {sem.chequeos.map((c) => (
+              <div className="sensor" key={c.clave}>
+                <span className="row nowrap" style={{ gap: 8 }}><LuzDot luz={c.luz} />{c.label}</span>
+                <span className="small" style={{ textAlign: "right" }}>{c.texto}</span>
+              </div>
+            ))}
+            <div style={{ marginTop: 10 }}>
+              <AlertBox tone={sem.luz === "crit" ? "crit" : sem.luz === "ok" ? "ok" : "warn"} title={sem.resumen}>En la sede se ve así de un vistazo al escanear el carnet.</AlertBox>
+            </div>
+          </div>
+          <div className="card flat">
+            <h2>Datos</h2>
+            {[
+              ["Edad", `${s.edad} años`],
+              ["DNI", s.dni],
+              ["Teléfono", s.telefono],
+              ["Socio desde", fechaCorta(s.alta)],
+              ["Objetivo", s.objetivo],
+              ["Cupo mensual", `${s.cupo} g (usó ${s.usado} g)`],
+              ["Cultiva en casa", s.cultivaEnCasa ? "Sí" : "No"],
+              ["Consentimiento de datos", s.consentimientoDatos ? "Firmado" : "Pendiente"],
+            ].map(([k, v]) => (
+              <div className="sensor" key={k}><span className="muted small">{k}</span><span className="small">{v}</span></div>
+            ))}
+            <div className="row" style={{ marginTop: 8, gap: 4 }}>
+              <span className="muted small">Favoritas:</span>
               {s.fav.map((g) => <GenTag key={g} gen={g} />)}
             </div>
-          </section>
+          </div>
         </div>
         <div className="stack">
-          <section>
+          <div>
             <div className="card-head">
               <h2>Carnet digital</h2>
               <IdeaTag>Carnet digital con QR dinámico</IdeaTag>
             </div>
             <CarnetDigital socio={s} wallet />
-          </section>
-          <section className="card flat">
-            <div className={css.cuota}>
-              <span className={css.cuotaEstado}>
-                <Bandera tipo={banderaCuota} size={22} />
-                <span>
-                  <span className="rotulo" style={{ display: "block" }}>Cuota mensual</span>
-                  <b className={s.cuota === "Al día" ? "ok-text" : s.cuota === "Debe 1 mes" ? "warn-text" : "crit-text"}>{s.cuota}</b>
-                  {deuda > 0 && <span className="small muted" style={{ display: "block" }}>Adeuda {money(deuda)} (precio de ejemplo)</span>}
-                </span>
-              </span>
+          </div>
+          <div className="card flat">
+            <div className="row between">
+              <div>
+                <div className="muted small">Cuota mensual</div>
+                <b className={s.cuota === "Al día" ? "ok-text" : s.cuota === "Debe 1 mes" ? "warn-text" : "crit-text"}>{s.cuota}</b>
+                {deuda > 0 && <div className="small muted">Adeuda {money(deuda)} (precio de ejemplo)</div>}
+              </div>
               {deuda > 0 ? (
                 <button type="button" className="btn green" onClick={() => st.pagarCuota(s.n)}>Pagar cuota con MercadoPago</button>
               ) : (
                 <Pill tone="ok">Débito automático activo</Pill>
               )}
             </div>
-          </section>
+          </div>
         </div>
       </div>
 
       <div className="grid g2">
-        <section className="card flat">
+        <div className="card flat">
           <div className="card-head">
             <h2>Cuidador</h2>
             <IdeaTag>Grupo familiar o de cuidadores</IdeaTag>
@@ -311,24 +166,21 @@ function TabResumen({ s, onAbrir }: { s: Socio; onAbrir: (n: number, tab?: TabFi
             <div className="stack">
               <p className="small muted" style={{ margin: 0 }}>Para socios que no pueden retirar solos: el cuidador tiene credencial propia y permisos limitados.</p>
               <div className="row nowrap">
-                <input type="text" placeholder="Nombre y vínculo, por ejemplo: Ana P. (hija)" value={nuevoCuidador} onChange={(e) => setNuevoCuidador(e.target.value)} aria-label="Nombre y vínculo del cuidador" />
+                <input type="text" placeholder="Nombre y vínculo, por ejemplo: Ana P. (hija)" value={nuevoCuidador} onChange={(e) => setNuevoCuidador(e.target.value)} />
                 <button type="button" className="btn sm" disabled={nuevoCuidador.trim().length < 3} onClick={() => { st.actualizarSocio(s.n, { cuidador: nuevoCuidador.trim() }); st.addAudit("Cuidador vinculado", `${nuevoCuidador.trim()} puede retirar por ${s.nombre} (#${s.n})`, true); st.toast(`Credencial de cuidador creada para ${nuevoCuidador.trim()}`); setNuevoCuidador(""); }}>Vincular</button>
               </div>
             </div>
           )}
-        </section>
-        <section className="card flat">
+        </div>
+        <div className="card flat">
           <div className="card-head">
             <h2>Padrinazgo</h2>
             <IdeaTag>Padrinazgo de nuevos socios</IdeaTag>
           </div>
           <div className="stack">
             {padrino ? (
-              <div className={css.vinculo}>
-                <span className={css.vinculoSocio}>
-                  <MiniCarnet socio={padrino} luz={semaforo(padrino).luz} />
-                  <span>Entró avalado/a por <b>{padrino.nombre}</b></span>
-                </span>
+              <div className="row between">
+                <span className="small">Entró avalado/a por <b>{padrino.nombre}</b> <span className="mono muted">#{padrino.n}</span></span>
                 <button type="button" className="btn ghost sm" onClick={() => onAbrir(padrino.n)}>Ver padrino</button>
               </div>
             ) : (
@@ -336,10 +188,10 @@ function TabResumen({ s, onAbrir }: { s: Socio; onAbrir: (n: number, tab?: TabFi
             )}
             {ahijados.length > 0 ? (
               <>
-                <div className="rotulo">Apadrinó a</div>
+                <div className="small">Apadrinó a:</div>
                 {ahijados.map((a) => (
-                  <div className={css.vinculo} key={a.n}>
-                    <span className={css.vinculoSocio}><MiniCarnet socio={a} luz={semaforo(a).luz} />{a.nombre}</span>
+                  <div className="row between" key={a.n}>
+                    <span className="row nowrap small" style={{ gap: 8 }}><Avatar nombre={a.nombre} n={a.n} size={26} />{a.nombre} <span className="mono muted">#{a.n}</span></span>
                     <Pill tone={a.cuota === "Al día" ? "ok" : "warn"}>{a.cuota === "Al día" ? "Activo" : a.cuota}</Pill>
                   </div>
                 ))}
@@ -352,7 +204,7 @@ function TabResumen({ s, onAbrir }: { s: Socio; onAbrir: (n: number, tab?: TabFi
               <span className="small muted">Todavía no apadrinó a nadie. Puede avalar a un aspirante desde su app.</span>
             )}
           </div>
-        </section>
+        </div>
       </div>
     </div>
   );
@@ -422,7 +274,7 @@ function TabRetiros({ s }: { s: Socio }) {
     <div className="stack">
       <div className="card flat">
         <h2>Gramos por mes</h2>
-        <Columns data={meses.map((m) => ({ label: mesNombre(+m.slice(5)).slice(0, 3), value: lista.filter((r) => !r.anulado && r.fecha.startsWith(m)).reduce((a, r) => a + r.gramos, 0) }))} unit=" g" height={130} color="#258a4e" />
+        <Columns data={meses.map((m) => ({ label: mesNombre(+m.slice(5)).slice(0, 3), value: lista.filter((r) => !r.anulado && r.fecha.startsWith(m)).reduce((a, r) => a + r.gramos, 0) }))} unit=" g" height={130} color="#5fd38d" />
         <p className="tiny muted" style={{ margin: 0 }}>Cupo mensual autorizado: {s.cupo} g. Nunca se supera: el sistema lo bloquea.</p>
       </div>
       <div className="tablewrap">
@@ -456,9 +308,6 @@ function TabReprocann({ s }: { s: Socio }) {
   const d = dias(s.vence);
   const av = avisosReprocann(s);
   const turno = club.enviados[`turno-${s.n}`];
-  // Lo que le queda de vigencia, como líquido en el tubo (la autorización dura un año)
-  const vigencia = Math.max(0, Math.min(1, d / 365));
-  const colorVigencia = d < 0 ? "var(--roja)" : d <= 30 ? "var(--amarilla)" : d <= 60 ? "var(--celeste)" : "var(--verde)";
   return (
     <div className="stack">
       <div className="card-head" style={{ marginBottom: 0 }}>
@@ -468,17 +317,12 @@ function TabReprocann({ s }: { s: Socio }) {
       <AlertBox tone={d < 0 ? "crit" : d <= 30 ? "warn" : d <= 60 ? "info" : "ok"} title={d < 0 ? `REPROCANN vencido hace ${-d} días` : `Vence el ${fechaCorta(s.vence)}, en ${d} días`}>
         {d <= 60 ? "Ya está en el circuito de avisos. El equipo ve si inició el trámite." : "Todavía falta: el primer aviso sale solo a los 60 días."}
       </AlertBox>
-      <div className={css.vigencia}>
-        <span className="rotulo">Vigencia que le queda</span>
-        <BarraLiquida valor={vigencia} color={colorVigencia} titulo={`Vigencia del REPROCANN: ${d < 0 ? "vencida" : `${d} días`}`} alto={12} />
-        <b>{d < 0 ? "Vencida" : `${d} d`}</b>
-      </div>
       <div className="grid g3">
         {av.map((a) => (
           <div key={a.antes} className="card flat" style={{ borderColor: a.estado === "Enviado" ? "var(--verde-line)" : undefined }}>
             <div className="row between">
               <b>{a.antes} días antes</b>
-              {a.estado === "Enviado" ? <span className={css.avisoEnviado}><Bandera tipo="cuadros" size={15} />Enviado</span> : <Pill>Programado</Pill>}
+              <Pill tone={a.estado === "Enviado" ? "ok" : undefined}>{a.estado === "Enviado" ? "✓ Enviado" : "Programado"}</Pill>
             </div>
             <div className="mono small muted">{fechaCorta(a.fecha)}</div>
             <p className="small" style={{ margin: "6px 0 0" }}>{a.texto}</p>

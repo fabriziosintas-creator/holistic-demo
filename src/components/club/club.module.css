@@ -1,85 +1,64 @@
 /* Piezas visuales compartidas del área Club */
 
-/* ---------- Carnet: licencia de piloto con forma de etiqueta del bidón ----------
-   Mitad verde etiqueta (número de socio como dorsal) | mitad blanca con el QR,
-   separadas por la ola. Se inclina con el mouse o el dedo (Tilt) y el laminado
-   acompaña el ángulo. Redefine sus tokens: se ve igual en el panel y en la app. */
-.carnetCaja { container-type: inline-size; min-width: 0; }
+/* ---------- Carnet digital ---------- */
 .carnet {
-  --fg: #f3f1ea;
-  --muted: rgba(243, 241, 234, .66);
-  --line-2: rgba(243, 241, 234, .25);
-  --verde: #7fd39a;
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; overflow: hidden; min-width: 0;
-  border-radius: 12px; background: var(--etiqueta); color: var(--fg);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, .12), 0 10px 24px -12px rgba(10, 30, 18, .55);
-  transform-style: preserve-3d; will-change: transform; touch-action: pan-y;
+  position: relative;
+  border-radius: 14px;
+  padding: 16px;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(95, 211, 141, 0.22), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(169, 139, 240, 0.2), transparent 60%),
+    linear-gradient(160deg, #141816, #0b0d0c);
+  border: 1px solid var(--verde-line);
+  overflow: hidden;
+  min-width: 0;
 }
-.carnet.cuidador { background: #33295c; }
-.lado { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 10px 22px 18px; }
-/* Marca arriba y el tipo de credencial debajo: así no lo tapa la mitad del QR en columnas angostas */
-.carnetTop { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.marca { font-family: var(--f-display); font-style: italic; font-stretch: 118%; font-variation-settings: "wdth" 118; font-weight: 900; font-size: 17px; text-transform: uppercase; letter-spacing: -0.01em; }
-.marca sup { font-size: 8px; font-style: normal; margin-left: 1px; }
-.tipo { font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.dorsal { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
-.ini {
-  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%;
-  border: 1.5px solid rgba(243, 241, 234, .5); font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 14px;
+.carnet.cuidador {
+  border-color: #3b2f5c;
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(169, 139, 240, 0.25), transparent 55%),
+    linear-gradient(160deg, #15131a, #0b0b0d);
 }
-.numeroSocio {
-  font-family: var(--f-display); font-style: italic; font-stretch: 125%; font-variation-settings: "wdth" 125;
-  font-weight: 900; font-size: 44px; line-height: .9; letter-spacing: -0.03em; font-variant-numeric: tabular-nums;
-}
-.numeroSocio small { font-family: var(--f-mono); font-style: normal; font-size: 10px; font-weight: 500; letter-spacing: .08em; margin-right: 4px; vertical-align: top; color: var(--muted); }
-.carnetNombre { font-weight: 700; font-size: 17px; line-height: 1.15; }
-.carnetDatos { display: flex; flex-direction: column; gap: 2px; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .04em; color: var(--muted); }
-.carnetDatos b { color: var(--fg); font-weight: 600; }
-.ladoQr { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 16px 22px 8px; background: #fbfaf6; color: #141914; }
-.ola { position: absolute; top: 0; left: -34px; width: 36px; height: 100%; transform: scaleX(-1); }
-.ladoQr > div { position: relative; }
-.countdown { position: relative; display: flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 10.5px; color: #5e655e; }
-.countdown circle:first-child { stroke: #dedacf; }
-.countdown circle:last-child { stroke: #258a4e; }
-.cuadros { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: repeating-conic-gradient(#f3f1ea 0 25%, #141914 0 50%) 0 0 / 8px 8px; opacity: .9; }
-.laminado {
-  position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(105deg, transparent 32%, rgba(255, 255, 255, .2) 45%, rgba(255, 255, 255, .06) 55%, transparent 68%) 0 0 / 260% 100% no-repeat;
-}
-.carnetFoot { margin-top: 10px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.wallet { display: flex; gap: 8px 12px; flex-wrap: wrap; margin-top: 10px; }
-.compact .numeroSocio { font-size: 36px; }
-.compact .lado { padding: 14px 8px 20px 14px; }
-/* Carnet angosto: el QR pasa abajo y la ola corta horizontal */
-@container (max-width: 330px) {
-  .carnet { grid-template-columns: minmax(0, 1fr); }
-  .ladoQr { padding: 18px 14px 24px; }
-  .ola { display: none; }
+.carnetTop { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+.marca { font-family: var(--f-display); font-weight: 800; letter-spacing: 0.12em; font-size: 17px; }
+.carnetTop small { font-family: var(--f-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; text-align: right; }
+.carnetBody { display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+.carnetDatos { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.carnetNombre { font-family: var(--f-display); font-weight: 700; font-size: 21px; line-height: 1.1; }
+.carnetDato { font-size: 12px; color: var(--muted); }
+.carnetDato b { color: var(--fg); font-weight: 600; }
+.qrWrap { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: none; }
+.countdown { display: flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 11px; color: var(--muted); }
+.carnetFoot { margin-top: 12px; font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.wallet { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.compact .carnetNombre { font-size: 18px; }
+@media (max-width: 420px) {
+  .carnetBody { flex-direction: column; align-items: flex-start; }
+  .qrWrap { align-self: center; }
 }
 
 /* ---------- Semáforo ---------- */
-.luz { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.luz { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04); }
 .luzGrande { width: 16px; height: 16px; }
-.semaforo { display: inline-flex; gap: 4px; padding: 4px 6px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--line); }
-.semaforo i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); display: block; }
+.semaforo { display: inline-flex; gap: 4px; padding: 4px 6px; border-radius: 999px; background: #0b0c0b; border: 1px solid var(--line); }
+.semaforo i { width: 9px; height: 9px; border-radius: 50%; background: var(--panel-3); display: block; }
 
 /* ---------- Hoja imprimible (legajo, informe médico) ---------- */
 .hoja {
-  background: #fff;
+  background: #fbfbf8;
   color: #151715;
-  border: 1px solid var(--line-2);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 28px;
   font-size: 12.5px;
   line-height: 1.5;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
 }
 .hoja h3 { font-family: var(--f-display); text-transform: uppercase; letter-spacing: 0.05em; font-size: 13px; margin: 18px 0 8px; color: #151715; border-bottom: 1px solid #d9dbd5; padding-bottom: 4px; }
 .hoja table { font-size: 12px; }
 .hoja th { color: #5d625e; border-bottom: 1px solid #d9dbd5; padding: 5px 6px; }
 .hoja td { border-bottom: 1px solid #ecece7; padding: 5px 6px; color: #151715; }
 .hojaHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; border-bottom: 2px solid #151715; padding-bottom: 12px; }
-.hojaMarca { font-family: var(--f-display); font-weight: 900; font-style: italic; letter-spacing: 0.01em; font-size: 20px; }
+.hojaMarca { font-family: var(--f-display); font-weight: 800; letter-spacing: 0.1em; font-size: 20px; }
 .hojaGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 20px; }
 .hojaGrid div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px dotted #d9dbd5; padding: 3px 0; }
 .hojaGrid span { color: #5d625e; }
@@ -95,7 +74,7 @@
   :global(body.club-print) * { visibility: hidden !important; }
   :global(body.club-print) .hoja,
   :global(body.club-print) .hoja * { visibility: visible !important; }
-  :global(body.club-print) .hoja { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border: 0; border-radius: 0; }
+  :global(body.club-print) .hoja { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border-radius: 0; }
   :global(body.club-print .modal-back) { position: absolute; inset: 0; display: block; padding: 0; background: none; }
   :global(body.club-print .modal) { max-height: none; overflow: visible; border: 0; padding: 0; width: 100% !important; }
 }
@@ -106,7 +85,7 @@
 /* ---------- Avatar con iniciales ---------- */
 .avatar {
   width: 36px; height: 36px; border-radius: 50%; flex: none; display: grid; place-items: center;
-  font-family: var(--f-display); font-weight: 700; font-size: 13px; color: #fff;
+  font-family: var(--f-display); font-weight: 700; font-size: 13px; color: #0b0c0b;
 }
 
 /* ---------- Votación (barra de fondo con el porcentaje) ---------- */
@@ -121,7 +100,7 @@
 /* ---------- Diario ---------- */
 .caras { display: flex; gap: 6px; margin-top: 6px; }
 .caras button {
-  flex: 1; font-size: 22px; padding: 6px 0; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--line);
+  flex: 1; font-size: 22px; padding: 6px 0; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line);
   filter: grayscale(0.7); transition: transform 0.15s;
 }
 .caras button:hover { filter: none; }
@@ -136,123 +115,3 @@
 .estrellas { display: flex; gap: 1px; flex: none; }
 .estrellas button { background: none; border: 0; font-size: 19px; color: var(--line-2); padding: 0 1px; line-height: 1; }
 .estrellas .estrellaOn { color: var(--warn); }
-
-/* =====================================================================
-   Padrón y ficha del socio ("La etiqueta, con volumen")
-   ===================================================================== */
-
-@keyframes fichaFlamear { 50% { transform: skewY(-7deg) scaleX(.9); } }
-
-/* ---------- Semáforo de calle: tres luces apiladas, rojo arriba y verde abajo ----------
-   La posición de la luz también dice el estado (no depende solo del color). */
-.luces { display: inline-flex; flex-direction: column; gap: 2px; flex: none; padding: 3px; border-radius: 3px; background: var(--tinta); }
-.luces i { display: block; width: 6px; height: 6px; border-radius: 50%; background: rgba(243, 241, 234, .16); }
-.luces .lucesRoja { background: #f26d5e; }
-.luces .lucesAmarilla { background: #f2c25e; }
-.luces .lucesVerde { background: #5fd38d; }
-.lucesGrande { gap: 3px; padding: 4px; border-radius: 4px; }
-.lucesGrande i { width: 9px; height: 9px; }
-
-/* ---------- Mini-carnet: el carnet en chico para cada fila del padrón ----------
-   Mitad verde etiqueta con el número como dorsal | mitad blanca con el semáforo
-   (lo que se ve en la sede al escanear el QR), separadas por la ola. */
-.miniCarnet {
-  position: relative; display: inline-flex; align-items: stretch; flex: none; height: 40px; overflow: hidden;
-  border-radius: 6px; border: 1px solid var(--etiqueta); background: var(--panel);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 2px 5px -3px rgba(15, 58, 34, .4);
-}
-.miniVerde { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 13px 0 6px; background: var(--etiqueta); color: var(--etiqueta-fg); }
-.miniIni {
-  display: grid; place-items: center; width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1px solid rgba(243, 241, 234, .45);
-  font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 9px; line-height: 1;
-}
-.miniNum, .fichaNumero {
-  display: inline-block; font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 125%; font-variation-settings: "wdth" 125;
-  line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; padding-right: .06em;
-}
-.miniNum { font-size: 19px; }
-.miniOla { position: absolute; top: 0; right: -1px; width: 9px; height: 100%; transform: scaleX(-1); }
-.miniBlanca { display: flex; align-items: center; padding: 0 7px 0 3px; }
-
-/* ---------- La ficha: se abre expandiéndose desde la fila ---------- */
-.fichaFondo { position: fixed; inset: 0; z-index: 50; background: rgba(11, 13, 12, .5); }
-.fichaMarco { position: fixed; inset: 0; z-index: 51; display: flex; align-items: center; justify-content: center; padding: 16px; pointer-events: none; }
-.fichaHoja {
-  pointer-events: auto; position: relative; display: flex; flex-direction: column; width: min(960px, 100%);
-  max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); overflow: hidden;
-  border-radius: 12px; background: var(--panel); border: 1px solid var(--line-2);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 22px 44px -22px rgba(10, 30, 18, .55);
-}
-
-/* Cabecera = etiqueta: dorsal en la mitad verde, datos en la blanca, la ola en el medio */
-.fichaCabeza {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "dorsal info acciones";
-  flex: none; border-bottom: 1px solid var(--line); background: var(--panel);
-}
-.fichaDorsal {
-  grid-area: dorsal; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
-  min-width: 232px; padding: 16px 44px 14px 18px; overflow: hidden; background: var(--etiqueta); color: var(--etiqueta-fg);
-}
-.fichaTipo { font-family: var(--f-mono); font-size: 9.5px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: rgba(243, 241, 234, .72); }
-.fichaDorsalFila { display: flex; align-items: center; gap: 10px; }
-.fichaIni {
-  display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1.5px solid rgba(243, 241, 234, .5);
-  font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 14px;
-}
-.fichaN { align-self: flex-start; margin: 3px -6px 0 0; font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; color: rgba(243, 241, 234, .72); }
-.fichaNumero { font-size: 46px; }
-.fichaOla { position: absolute; top: 0; right: -1px; width: 30px; height: 100%; transform: scaleX(-1); }
-.fichaInfo { grid-area: info; display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; padding: 16px 12px 14px 6px; }
-.fichaNombre { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 900; line-height: 1; letter-spacing: -0.015em; overflow-wrap: anywhere; }
-.fichaEstado { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
-.fichaBanderas { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.fichaBandera { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; white-space: nowrap; }
-.fichaBandera svg { transform-origin: 3px 50%; }
-.fichaBandera:hover svg { animation: fichaFlamear 1.1s ease-in-out infinite; }
-.fichaAcciones { grid-area: acciones; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 14px 16px; }
-.fichaApp { font-size: 12.5px; font-weight: 650; color: var(--verde); text-decoration: none; white-space: nowrap; }
-.fichaApp:hover { text-decoration: underline; }
-.fichaCuerpo { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 20px 22px; }
-.fichaTabs { position: sticky; top: 0; z-index: 3; margin: 0 -20px 2px; padding: 8px 20px 0; background: var(--panel); }
-.fichaTabs :global(.tabs) { margin-bottom: 14px; }
-
-/* Bloques del resumen */
-.chequeos { list-style: none; margin: 0 0 10px; padding: 0; }
-.chequeos li { display: grid; grid-template-columns: 20px 118px minmax(0, 1fr); gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line-2); }
-.chequeos li:last-child { border-bottom: 0; }
-.chequeos li svg { transform-origin: 3px 50%; }
-.chequeos li:hover svg { animation: fichaFlamear 1.1s ease-in-out infinite; }
-.datos { margin: 0; }
-.datos div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; border-bottom: 1px dotted var(--line-2); }
-.datos dt { flex: none; }
-.datos dd { margin: 0; font-size: 12.5px; text-align: right; overflow-wrap: anywhere; }
-.cuota { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.cuotaEstado { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.vinculo { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-.vinculoSocio { display: inline-flex; align-items: center; gap: 10px; min-width: 0; font-size: 12.5px; }
-.vigencia { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
-.vigencia b { font-family: var(--f-mono); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.avisoEnviado { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 650; color: var(--fg); }
-
-@media (max-width: 640px) {
-  .fichaMarco { padding: 8px; }
-  .fichaHoja { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
-  .fichaCabeza { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "dorsal acciones" "info info"; }
-  .fichaDorsal { min-width: 0; gap: 6px; padding: 12px 34px 12px 14px; }
-  .fichaIni { width: 32px; height: 32px; font-size: 12px; }
-  .fichaNumero { font-size: 36px; }
-  .fichaInfo { padding: 12px 14px; }
-  .fichaAcciones { justify-content: flex-start; padding: 12px; }
-  .fichaCuerpo { padding: 0 14px 18px; }
-  .fichaTabs { margin: 0 -14px 2px; padding: 6px 14px 0; }
-  .chequeos li { grid-template-columns: 20px minmax(0, 1fr); }
-  .chequeos li > :last-child { grid-column: 2; }
-}
-
-/* La ficha también se imprime (legajo) desde el botón del área Club */
-@media print {
-  :global(body.club-print) .fichaFondo { display: none; }
-  :global(body.club-print) .fichaMarco { position: absolute; inset: 0; display: block; padding: 0; }
-  :global(body.club-print) .fichaHoja { max-height: none; overflow: visible; border: 0; box-shadow: none; width: 100% !important; transform: none !important; }
-  :global(body.club-print) .fichaCuerpo { overflow: visible; }
-}

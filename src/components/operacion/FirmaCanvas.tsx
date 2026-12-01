@@ -25,7 +25,7 @@ export function FirmaCanvas({ firmado, onChange, limpiarKey }: { firmado: boolea
     ctx.lineWidth = 2.4;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#141914";
+    ctx.strokeStyle = "#f2f2ee";
     trazos.current = 0;
   }, [limpiarKey]);
 

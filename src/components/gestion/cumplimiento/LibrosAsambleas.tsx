@@ -1,55 +1,21 @@
 "use client";
 
 // Libros digitales con firma de la comisión y asambleas online
-// (convocatoria, quórum, votación y acta generada). Cada acta es un papel del
-// libro: número en mono, renglones de firma con el garabato de cada integrante
-// y, cuando firman todos, el sello de cerrada con su huella.
+// (convocatoria, quórum, votación y acta generada).
 
 import { useEffect, useRef, useState } from "react";
 import s from "@/app/(panel)/cumplimiento/cumplimiento.module.css";
 import { Bar, Pill, Tabs } from "@/components/ui";
 import { Bloque, huella } from "@/components/gestion/comun";
 import { COMISION, type Acta } from "@/lib/data/gestion";
-import { HOY, fechaCorta, fechaLarga, horaAhora, seeded } from "@/lib/format";
+import { HOY, fechaCorta, fechaLarga, horaAhora } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { Sello, hashTexto } from "./Sello";
 
 type Libro = "actas" | "asambleas" | "socios";
-
-const pad3 = (n: number) => String(n).padStart(3, "0");
-
-/** La firma de cada integrante: un garabato determinista (siempre la misma mano). */
-function garabato(nombre: string): string {
-  const r = seeded(hashTexto(nombre));
-  const partes = [`M${(4 + r() * 4).toFixed(1)} ${(18 + r() * 6).toFixed(1)}`];
-  let x = 8;
-  for (let i = 0; i < 7; i++) {
-    x += 8 + r() * 5;
-    const alto = i % 2 === 0;
-    const y = alto ? 4 + r() * 7 : 21 + r() * 6;
-    partes.push(`S${(x - 4 - r() * 3).toFixed(1)} ${y.toFixed(1)} ${x.toFixed(1)} ${(alto ? y + 6 : y - 6).toFixed(1)}`);
-  }
-  partes.push(`M${(6 + r() * 8).toFixed(1)} ${(29 + r() * 2).toFixed(1)}Q${(50 + r() * 10).toFixed(1)} ${(24 + r() * 5).toFixed(1)} ${(100 + r() * 12).toFixed(1)} ${(25 + r() * 4).toFixed(1)}`);
-  return partes.join("");
-}
-
-/** Renglón de firma: garabato en tinta sobre la línea, nombre y hora abajo. */
-function Firma({ nombre, hora, nueva }: { nombre: string; hora: string | null; nueva: boolean }) {
-  return (
-    <span className={`${s.firmaLinea} ${hora ? s.firmada : ""} ${nueva ? s.firmaNueva : ""}`}>
-      <svg viewBox="0 0 120 34" className={s.garabato} aria-hidden="true">
-        {hora && <path d={garabato(nombre)} pathLength={1} />}
-      </svg>
-      <span className={s.firmaNombre}>{nombre}</span>
-      <span className={s.firmaHora}>{hora ? `Firmó ${hora}` : "Falta firma"}</span>
-    </span>
-  );
-}
 
 export function LibrosDigitales({ actas, setActas }: { actas: Acta[]; setActas: (f: (a: Acta[]) => Acta[]) => void }) {
   const { usuario, socios, addAudit, toast } = useStore();
   const [libro, setLibro] = useState<Libro>("actas");
-  const [nuevas, setNuevas] = useState<string[]>([]);
   const esFirmante = (COMISION as readonly string[]).includes(usuario);
 
   const firmar = (a: Acta) => {
@@ -59,7 +25,6 @@ export function LibrosDigitales({ actas, setActas }: { actas: Acta[]; setActas: 
     }
     const hora = `${fechaCorta(HOY).slice(0, 5)} ${horaAhora()}`;
     setActas((l) => l.map((x) => (x.id === a.id ? { ...x, firmas: { ...x.firmas, [usuario]: hora } } : x)));
-    setNuevas((n) => [...n, `${a.id}|${usuario}`]);
     addAudit("Firma de acta", `${usuario} firmó el acta ${a.numero} del libro de ${a.libro === "actas" ? "actas" : "asambleas"}`);
     toast(`Acta ${a.numero} firmada por ${usuario}`);
   };
@@ -78,49 +43,40 @@ export function LibrosDigitales({ actas, setActas }: { actas: Acta[]; setActas: 
       {libro === "socios" ? (
         <div className="stack tight">
           <p className="small muted" style={{ margin: 0 }}>{socios.length} socios en el libro. Cada alta queda con folio, fecha y quién la aprobó. Últimas altas:</p>
-          <ol className={s.folios}>
-            {altas.map((x, i) => (
-              <li key={x.n}>
-                <span className={s.folioN}>Folio {pad3(socios.length - i)}</span>
-                <span className={s.folioNombre}>{x.nombre} <span className="muted">(#{x.n})</span></span>
-                <span className={s.folioFecha}>{fechaCorta(x.alta)}</span>
-              </li>
-            ))}
-          </ol>
+          {altas.map((x, i) => (
+            <div key={x.n} className="row between small" style={{ borderBottom: "1px dashed var(--line)", paddingBottom: 5 }}>
+              <span><span className="mono muted">Folio {socios.length - i}</span> · {x.nombre} (#{x.n})</span>
+              <span className="muted">{fechaCorta(x.alta)}</span>
+            </div>
+          ))}
         </div>
       ) : (
         <div className="stack">
           {lista.map((a) => {
             const completas = Object.values(a.firmas).every(Boolean);
             const yaFirme = !!a.firmas[usuario];
-            const h = huella(a.id + a.resumen + JSON.stringify(a.firmas));
             return (
-              <article key={a.id} className={`${s.actaPapel} ${completas ? s.actaCerrada : ""}`}>
-                <header className={s.actaRef}>
-                  <span>{a.libro === "actas" ? "Libro de actas" : "Libro de asambleas"} · N.º {pad3(a.numero)}</span>
-                  <span>{fechaCorta(a.fecha)}</span>
-                </header>
-                <b className={s.actaTitulo}>{a.libro === "actas" ? "Acta" : "Acta de asamblea"} N.º {a.numero} · {a.titulo}</b>
-                <p className="small muted" style={{ margin: "4px 0 12px" }}>{a.resumen}</p>
-                <div className={s.firmasActa}>
-                  {Object.entries(a.firmas).map(([n, f]) => <Firma key={n} nombre={n} hora={f} nueva={nuevas.includes(`${a.id}|${n}`)} />)}
+              <div key={a.id} className="card flat" style={{ padding: 12 }}>
+                <div className="row between">
+                  <b>{a.libro === "actas" ? "Acta" : "Acta de asamblea"} N.º {a.numero} · {a.titulo}</b>
+                  <span className="muted small">{fechaCorta(a.fecha)}</span>
                 </div>
-                <div className={s.actaPie}>
-                  {completas ? (
-                    <span className="small"><span className="ok-text">Cerrada</span> · <span className={s.hash}>huella {h}</span></span>
-                  ) : (
-                    <span className="small warn-text">Faltan firmas</span>
-                  )}
-                  {completas ? (
-                    <Sello texto="Cerrada" tono="ok" arriba={`Acta N.º ${pad3(a.numero)}`} abajo={`Huella ${h}`} semilla={a.id} ancho={124} estampar={nuevas.some((k) => k.startsWith(`${a.id}|`))} />
-                  ) : (
+                <p className="small muted" style={{ margin: "4px 0 8px" }}>{a.resumen}</p>
+                <div className="row" style={{ gap: 6 }}>
+                  {Object.entries(a.firmas).map(([n, f]) => (
+                    <span key={n} className={`${s.firma} ${f ? s.ok : ""}`}>{f ? "✓" : "○"} {n}{f ? ` · ${f}` : " · falta"}</span>
+                  ))}
+                </div>
+                <div className="row between" style={{ marginTop: 8 }}>
+                  {completas ? <span className="small"><span className="ok-text">Cerrada</span> · <span className={s.hash}>huella {huella(a.id + a.resumen + JSON.stringify(a.firmas))}</span></span> : <span className="small warn-text">Faltan firmas</span>}
+                  {!completas && (
                     <div className="row" style={{ gap: 6 }}>
                       <button type="button" className="btn ghost sm" onClick={() => pedir(a)}>Pedir firmas</button>
                       <button type="button" className="btn green sm" onClick={() => firmar(a)} disabled={yaFirme}>{yaFirme ? "Ya firmaste" : `Firmar como ${usuario}`}</button>
                     </div>
                   )}
                 </div>
-              </article>
+              </div>
             );
           })}
           <p className="note" style={{ margin: 0 }}>Cambiá &quot;Ver como&quot; arriba (Presidencia, Tesorería o Cultivo) para firmar con cada integrante de la comisión.</p>
@@ -242,7 +198,7 @@ Sin más temas, se levanta la sesión. Firman la presidenta, la tesorera y el vo
         <div className="stack">
           <div className="row between">
             <div>
-              <div><span className="numero" style={{ fontSize: 30 }}>{presentes}</span> <span className="muted" style={{ fontSize: 14 }}>presentes</span></div>
+              <div style={{ fontFamily: "var(--f-display)", fontSize: 30, fontWeight: 700 }}>{presentes} <span className="muted" style={{ fontSize: 14 }}>presentes</span></div>
               <div className="small muted">Quórum: mitad más uno de {conVoto} socios al día = {quorum}</div>
             </div>
             <Pill tone={hayQuorum ? "ok" : "warn"}>{hayQuorum ? "Hay quórum" : "Esperando quórum"}</Pill>

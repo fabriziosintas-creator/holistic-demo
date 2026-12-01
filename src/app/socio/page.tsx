@@ -3,20 +3,10 @@
 // App del socio (pantalla suelta, sin menú lateral). Mobile first: en escritorio
 // se muestra dentro de un marco de celular. Se instala desde el navegador (PWA).
 
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
-import "lenis/dist/lenis.css";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { CarnetDigital } from "@/components/club/piezas";
-import { BidonCupo } from "@/components/marca2/Instrumentos";
-import { Ola } from "@/components/marca2/Ola";
-import { Resumen2026 } from "@/components/socio/Resumen2026";
-import { Semaforo } from "@/components/ui";
-import { useMedia } from "@/lib/useMedia";
-import { DiarioForm, PuntuarFlor, Votacion } from "@/components/club/compartidos";
-import { Cara } from "@/components/club2/Cara";
+import { DiarioForm, PuntuarFlor, Votacion, CARAS } from "@/components/club/compartidos";
 import { marcarEnviado, setClub, useClub, type Reserva } from "@/components/club/useClub";
 import { Bar, IdeaTag, Pill, QR } from "@/components/ui";
 import { GEN, GENETICAS, OBJETIVOS, type GeneticaId, type Objetivo, type Socio } from "@/lib/data";
@@ -59,15 +49,13 @@ export default function AppSocioPage() {
   const [n, setN] = useState(1023);
   const s = st.socio(n) ?? st.socios[0];
   return (
-    <div className={`${css.stage} oscuro oscuro-pagina`}>
-      <Ola sentido="horizontal" className={css.stageOla} color="var(--etiqueta)" />
+    <div className={css.stage}>
       <Suspense fallback={null}><DesdeURL onN={setN} /></Suspense>
       <aside className={css.aside}>
         <div>
           <span className="demo-flag">Datos de ejemplo</span>
           <div className="phase">Pantalla · app del socio</div>
-          <h1 className="titulo-largada">La app del socio</h1>
-          <Semaforo />
+          <h1>La app del socio</h1>
           <p className="lead" style={{ marginBottom: 0 }}>Así la ve cada socio en su celular. Se instala desde el navegador, sin pasar por las tiendas de apps, que suelen rechazar temas de cannabis.</p>
         </div>
         <div className={css.lista}>
@@ -97,32 +85,7 @@ function AppTelefono({ s, onCambiar }: { s: Socio; onCambiar: (n: number) => voi
   const [genPre, setGenPre] = useState<GeneticaId | undefined>(undefined);
   const notis = notificacionesDe(s, st.stock);
   const pantalla = useRef<HTMLDivElement>(null);
-  const lenis = useRef<Lenis | null>(null);
-  // Hasta 520 px la app ocupa toda la pantalla y scrollea la ventana; más ancho, scrollea el celular.
-  const angosto = useMedia("(max-width: 520px)", false);
-  const quieto = useMedia("(prefers-reduced-motion: reduce)", false);
-
-  // Scroll suave (lenis) sincronizado con GSAP: solo en esta pantalla de presentación.
-  useEffect(() => {
-    const el = pantalla.current;
-    if (quieto || !el) return;
-    const l = angosto
-      ? new Lenis({ autoRaf: false })
-      : new Lenis({ wrapper: el, content: el.firstElementChild as HTMLElement, autoRaf: false });
-    lenis.current = l;
-    l.on("scroll", ScrollTrigger.update);
-    const latido = (t: number) => l.raf(t * 1000);
-    gsap.ticker.add(latido);
-    gsap.ticker.lagSmoothing(0);
-    return () => {
-      gsap.ticker.remove(latido);
-      l.destroy();
-      lenis.current = null;
-    };
-  }, [angosto, quieto]);
-
   const arriba = () => {
-    lenis.current?.scrollTo(0, { immediate: true });
     pantalla.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   };
@@ -149,14 +112,12 @@ function AppTelefono({ s, onCambiar }: { s: Socio; onCambiar: (n: number) => voi
         </div>
       </header>
 
-      <div className={css.screen} ref={pantalla} data-scroller="">
-        <div className={css.screenIn}>
-          {tab === "inicio" && <Inicio s={s} ir={ir} resumen={<Resumen2026 socio={s} angosto={angosto} quieto={quieto} />} />}
-          {tab === "reservar" && <Reservar s={s} genPre={genPre} />}
-          {tab === "geneticas" && <Geneticas s={s} onReservar={(g) => { setGenPre(g); setTab("reservar"); arriba(); }} />}
-          {tab === "bienestar" && <Bienestar s={s} />}
-          {tab === "yo" && <Yo s={s} />}
-        </div>
+      <div className={css.screen} ref={pantalla}>
+        {tab === "inicio" && <Inicio s={s} ir={ir} />}
+        {tab === "reservar" && <Reservar s={s} genPre={genPre} />}
+        {tab === "geneticas" && <Geneticas s={s} onReservar={(g) => { setGenPre(g); setTab("reservar"); arriba(); }} />}
+        {tab === "bienestar" && <Bienestar s={s} />}
+        {tab === "yo" && <Yo s={s} />}
       </div>
 
       <nav className={css.tabbar} aria-label="Secciones de la app">
@@ -187,6 +148,21 @@ function Tile({ children, tono, titulo, idea }: { children: ReactNode; tono?: "h
   );
 }
 
+function AnilloCupo({ resto, cupo }: { resto: number; cupo: number }) {
+  const R = 36;
+  const C = 2 * Math.PI * R;
+  const p = Math.max(0, Math.min(1, resto / (cupo || 1)));
+  const color = p <= 0 ? "var(--crit)" : p < 0.25 ? "var(--warn)" : "var(--verde)";
+  return (
+    <svg width="92" height="92" viewBox="0 0 92 92" role="img" aria-label={`Te quedan ${resto} de ${cupo} gramos`}>
+      <circle cx="46" cy="46" r={R} fill="none" stroke="var(--panel-3)" strokeWidth="9" />
+      <circle cx="46" cy="46" r={R} fill="none" stroke={color} strokeWidth="9" strokeLinecap="round" strokeDasharray={`${p * C} ${C}`} transform="rotate(-90 46 46)" />
+      <text x="46" y="44" textAnchor="middle" fill="var(--fg)" fontSize="20" fontWeight="800">{resto}</text>
+      <text x="46" y="60" textAnchor="middle" fill="var(--muted)" fontSize="10">gramos</text>
+    </svg>
+  );
+}
+
 function useReservado(s: Socio) {
   const club = useClub();
   const mias = club.reservas.filter((r) => r.socio === s.n);
@@ -208,7 +184,7 @@ function TicketReserva({ r, onCancelar }: { r: Reserva; onCancelar?: () => void 
 
 /* ---------------- Inicio ---------------- */
 
-function Inicio({ s, ir, resumen }: { s: Socio; ir: (t: Tab) => void; resumen: ReactNode }) {
+function Inicio({ s, ir }: { s: Socio; ir: (t: Tab) => void }) {
   const st = useStore();
   const club = useClub();
   const { mias, reservado } = useReservado(s);
@@ -235,8 +211,7 @@ function Inicio({ s, ir, resumen }: { s: Socio; ir: (t: Tab) => void; resumen: R
 
       <Tile titulo="Tu cupo de noviembre" idea="Cupo que se ve en vivo">
         <div className={css.cupo}>
-          {/* El cupo es el bidón: se vacía a medida que retirás */}
-          <BidonCupo valor={resto / (s.cupo || 1)} color={resto / (s.cupo || 1) < 0.25 ? "var(--warn)" : "var(--verde)"} titulo={`Te quedan ${resto} de ${s.cupo} gramos`} texto={<><b className={css.cupoResto}>{resto} g</b> de {s.cupo}</>} className={css.cupoBidon} />
+          <AnilloCupo resto={resto} cupo={s.cupo} />
           <div style={{ minWidth: 0 }}>
             <div className="small">Usaste <b>{s.usado} g</b> de <b>{s.cupo} g</b>.</div>
             {reservado > 0 && <div className="small info-text">{reservado} g reservados para retirar</div>}
@@ -296,8 +271,6 @@ function Inicio({ s, ir, resumen }: { s: Socio; ir: (t: Tab) => void; resumen: R
         ))}
         <button type="button" className="btn ghost sm" style={{ marginTop: 6 }} onClick={() => ir("yo")}>Ver todas</button>
       </Tile>
-
-      {resumen}
 
       <Instalar />
     </>
@@ -546,7 +519,7 @@ function Bienestar({ s }: { s: Socio }) {
         {mejor && <p className="small" style={{ marginTop: 0 }}>Con <b style={{ color: GEN[mejor.gen].color }}>{GEN[mejor.gen].nombre}</b> te fue mejor: {mejor.prom.toFixed(1)} de 5 en {mejor.n} registros.</p>}
         {entradas.slice(0, 6).map((e) => (
           <div key={e.id} className={css.noti}>
-            <Cara valor={e.objetivo || 3} size={22} titulo={`Objetivo: ${e.objetivo} de 5`} />
+            <span style={{ fontSize: 20, lineHeight: 1 }}>{CARAS[e.objetivo - 1] ?? "😐"}</span>
             <div style={{ minWidth: 0 }}>
               <b className="small">{GEN[e.gen].nombre}</b> <span className="tiny muted">· {e.fecha === HOY ? "hoy" : fechaDiaMes(e.fecha)}</span>
               <div className="tiny muted">Descanso {e.descanso}/5 · dolor {e.dolor}/10 · ánimo {e.animo}/5{e.nota ? ` · ${e.nota}` : ""}</div>

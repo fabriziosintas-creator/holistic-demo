@@ -76,21 +76,21 @@ export function PrevisionDemanda() {
         )}
       </div>
       <div className="legend mt">
-        <span><i style={{ background: "var(--celeste)" }} />Mes normal</span>
-        <span><i style={{ background: "var(--verde)" }} />Pico de primavera</span>
-        <span><i style={{ background: "var(--crit)" }} />Supera la capacidad</span>
+        <span><i style={{ background: "#5ec8e8" }} />Mes normal</span>
+        <span><i style={{ background: "#5fd38d" }} />Pico de primavera</span>
+        <span><i style={{ background: "#f26d5e" }} />Supera la capacidad</span>
         <span><i style={{ background: "none", borderTop: "2px dashed var(--fg)", borderRadius: 0, height: 0, width: 16 }} />Capacidad actual: {fmt(cap)} u. por mes</span>
       </div>
 
       <div className="grid g3 mt">
         <div className="card flat">
           <div className="small muted">Mes más fuerte</div>
-          <div className="numero" style={{ fontSize: 22, lineHeight: 1.25 }}>{MESES_CORTOS[pico]} · {fmt(prev[pico])} u.</div>
+          <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 22 }}>{MESES_CORTOS[pico]} · {fmt(prev[pico])} u.</div>
           <div className="tiny muted">{fmt(prev[pico] / Math.min(...prev), 1)} veces el mes más flojo</div>
         </div>
         <div className="card flat">
           <div className="small muted">Hay que adelantar</div>
-          <div className="numero" style={{ fontSize: 22, lineHeight: 1.25, color: adelantar ? "var(--warn)" : "var(--ok)" }}>{fmt(adelantar)} u.</div>
+          <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 22, color: adelantar ? "var(--warn)" : "var(--ok)" }}>{fmt(adelantar)} u.</div>
           <div className="tiny muted">Lo que pide la primavera por encima de la capacidad</div>
         </div>
         <div className={`alert ${adelantar === 0 ? "ok" : alcanza ? "info" : "crit"}`}>
@@ -222,10 +222,10 @@ export function VencimientosFifo() {
 
 export function Packaging() {
   const botellas = [
-    { c: "#258a4e", h: 62, n: "Race 1" },
-    { c: "#217fae", h: 62, n: "Race 2" },
-    { c: "#7356d0", h: 70, n: "Race 3A" },
-    { c: "#c8447e", h: 70, n: "Race 4" },
+    { c: "#5fd38d", h: 62, n: "Race 1" },
+    { c: "#5ec8e8", h: 62, n: "Race 2" },
+    { c: "#a98bf0", h: 70, n: "Race 3A" },
+    { c: "#f28ab8", h: 70, n: "Race 4" },
   ];
   return (
     <Bloque idea="Packaging que protege y vende" titulo="Packaging que protege y vende" sub="Caja con la estética de la marca, separadores para que no se rompan los envases y un QR al plan de cultivo.">
@@ -243,11 +243,11 @@ export function Packaging() {
       <div className="grid g2 mt">
         <div>
           <div className="small muted">Envases rotos por envío</div>
-          <div className="numero" style={{ fontSize: 20, lineHeight: 1.25 }}><span className={s.antes}>2,4%</span><span className="ok-text">0,4%</span></div>
+          <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 20 }}><span className={s.antes}>2,4%</span><span className="ok-text">0,4%</span></div>
         </div>
         <div>
           <div className="small muted">Clientes que escanean el QR</div>
-          <div className="numero" style={{ fontSize: 20, lineHeight: 1.25 }}>38%</div>
+          <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 20 }}>38%</div>
         </div>
       </div>
       <p className="tiny muted" style={{ margin: "6px 0 0" }}>Así funcionaría: datos de ejemplo de una prueba con 200 cajas.</p>

@@ -6,16 +6,12 @@ import s from "./ideas.module.css";
 
 const NIVELES: NivelRanking[] = ["Excelente", "Muy buena", "Buena"];
 
-/** Ranking como clasificación: tres columnas por nivel con los colores del PDF y el puesto
- *  en una chapa cortada a 15°. El primer puesto lleva el dorado de Elite (P1). */
+/** Ranking en tres columnas por nivel, con los colores del PDF. */
 export function Ranking({ titulo, criterio, ideas }: { titulo: string; criterio: string; ideas: Idea[] }) {
   return (
-    <section className={`card ${s.rk}`}>
+    <div className="card">
       <div className={s.rkHead}>
-        <div>
-          <span className="rotulo">Clasificación · {ideas.length} puestos</span>
-          <h2>{titulo}</h2>
-        </div>
+        <h2 style={{ margin: 0 }}>{titulo}</h2>
         <span className="small muted">{criterio}</span>
       </div>
       <div className={s.rkCols}>
@@ -30,7 +26,7 @@ export function Ranking({ titulo, criterio, ideas }: { titulo: string; criterio:
               </div>
               {lista.map((i) => (
                 <ModLink key={i.id} ruta={i.ruta} className={s.rkItem} title={`${i.nombre}: ver en ${nombreModulo(i.ruta)}`}>
-                  <span className={`numero ${s.rkPos} ${i.ranking!.puesto === 1 ? s.rkP1 : ""}`}>{i.ranking!.puesto}</span>
+                  <span className={s.rkPos}>{i.ranking!.puesto}</span>
                   <span style={{ minWidth: 0 }}>
                     <span className={s.rkName}>
                       {i.ranking!.nombre}
@@ -47,6 +43,6 @@ export function Ranking({ titulo, criterio, ideas }: { titulo: string; criterio:
           );
         })}
       </div>
-    </section>
+    </div>
   );
 }

@@ -2,9 +2,7 @@
 
 // Piezas chicas del área Club: semáforo, selector de socio, avatar, carnet con QR dinámico.
 
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
-import { useEffect, useState, type PointerEvent, type ReactNode } from "react";
-import { Ola } from "@/components/marca2/Ola";
+import { useEffect, useState } from "react";
 import { QR } from "@/components/ui";
 import type { Socio } from "@/lib/data";
 import { LUZ_COLOR, LUZ_TEXTO, semaforo, valorCarnet, type Luz } from "@/lib/data/club";
@@ -22,25 +20,17 @@ export function Semaforo({ socio }: { socio: Socio }) {
   return (
     <span className={css.semaforo} title={resumen} aria-label={`Semáforo ${LUZ_TEXTO[luz]}: ${resumen}`}>
       {(["ok", "warn", "crit"] as Luz[]).map((l) => (
-        <i key={l} style={l === luz ? { background: LUZ_COLOR[l] } : undefined} />
+        <i key={l} style={l === luz ? { background: LUZ_COLOR[l], boxShadow: `0 0 8px ${LUZ_COLOR[l]}` } : undefined} />
       ))}
     </span>
   );
 }
 
-const COLORES = ["#258a4e", "#217fae", "#7356d0", "#c8447e", "#c98a0e", "#d06a2a"];
-// Tinta de las iniciales: blanca sobre los rellenos saturados, oscura sobre el ámbar.
-const TINTAS = ["#fff", "#fff", "#fff", "#fff", "#1d1600", "#fff"];
+const COLORES = ["#5fd38d", "#5ec8e8", "#a98bf0", "#f28ab8", "#f2c25e", "#f0a35e"];
 
 export function Avatar({ nombre, n, size = 36 }: { nombre: string; n: number; size?: number }) {
   const ini = nombre.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
-  const i = n % COLORES.length;
-  return <span className={css.avatar} style={{ background: COLORES[i], color: TINTAS[i], width: size, height: size, fontSize: size * 0.36 }}>{ini}</span>;
-}
-
-/** Color de una genética usado como texto sobre claro: el ámbar y el naranja se oscurecen para que se lean. */
-export function tintaGen(color: string): string {
-  return color === "#c98a0e" ? "var(--warn)" : color === "#d06a2a" ? "#a9521c" : color;
+  return <span className={css.avatar} style={{ background: COLORES[n % COLORES.length], width: size, height: size, fontSize: size * 0.36 }}>{ini}</span>;
 }
 
 /** Selector de socio: primero los 16 con historia, después el resto. */
@@ -102,77 +92,46 @@ function Anillo({ seg, total }: { seg: number; total: number }) {
   );
 }
 
-/** Inclinación 3D que sigue al mouse o al dedo, con el laminado que acompaña el ángulo. */
-export function Tilt({ children, className }: { children: ReactNode; className?: string }) {
-  const quieto = useReducedMotion();
-  const rx = useMotionValue(0);
-  const ry = useMotionValue(0);
-  const srx = useSpring(rx, { stiffness: 220, damping: 18 });
-  const sry = useSpring(ry, { stiffness: 220, damping: 18 });
-  const brillo = useTransform(sry, [-12, 12], ["100%", "0%"]);
-  const mover = (e: PointerEvent<HTMLDivElement>) => {
-    if (quieto) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    ry.set(((e.clientX - r.left) / r.width - 0.5) * 16);
-    rx.set(-((e.clientY - r.top) / r.height - 0.5) * 12);
-  };
-  const soltar = () => { rx.set(0); ry.set(0); };
-  return (
-    <motion.div className={className} style={{ rotateX: srx, rotateY: sry, transformPerspective: 900 }} onPointerMove={mover} onPointerLeave={soltar} onPointerCancel={soltar}>
-      {children}
-      <motion.span className={css.laminado} style={{ backgroundPositionX: brillo }} aria-hidden="true" />
-    </motion.div>
-  );
-}
-
-/** Carnet del socio como licencia de piloto: mitad verde etiqueta con el número
- *  como dorsal, mitad blanca con el QR dinámico, separadas por la ola del bidón. */
 export function CarnetDigital({ socio, compact, wallet, cuidador, qrSize }: { socio: Socio; compact?: boolean; wallet?: boolean; cuidador?: boolean; qrSize?: number }) {
   const { toast } = useStore();
   const { seg, tick } = useQrDinamico(30);
   const valor = cuidador ? `${valorCarnet(socio.n, tick)}|cuidador` : valorCarnet(socio.n, tick);
-  const nombre = cuidador ? socio.cuidador?.split(" (")[0] ?? "" : socio.nombre;
-  const ini = nombre.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
   return (
-    <div className={css.carnetCaja}>
-      <Tilt className={`${css.carnet} ${compact ? css.compact : ""} ${cuidador ? css.cuidador : ""}`}>
-        <div className={css.lado}>
-          <div className={css.carnetTop}>
-            <span className={css.marca}>Holistic<sup>®</sup></span>
-            <span className={css.tipo}>{cuidador ? "Credencial de cuidador" : "Licencia de socio"}</span>
-          </div>
-          <div className={css.dorsal}>
-            <span className={css.ini} aria-hidden="true">{ini}</span>
-            <span className={css.numeroSocio}><small>N°</small>{socio.n}</span>
-          </div>
-          <div className={css.carnetNombre}>{nombre}</div>
+    <div>
+      <div className={`${css.carnet} ${compact ? css.compact : ""} ${cuidador ? css.cuidador : ""}`}>
+        <div className={css.carnetTop}>
+          <span className={css.marca}>HOLISTIC</span>
+          <small>{cuidador ? "Credencial de cuidador" : "Club · carnet de socio"}</small>
+        </div>
+        <div className={css.carnetBody}>
           <div className={css.carnetDatos}>
+            <div className={css.carnetNombre}>{cuidador ? socio.cuidador?.split(" (")[0] : socio.nombre}</div>
             {cuidador ? (
               <>
-                <span>Retira por <b>{socio.nombre} #{socio.n}</b></span>
-                <span>Solo dentro del cupo · sin datos de salud ni pagos</span>
+                <div className={css.carnetDato}>Retira por <b>{socio.nombre} #{socio.n}</b></div>
+                <div className={css.carnetDato}>Permisos: <b>retirar dentro del cupo</b></div>
+                <div className={css.carnetDato}>No ve datos de salud ni pagos</div>
               </>
             ) : (
               <>
-                <span>Nivel <b>{socio.nivel}</b></span>
-                <span>REPROCANN <b>{fechaCorta(socio.vence)}</b></span>
+                <div className={css.carnetDato}>Socio N° <b className="mono">{socio.n}</b></div>
+                <div className={css.carnetDato}>Nivel <b>{socio.nivel}</b></div>
+                <div className={css.carnetDato}>REPROCANN hasta <b>{fechaCorta(socio.vence)}</b></div>
               </>
             )}
           </div>
+          <div className={css.qrWrap}>
+            <QR value={valor} size={qrSize ?? (compact ? 104 : 118)} />
+            <span className={css.countdown}>
+              <Anillo seg={seg} total={30} />
+              <span suppressHydrationWarning>se renueva en {seg} s</span>
+            </span>
+          </div>
         </div>
-        <div className={css.ladoQr}>
-          <Ola className={css.ola} color="#fbfaf6" respira={false} />
-          <QR value={valor} size={qrSize ?? (compact ? 96 : 112)} />
-          <span className={css.countdown}>
-            <Anillo seg={seg} total={30} />
-            <span suppressHydrationWarning>{seg} s</span>
-          </span>
+        <div className={css.carnetFoot}>
+          <span>Cambia cada 30 s: no se puede fotocopiar ni prestar.</span>
+          <span className="mono">v{tick + 1}</span>
         </div>
-        <span className={css.cuadros} aria-hidden="true" />
-      </Tilt>
-      <div className={css.carnetFoot}>
-        <span>El QR cambia cada 30 s: no se puede fotocopiar ni prestar.</span>
-        <span className="mono">v{tick + 1}</span>
       </div>
       {wallet && (
         <div className={css.wallet}>

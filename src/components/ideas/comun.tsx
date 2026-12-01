@@ -2,35 +2,20 @@
 
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { MODULOS, NIVEL_COLOR, esPantallaSuelta, type EtapaIdea, type Idea, type NichoIdeas, type NivelRanking } from "@/lib/data/ideas";
+import { MODULOS, NIVEL_COLOR, esPantallaSuelta, type EtapaIdea, type Idea } from "@/lib/data/ideas";
 import s from "./ideas.module.css";
 
-/** Pasa un color como variable CSS --c (la usan los estilos del módulo) y, si hace falta,
- *  el color del texto que va encima de ese relleno como --c-fg. */
-export const cv = (c: string, fg?: string): CSSProperties => (fg ? { "--c": c, "--c-fg": fg } : { "--c": c }) as unknown as CSSProperties;
-
-/** Texto sobre el relleno de cada nivel: blanco sobre verde, oscuro sobre ámbar y naranja. */
-export const NIVEL_FG: Record<NivelRanking, string> = {
-  Excelente: "#fff",
-  "Muy buena": "#1d1600",
-  Buena: "#1d1600",
-};
-
-/** El mismo color, oscurecido para usarlo como texto chico sobre fondo claro. */
-export const tinta = (c: string) => `color-mix(in srgb, ${c} 60%, var(--fg))`;
+/** Pasa un color como variable CSS --c (la usan los estilos del módulo). */
+export const cv = (c: string) => ({ "--c": c }) as CSSProperties;
 
 export const ETAPA_COLOR: Record<string, string> = {
-  "1": "#258a4e",
-  "2": "#217fae",
-  "3": "#7356d0",
-  "4": "#c8447e",
-  marca: "#0f3a22",
+  "1": "#5fd38d",
+  "2": "#5ec8e8",
+  "3": "#a98bf0",
+  "4": "#f28ab8",
+  marca: "#e9e6d6",
 };
 export const colorEtapa = (e: EtapaIdea) => ETAPA_COLOR[String(e)];
-
-/** Puesto en la grilla de largada: "01" a "16" para los nichos del club, "F1" a "F3" para las
- *  áreas de fertilizantes (como los códigos "F3.1" del documento). */
-export const posicion = (n: NichoIdeas) => (n.documento === "fertilizantes" ? `F${n.numero}` : String(n.numero).padStart(2, "0"));
 
 /** Link a un módulo del prototipo. Las pantallas sueltas (vitrina, TV, pasaporte) abren en otra pestaña. */
 export function ModLink({ ruta, className, style, children, title }: { ruta: string; className?: string; style?: CSSProperties; children: ReactNode; title?: string }) {

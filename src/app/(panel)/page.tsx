@@ -1,36 +1,32 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { Bandera, marchaDeSala, type Marcha } from "@/components/carrera";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { Icono } from "@/components/Icono";
+import { AreaSpark, Contador } from "@/components/inicio/anim";
 import { Atencion } from "@/components/inicio/Atencion";
-import { Actividad, Informe, Podio, RetirosVivos, SalaViva, Saludo } from "@/components/inicio/Paneles";
-import { Liquido, Odometro, Reloj } from "@/components/marca2/Instrumentos";
-import { Ola } from "@/components/marca2/Ola";
-import { PanelFoto, type LineaFoto } from "@/components/marca2/PanelFoto";
-import { Semaforo } from "@/components/ui";
-import { FINANZAS_MESES, GEN, GENETICAS_DISPONIBLES, PROYECCION, totalGastos, vpd } from "@/lib/data";
-import { FOTOS } from "@/lib/fotos";
+import { Actividad, Dona, Informe, RetirosVivos, SalaViva, Saludo } from "@/components/inicio/Paneles";
+import { FINANZAS_MESES, GEN, GENETICAS_DISPONIBLES, PROYECCION, totalGastos } from "@/lib/data";
 import { HOY, fmt, money, sumarDias } from "@/lib/format";
 import { salaEnAlerta, useStore } from "@/lib/store";
 import s from "./inicio.module.css";
 
-// Cuatro colores de línea = cuatro partes del plan (punto muerto: el verde de la etiqueta).
-const LINEA_DE_MARCHA: Record<Marcha, LineaFoto> = { 0: "etiqueta", 1: "verde", 2: "celeste", 3: "violeta", 4: "rosa" };
-
-/* Un instrumento del tablero: rótulo, número de odómetro, su indicador y el detalle. */
-function Instrumento({ href, rotulo, valor, indicador, detalle, i }: { href: string; rotulo: ReactNode; valor: ReactNode; indicador: ReactNode; detalle: ReactNode; i: number }) {
+function Kpi({ href, icono, color, label, valor, sub, extra, i }: { href: string; icono: string; color: string; label: string; valor: ReactNode; sub: ReactNode; extra: ReactNode; i: number }) {
   return (
-    <Link href={href} className={s.instr} style={{ animationDelay: `${150 + i * 70}ms` }}>
-      <span className={`rotulo ${s.instrRot}`}>{rotulo}<span className={s.instrIr} aria-hidden="true">→</span></span>
-      <span className={s.instrCuerpo}>
-        <span className={`numero ${s.instrVal}`}>{valor}</span>
-        <span className={s.instrInd}>{indicador}</span>
+    <Link href={href} className={s.kpi} style={{ "--c": color, animationDelay: `${i * 70}ms` } as CSSProperties}>
+      <span className={s.kpiTop}>
+        <span className={s.kpiIco}><Icono nombre={icono} size={16} /></span>
+        <span className={s.kpiLab}>{label}</span>
+        <span className={s.kpiIr} aria-hidden="true">→</span>
       </span>
-      <span className={s.instrDet}>{detalle}</span>
+      <span className={s.kpiVal}>{valor}</span>
+      <span className={s.kpiSub}>{sub}</span>
+      <span className={s.kpiExtra}>{extra}</span>
     </Link>
   );
 }
+
+const MESES = ["2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"];
 
 export default function Inicio() {
   const { socios, retiros, salas, lotes, stock, historial, usuario } = useStore();
@@ -39,18 +35,18 @@ export default function Inicio() {
   const validos = retiros.filter((r) => !r.anulado);
   const hoy = validos.filter((r) => r.fecha === HOY);
   const deudores = socios.filter((x) => x.cuota !== "Al día").length;
-  const alDia = socios.length - deudores;
   const enAlerta = salas.filter(salaEnAlerta).length;
   const stockTot = Object.values(stock).reduce((a, b) => a + b, 0);
   const cuarentena = lotes.filter((l) => l.estado === "Cuarentena").length;
 
-  // Retiros: hoy contra el promedio de los últimos 13 días
+  // Tendencias para los indicadores
+  const sociosPorMes = MESES.map((m) => socios.filter((x) => x.alta.slice(0, 7) <= m).length);
   const dias14 = Array.from({ length: 14 }, (_, k) => sumarDias(HOY, k - 13));
   const retirosPorDia = dias14.map((d) => validos.filter((r) => r.fecha === d).length);
   const promedio = retirosPorDia.slice(0, 13).reduce((a, b) => a + b, 0) / 13;
   const maxStock = Math.max(...GENETICAS_DISPONIBLES.map((g) => stock[g.id]), 1);
 
-  // Podio: noviembre o últimos 90 días
+  // Dona: noviembre o últimos 90 días
   const desde = periodo === "mes" ? HOY.slice(0, 7) + "-01" : sumarDias(HOY, -90);
   const enPeriodo = validos.filter((r) => r.fecha >= desde);
   const porGen = GENETICAS_DISPONIBLES.map((g) => ({ id: g.id, label: g.nombre, color: g.color, value: enPeriodo.filter((r) => r.gen === g.id).reduce((a, r) => a + r.gramos, 0) }));
@@ -68,98 +64,98 @@ export default function Inicio() {
   ];
 
   const nombre = usuario.split(" ")[0];
-  const s1 = salas[0];
 
   return (
     <div className={s.inicio}>
-      {/* ---------- La etiqueta grande: foto de sala en duotono | saludo, separados por la ola ---------- */}
-      <section className={s.cabecera}>
-        {/* La foto toma el color de la parte del plan en la que va la sala (Parte 3 = violeta) */}
-        <PanelFoto foto={FOTOS.salaLed} linea={LINEA_DE_MARCHA[marchaDeSala(s1)]} sizes="(max-width: 1060px) 100vw, 600px" priority enfoque="50% 40%" className={s.foto}>
-          <span className={`rotulo ${s.fotoRot}`}><span className={s.vivo} />En vivo · {s1.nombre}</span>
-          <span className={s.telemetria} aria-label={`${s1.nombre}: ${fmt(s1.t, 1)} grados, ${s1.h}% de humedad, CO2 ${s1.co2} ppm`}>
-            <span><small>Temp</small>{fmt(s1.t, 1)} °C</span>
-            <span className={salaEnAlerta(s1) ? s.alto : ""}><small>HR</small>{s1.h} %</span>
-            <span><small>VPD</small>{fmt(vpd(s1.t, s1.h), 2)}</span>
-            <span><small>CO₂</small>{s1.co2}</span>
-          </span>
-          <Ola className={s.ola} color="var(--panel)" />
-          <Ola className={s.olaH} sentido="horizontal" color="var(--panel)" />
-        </PanelFoto>
-        <div className={s.saludoLado}>
+      {/* ---------- Encabezado vivo ---------- */}
+      <section className={s.hero}>
+        <div className={s.orbes} aria-hidden="true"><i /><i /><i /></div>
+        <div className={s.heroTexto}>
+          <span className="demo-flag">Datos de ejemplo</span>
           <Saludo nombre={nombre} />
-          <Semaforo className={s.semaforo} />
-          <p className={s.lead}>
-            Hoy van <b>{hoy.length} retiros</b>, {enAlerta ? <b className="warn-text">{enAlerta} {enAlerta === 1 ? "sala con alerta" : "salas con alerta"}</b> : <b>todas las salas en rango</b>} y <b>{deudores} cuotas pendientes</b>. Lo urgente está primero.
+          <p className={s.heroLead}>
+            Hoy van <b>{hoy.length} retiros</b>, {enAlerta ? <b className="warn-text">{enAlerta} {enAlerta === 1 ? "sala con alerta" : "salas con alerta"}</b> : <b className="ok-text">todas las salas en rango</b>} y <b>{deudores} cuotas pendientes</b>. Lo urgente está primero.
           </p>
-          <div className={s.accesos}>
-            <Link href="/dispensa" className="btn green">Registrar un retiro</Link>
-            <Link href="/cultivo" className="btn ghost">Ver las salas</Link>
-            <Link href="/asistente" className="btn ghost">Preguntarle al asistente</Link>
-            <a href="/socio" target="_blank" rel="noreferrer" className="btn ghost">App del socio ↗</a>
+          <div className={s.estado}>
+            <span className={s.estadoChip}><span className={s.vivo} /> Sistema en vivo</span>
+            <span className={s.estadoChip}>Sábado 28 de noviembre</span>
+            <span className={s.estadoChip}>{socios.length} socios · {salas.length} salas</span>
           </div>
+        </div>
+        <div className={s.atajos}>
+          <Link href="/dispensa" className={s.atajo} style={{ "--c": "#5fd38d" } as CSSProperties}>
+            <Icono nombre="dispensa" size={18} /><span><b>Registrar retiro</b><small>Retiro express con QR</small></span>
+          </Link>
+          <Link href="/cultivo" className={s.atajo} style={{ "--c": "#a98bf0" } as CSSProperties}>
+            <Icono nombre="cultivo" size={18} /><span><b>Salas en vivo</b><small>Sensores y equipos</small></span>
+          </Link>
+          <Link href="/asistente" className={s.atajo} style={{ "--c": "#5ec8e8" } as CSSProperties}>
+            <Icono nombre="asistente" size={18} /><span><b>Preguntarle a la IA</b><small>&ldquo;¿Quiénes deben la cuota?&rdquo;</small></span>
+          </Link>
+          <a href="/socio" target="_blank" rel="noreferrer" className={s.atajo} style={{ "--c": "#f28ab8" } as CSSProperties}>
+            <Icono nombre="socio" size={18} /><span><b>App del socio</b><small>Se abre en otra pestaña</small></span>
+          </a>
         </div>
       </section>
 
-      {/* ---------- Tablero de instrumentos ---------- */}
-      <section className={`etq ${s.tablero}`} aria-label="Indicadores del día">
-        <Instrumento i={0} href="/socios" rotulo="Socios activos"
-          valor={<Odometro valor={socios.length} />}
-          indicador={<Reloj valor={alDia / socios.length} zona={[0.85, 1]} etiqueta="Cuotas al día" />}
-          detalle={<><b>{Math.round((alDia / socios.length) * 100)} %</b> al día · {deudores} con cuota pendiente</>} />
-        <Instrumento i={1} href="/dispensa" rotulo="Stock disponible"
-          valor={<Odometro valor={stockTot} suf="g" />}
-          indicador={<Liquido alto={48} items={GENETICAS_DISPONIBLES.map((g) => ({ id: g.id, valor: stock[g.id] / maxStock, color: g.color, titulo: `${g.nombre}: ${stock[g.id]} g` }))} />}
-          detalle={<>{GENETICAS_DISPONIBLES.length} genéticas · {cuarentena} lote en cuarentena</>} />
-        <Instrumento i={2} href="/dispensa" rotulo="Retiros de hoy"
-          valor={<Odometro valor={hoy.length} />}
-          indicador={<Reloj valor={hoy.length / (promedio * 2)} zona={[0.4, 0.6]} etiqueta="Retiros de hoy contra el promedio" />}
-          detalle={<>{hoy.reduce((a, r) => a + r.gramos, 0)} g · promedio diario <b>{fmt(promedio, 1)}</b></>} />
-        <Instrumento i={3} href="/cultivo" rotulo="Salas monitoreadas"
-          valor={<Odometro valor={salas.length} />}
-          indicador={
+      {/* ---------- Indicadores ---------- */}
+      <div className={s.kpis}>
+        <Kpi i={0} href="/socios" icono="socios" color="#5fd38d" label="Socios activos"
+          valor={<Contador value={socios.length} />}
+          sub={<>{deudores} con cuota pendiente</>}
+          extra={<AreaSpark values={sociosPorMes} color="#5fd38d" id="k-socios" height={34} />} />
+        <Kpi i={1} href="/dispensa" icono="dispensa" color="#5ec8e8" label="Stock disponible"
+          valor={<Contador value={stockTot} suf=" g" />}
+          sub={<>{GENETICAS_DISPONIBLES.length} genéticas · {cuarentena} lote en cuarentena</>}
+          extra={
+            <span className={s.barras}>
+              {GENETICAS_DISPONIBLES.map((g) => (
+                <i key={g.id} title={`${g.nombre}: ${stock[g.id]} g`} style={{ height: `${Math.max(8, Math.round((stock[g.id] / maxStock) * 100))}%`, background: g.color }} />
+              ))}
+            </span>
+          } />
+        <Kpi i={2} href="/dispensa" icono="trazabilidad" color="#a98bf0" label="Retiros hoy"
+          valor={<Contador value={hoy.length} />}
+          sub={<>{hoy.reduce((a, r) => a + r.gramos, 0)} g · promedio diario {fmt(promedio, 1)}</>}
+          extra={<AreaSpark values={retirosPorDia} color="#a98bf0" id="k-retiros" height={34} />} />
+        <Kpi i={3} href="/cultivo" icono="cultivo" color={enAlerta ? "#f2c25e" : "#f28ab8"} label="Salas monitoreadas"
+          valor={<Contador value={salas.length} />}
+          sub={enAlerta ? <span className="warn-text">{enAlerta} con alerta activa</span> : "Todas en rango"}
+          extra={
             <span className={s.salasMini}>
               {salas.map((x) => (
                 <span key={x.id} className={salaEnAlerta(x) ? s.miniWarn : s.miniOk} title={`${x.nombre}: ${x.t.toFixed(1)} °C, ${x.h}%`}>
-                  <Bandera tipo={salaEnAlerta(x) ? "amarilla" : "verde"} size={13} />
                   {x.nombre.split(" · ")[0].replace("Sala ", "S")}
                 </span>
               ))}
             </span>
-          }
-          detalle={enAlerta ? <span className="warn-text">{enAlerta} con alerta activa</span> : "Todas en rango"} />
-      </section>
+          } />
+      </div>
 
-      {/* ---------- Banderas + podio + retiros ---------- */}
+      {/* ---------- Atención + elegidos + retiros ---------- */}
       <div className={s.fila}>
         <Atencion />
         <div className={s.columna}>
-          <section className={`etq ${s.panel}`}>
+          <div className={`card ${s.panel}`}>
             <div className={s.panelHead}>
-              <h2>Podio {periodo === "mes" ? "de noviembre" : "de 90 días"}</h2>
-              <div className={s.segmento} role="tablist" aria-label="Período">
-                <button type="button" role="tab" aria-selected={periodo === "mes"} className={periodo === "mes" ? s.segOn : ""} onClick={() => setPeriodo("mes")}>Noviembre</button>
-                <button type="button" role="tab" aria-selected={periodo === "90"} className={periodo === "90" ? s.segOn : ""} onClick={() => setPeriodo("90")}>90 días</button>
+              <h2>Lo más elegido</h2>
+              <div className={s.filtros} style={{ margin: 0 }}>
+                <button type="button" className={`${s.filtro} ${periodo === "mes" ? s.filtroOn : ""}`} onClick={() => setPeriodo("mes")}>Noviembre</button>
+                <button type="button" className={`${s.filtro} ${periodo === "90" ? s.filtroOn : ""}`} onClick={() => setPeriodo("90")}>90 días</button>
               </div>
             </div>
-            <Podio key={periodo} data={porGen} />
-          </section>
+            <Dona key={periodo} data={porGen} />
+          </div>
           <RetirosVivos />
         </div>
       </div>
 
       {/* ---------- Salas ---------- */}
-      <section aria-label="Salas en vivo">
-        <div className={s.seccionHead}>
-          <h2>Salas en vivo</h2>
-          <Link href="/cultivo" className={s.verMas}>Ver cultivo →</Link>
-        </div>
-        <div className={s.salas}>
-          {salas.map((x, i) => (
-            <SalaViva key={x.id} sala={x} hist={historial[x.id]?.h ?? []} i={i} />
-          ))}
-        </div>
-      </section>
+      <div className={s.salas}>
+        {salas.map((x, i) => (
+          <SalaViva key={x.id} sala={x} hist={historial[x.id]?.h ?? []} i={i} />
+        ))}
+      </div>
 
       {/* ---------- Informe + actividad ---------- */}
       <div className={s.fila2}>

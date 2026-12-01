@@ -5,8 +5,7 @@
 
 import { useState } from "react";
 import s from "@/app/(panel)/academia/academia.module.css";
-import { BarraLiquida } from "@/components/marca2/Instrumentos";
-import { Modal, Pill, QR } from "@/components/ui";
+import { Bar, Modal, Pill, QR } from "@/components/ui";
 import { AsiFunciona, Bloque, huella } from "@/components/gestion/comun";
 import { CHARLAS, EVENTOS_ACADEMIA, SEGUIMIENTO_MENTORIA, TALLERES_INICIALES, type Evento, type Taller } from "@/lib/data/gestion";
 import { dias, fechaCorta, fechaLarga, horaAhora, money } from "@/lib/format";
@@ -59,17 +58,17 @@ export function Talleres() {
         {talleres.map((t) => {
           const libres = t.cupo - t.inscriptos.length;
           return (
-            <div key={t.id} className={s.taller}>
+            <div key={t.id} className="card flat" style={{ padding: 12 }}>
               <div className="row between">
                 <div>
                   <b>{t.titulo}</b>
-                  <div className="muted small"><span className="mono">{fechaLarga(t.fecha)} · {t.hora}</span> · con {t.docente}</div>
+                  <div className="muted small">{fechaLarga(t.fecha)} · {t.hora} · con {t.docente}</div>
                 </div>
                 <Pill tone={libres > 2 ? "ok" : libres > 0 ? "warn" : "crit"}>{libres > 0 ? `${libres} lugares` : "Cupo lleno"}</Pill>
               </div>
-              <div className={s.cupoFila}>
-                <span><BarraLiquida valor={t.inscriptos.length / t.cupo} color={libres > 0 ? "var(--verde)" : "var(--roja)"} titulo={`${t.titulo}: ${t.inscriptos.length} de ${t.cupo} lugares ocupados`} alto={12} /></span>
-                <span className={s.cupoNum}>{t.inscriptos.length}/{t.cupo}{espera[t.id]?.length ? ` · ${espera[t.id].length} en espera` : ""}</span>
+              <div className="row" style={{ marginTop: 8 }}>
+                <span style={{ flex: 1, minWidth: 120 }}><Bar value={t.inscriptos.length} max={t.cupo} color={libres > 0 ? "var(--verde)" : "var(--crit)"} /></span>
+                <span className="tiny muted mono">{t.inscriptos.length}/{t.cupo}{espera[t.id]?.length ? ` · ${espera[t.id].length} en espera` : ""}</span>
               </div>
               <div className="row" style={{ marginTop: 8, gap: 6 }}>
                 <button type="button" className="btn green sm" onClick={() => inscribir(t)}>{libres > 0 ? "Inscribir" : "Anotar en lista de espera"}</button>
@@ -129,17 +128,17 @@ export function EventosEntrada() {
     <Bloque titulo="Eventos con entrada digital" idea="Eventos con entrada digital" accion={mias > 0 ? <Pill tone="ok">{mias} entradas emitidas</Pill> : undefined}>
       <div className="stack">
         {eventos.map((e) => (
-          <div key={e.id} className={s.taller}>
+          <div key={e.id} className="card flat" style={{ padding: 12, borderLeft: `3px solid ${e.color}` }}>
             <div className="row between">
               <div>
                 <b>{e.nombre}</b>
-                <div className="muted small"><span className="mono">{fechaLarga(e.fecha)}</span> · {e.lugar} · faltan {dias(e.fecha)} días</div>
+                <div className="muted small">{fechaLarga(e.fecha)} · {e.lugar} · faltan {dias(e.fecha)} días</div>
               </div>
               <Pill tone={e.precio ? "info" : "ok"}>{e.precio ? `Anticipada ${money(e.precio)}` : "Gratis para socios"}</Pill>
             </div>
-            <div className={s.cupoFila}>
-              <span><BarraLiquida valor={e.vendidas / e.cupo} color={e.vendidas >= e.cupo ? "var(--roja)" : "var(--etiqueta)"} titulo={`${e.nombre}: ${e.vendidas} de ${e.cupo} entradas`} alto={12} /></span>
-              <span className={s.cupoNum}>{e.vendidas}/{e.cupo}</span>
+            <div className="row" style={{ marginTop: 8 }}>
+              <span style={{ flex: 1, minWidth: 120 }}><Bar value={e.vendidas} max={e.cupo} color={e.color} /></span>
+              <span className="tiny muted mono">{e.vendidas}/{e.cupo}</span>
               <button type="button" className="btn sm" onClick={() => sacar(e)}>Sacar entrada</button>
             </div>
           </div>
@@ -150,12 +149,12 @@ export function EventosEntrada() {
       <Modal open={!!entrada} onClose={() => setEntrada(null)} title="Tu entrada">
         {entrada && (
           <div className="stack">
-            <div className={s.ticket}>
+            <div className={s.ticket} style={{ borderLeft: `6px solid ${entrada.ev.color}` }}>
               <div className={s.ticketInfo}>
-                <div className={s.ticketRotulo}>Holistic · Entrada digital</div>
-                <b className={s.ticketEvento}>{entrada.ev.nombre}</b>
+                <div className="tiny muted mono">HOLISTIC · ENTRADA DIGITAL</div>
+                <b style={{ fontFamily: "var(--f-display)", fontSize: 20, textTransform: "uppercase", display: "block", lineHeight: 1.1, margin: "6px 0" }}>{entrada.ev.nombre}</b>
                 <div className="small">{fechaLarga(entrada.ev.fecha)} · {entrada.ev.lugar}</div>
-                <div className="small" style={{ color: "#4f554f" }}>{entrada.ev.precio ? `Pagada con MercadoPago · ${money(entrada.ev.precio)}` : "Sin cargo"} · emitida {entrada.hora}</div>
+                <div className="small muted">{entrada.ev.precio ? `Pagada con MercadoPago · ${money(entrada.ev.precio)}` : "Sin cargo"} · emitida {entrada.hora}</div>
                 <div className="mono small" style={{ marginTop: 8 }}>N.º {entrada.codigo}</div>
               </div>
               <div className={s.ticketQr}><QR value={`HOLISTIC|ENTRADA|${entrada.ev.id}|${entrada.codigo}`} size={110} /></div>
@@ -175,13 +174,9 @@ export function Charlas() {
   return (
     <Bloque titulo="Charlas con profesionales" idea="Charlas con profesionales">
       <div className="stack tight">
-        {CHARLAS.map((c) => (
+        {CHARLAS.map((c, i) => (
           <div key={c.id} className="row nowrap" style={{ alignItems: "flex-start", borderBottom: "1px dashed var(--line)", paddingBottom: 8 }}>
-            <span className={s.charlaMini} aria-hidden="true">
-              {c.grabada
-                ? <svg width="16" height="16" viewBox="0 0 16 16"><path d="M4.5 2.3v11.4L13.2 8z" fill="currentColor" /></svg>
-                : <span className={s.envivo}>VIVO</span>}
-            </span>
+            <span style={{ width: 64, height: 44, borderRadius: 6, flex: "none", display: "grid", placeItems: "center", background: `linear-gradient(135deg, ${["#a98bf0", "#5ec8e8", "#5fd38d"][i]}55, #111)`, border: "1px solid var(--line-2)" }}>{c.grabada ? "▶" : "●"}</span>
             <div style={{ minWidth: 0, flex: 1 }}>
               <b className="small">{c.titulo}</b>
               <div className="muted tiny">{c.profesional}</div>

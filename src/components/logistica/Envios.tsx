@@ -8,7 +8,6 @@ import {
 import { HOY, fechaCorta, fmt, horaAhora, money } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { Bloque } from "./Bloque";
-import { BanderaEnvio } from "./MapaEnvios";
 import s from "./logistica.module.css";
 
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
@@ -159,7 +158,7 @@ export function Cotizador() {
    Ruteo inteligente
    ========================================================================= */
 
-const COLOR_FRANJA: Record<string, string> = { "10 a 13 h": "#217fae", "14 a 18 h": "#7356d0" };
+const COLOR_FRANJA: Record<string, string> = { "10 a 13 h": "#5ec8e8", "14 a 18 h": "#a98bf0" };
 
 export function Ruteo() {
   const { toast } = useStore();
@@ -202,15 +201,13 @@ export function Ruteo() {
           {Array.from({ length: Math.ceil(y1 - y0) }, (_, i) => (
             <line key={`h${i}`} y1={py(Math.ceil(y0) + i)} y2={py(Math.ceil(y0) + i)} x1={0} x2={W} stroke="var(--line)" strokeWidth={0.5} />
           ))}
-          <polyline points={camino} fill="none" stroke={ordenada ? "var(--verde)" : "var(--crit)"} strokeWidth={ordenada ? 3 : 2} strokeDasharray={ordenada ? undefined : "5 4"} strokeLinejoin="round" />
-          {/* Ruta ordenada: la línea del medio de la calle avanza, la camioneta ya salió */}
-          {ordenada && <polyline points={camino} fill="none" stroke="var(--panel)" strokeWidth={0.9} strokeDasharray="3 2.4" strokeLinejoin="round" className={s.rutaOrden} />}
+          <polyline points={camino} fill="none" stroke={ordenada ? "var(--verde)" : "var(--crit)"} strokeWidth={2} strokeDasharray={ordenada ? undefined : "5 4"} strokeLinejoin="round" />
           <rect x={px(DEPOSITO_CENTRAL.x) - 7} y={py(DEPOSITO_CENTRAL.y) - 7} width={14} height={14} rx={2} fill="var(--fg)" />
           <text x={px(DEPOSITO_CENTRAL.x) + 10} y={py(DEPOSITO_CENTRAL.y) + 4} fontSize={10} fill="var(--fg)">Depósito</text>
           {orden.map((p, i) => (
             <g key={p.id}>
               <circle cx={px(p.x)} cy={py(p.y)} r={9} fill={COLOR_FRANJA[p.franja]} />
-              <text x={px(p.x)} y={py(p.y) + 3.5} fontSize={10} fontWeight={700} textAnchor="middle" fill="#fff">{i + 1}</text>
+              <text x={px(p.x)} y={py(p.y) + 3.5} fontSize={10} fontWeight={700} textAnchor="middle" fill="#0b0c0b">{i + 1}</text>
               <text x={px(p.x) + 12} y={py(p.y) + 3.5} fontSize={9.5} fill="var(--muted)">{p.barrio}</text>
             </g>
           ))}
@@ -219,11 +216,11 @@ export function Ruteo() {
           <div className="row" style={{ gap: 18, marginBottom: 10 }}>
             <div>
               <div className="small muted">Recorrido</div>
-              <div className="numero" style={{ fontSize: 26, lineHeight: 1.2, color: ordenada ? "var(--verde)" : undefined }}>{fmt(km)} km</div>
+              <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 26, color: ordenada ? "var(--verde)" : undefined }}>{fmt(km)} km</div>
             </div>
             <div>
               <div className="small muted">{ordenada ? "Ahorro" : "Si se ordena"}</div>
-              <div className="numero" style={{ fontSize: 26, lineHeight: 1.2, color: "var(--verde)" }}>
+              <div style={{ fontFamily: "var(--f-display)", fontWeight: 700, fontSize: 26, color: "var(--verde)" }}>
                 −{fmt(kmOrig - kmOpt)} km
               </div>
               <div className="tiny muted">{fmt(((kmOrig - kmOpt) / kmOrig) * 100)}% menos · unas {fmt((kmOrig - kmOpt) / 25, 1)} h de manejo</div>
@@ -279,16 +276,11 @@ export function SeguimientoWhatsApp() {
 
   return (
     <Bloque idea="Seguimiento en vivo por WhatsApp" titulo="Seguimiento en vivo por WhatsApp" sub="El cliente recibe el estado del envío y la hora estimada sin tener que preguntar.">
-      {/* El envío avanza por tramos a 15°: en camino lleva la bandera azul, entregado la de cuadros */}
-      <div className={s.stepperB} role="list" aria-label="Estado del envío">
+      <div className={s.stepper} aria-label="Estado del envío">
         {PASOS_ENVIO.map((x, i) => (
-          <div key={x} role="listitem" className={i < paso ? s.done : ""} aria-current={i === paso - 1 ? "step" : undefined}>
+          <div key={x} className={i < paso ? s.done : ""}>
             <i />
-            <span>
-              {i < paso && x === "En camino" && paso < 5 && <BanderaEnvio tipo="azul" size={14} />}
-              {i < paso && x === "Entregado" && <BanderaEnvio tipo="cuadros" size={14} />}
-              {x}
-            </span>
+            <span>{x}</span>
           </div>
         ))}
       </div>
@@ -298,7 +290,7 @@ export function SeguimientoWhatsApp() {
           <div><b>Holistic</b><span>Lo que ve {p.cliente} en su celular</span></div>
         </div>
         <div ref={cuerpo} className={s.phoneBody} style={{ minHeight: 260 }}>
-          <div className="tiny" style={{ alignSelf: "center", background: "#fff", padding: "2px 10px", borderRadius: 6, color: "#54656f", boxShadow: "0 1px .5px rgba(11, 20, 26, .13)" }}>Hoy · {fechaCorta(HOY)}</div>
+          <div className="tiny" style={{ alignSelf: "center", background: "#1f2c34", padding: "2px 10px", borderRadius: 6, color: "#8fa3ad" }}>Hoy · {fechaCorta(HOY)}</div>
           {mensajes.slice(0, paso).map((m, i) => (
             <div key={i} className={`${s.wa} ${s.waIn}`}>
               {m.t}
@@ -376,8 +368,7 @@ function Documentos({ p, hora }: { p: Pedido; hora: string }) {
             {p.items.map((it) => <tr key={it.sku}><td>{skuNombre(it.sku)}</td><td>{it.u} u.</td></tr>)}
           </tbody>
         </table>
-        <div style={{ marginTop: 8 }}>Pedido <span className="mono">{p.id}</span> · {p.canal}<br />Emitido {fechaCorta(HOY)} {hora}</div>
-        <span className={s.docSello}>Listo para despachar</span>
+        <div style={{ marginTop: 8 }}>Pedido {p.id} · {p.canal}<br />Emitido {fechaCorta(HOY)} {hora}</div>
       </div>
       <div className={s.doc}>
         <h4>Factura B <span className="mono">0003-{n.padStart(8, "0")}</span></h4>

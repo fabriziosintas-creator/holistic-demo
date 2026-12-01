@@ -5,7 +5,6 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Bandera, type TipoBandera } from "@/components/carrera";
 import { Icono } from "@/components/Icono";
 import { GEN, PROYECCION, enRango } from "@/lib/data";
 import { HOY, dias } from "@/lib/format";
@@ -25,9 +24,6 @@ interface Aviso {
   link?: { href: string; label: string };
   accion?: { label: string; hecho: string; audit: [string, string] };
 }
-
-// Cada aviso lleva la bandera de carrera que corresponde a su gravedad.
-const BANDERA: Record<Tono, TipoBandera> = { crit: "roja", warn: "amarilla", info: "azul", ok: "verde" };
 
 const FILTROS: { id: "todo" | Tipo; label: string }[] = [
   { id: "todo", label: "Todo" },
@@ -84,10 +80,10 @@ export function Atencion() {
   };
 
   return (
-    <section className={`etq ${s.panel} ${s.atencion}`}>
+    <div className={`card ${s.panel}`}>
       <div className={s.panelHead}>
         <h2>Necesita atención</h2>
-        <span className={s.contadorAtencion}><span className="numero">{avisos.length}</span> {avisos.length === 1 ? "aviso" : "avisos"}</span>
+        <span className={s.contadorAtencion}>{avisos.length}</span>
       </div>
       <div className={s.filtros} role="tablist" aria-label="Filtrar avisos">
         {FILTROS.map((f) => (
@@ -99,9 +95,7 @@ export function Atencion() {
       <div className={s.avisos}>
         {visibles.map((a, i) => (
           <div key={a.id} className={`${s.aviso} ${s[`tono_${a.tono}`]} ${saliendo.includes(a.id) ? s.saliendo : ""}`} style={{ animationDelay: `${i * 60}ms` }}>
-            <span className={s.avisoBandera}>
-              <Bandera tipo={saliendo.includes(a.id) ? "cuadros" : BANDERA[a.tono]} size={22} />
-            </span>
+            <span className={s.avisoIco}><Icono nombre={a.icono} size={17} /></span>
             <div className={s.avisoTexto}>
               <b>{a.titulo}</b>
               <span>{a.detalle}</span>
@@ -121,18 +115,12 @@ export function Atencion() {
         ))}
         {visibles.length === 0 && (
           <div className={s.todoOk}>
-            <Bandera tipo="cuadros" size={44} />
+            <span className={s.todoOkIco}><Icono nombre="check" size={26} /></span>
             <b>Todo en orden</b>
             <span className="muted small">No queda nada pendiente {filtro === "todo" ? "" : "en este filtro"}.</span>
           </div>
         )}
       </div>
-      <p className={s.leyenda}>
-        <span><Bandera tipo="roja" size={13} /> urgente</span>
-        <span><Bandera tipo="amarilla" size={13} /> atención</span>
-        <span><Bandera tipo="azul" size={13} /> para tener en cuenta</span>
-        <span><Bandera tipo="cuadros" size={13} /> resuelto</span>
-      </p>
-    </section>
+    </div>
   );
 }

@@ -1,177 +1,159 @@
-/* Academia y comunidad, "La etiqueta, con volumen".
-   Los cursos son categorías del ciclo, como las cuatro partes del plan del
-   bidón: PART 1 verde (raíz y vege), PART 2 celeste (vege y preflora), PART 3
-   violeta (flora), PART 4 rosa (engorde final). Cada categoría es una mini
-   etiqueta: foto en duotono de su línea cortada por la ola, mitad blanca abajo.
-   El avance del alumno es la palanca en H: muestra a qué parte llegó.
-   Certificado, entradas y posteos quedan como papel y etiquetas. */
+/* Academia y comunidad: cursos, certificado, entradas QR y posteos para redes. */
 
-@keyframes subir { from { opacity: 0; transform: translateY(8px); } }
-@keyframes estampar { from { opacity: 0; transform: scale(1.5) rotate(-22deg); } }
+.cursos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 1100px) { .cursos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cursos { grid-template-columns: 1fr; } }
 
-.pagina { display: flex; flex-direction: column; gap: 18px; }
-.pagina > header :global(.lead) { margin-bottom: 6px; }
-.tramo { margin: 14px 0 -4px; }
-.tramo p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
-.dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.dos > * { min-width: 0; }
-
-/* ---------- Tablero ---------- */
-.tablero { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: hidden; animation: subir .5s var(--curva) both; }
-.instr { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px 15px; border-left: 1px solid var(--line); }
-.instr:first-child { border-left: 0; }
-.instrCuerpo { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; min-height: 58px; }
-.instrVal { display: inline-flex; align-items: flex-end; gap: 6px; font-size: 42px; white-space: nowrap; }
-.instrInd { display: flex; align-items: flex-end; justify-content: flex-end; flex: 0 1 132px; min-width: 64px; }
-.instrDet { font-size: 12.5px; color: var(--muted); }
-.instrDet b { color: var(--fg); }
-/* Alumnos por parte: cuatro columnas que se llenan en el color de cada línea */
-.partesMini { display: flex; flex-direction: column; gap: 4px; width: 100%; }
-.partesEje { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 9.5px; color: var(--muted); }
-
-/* ---------- Bloque de cursos ---------- */
-/* Sin animación de entrada con transform: el certificado (modal fijo) vive adentro */
-.academia { min-width: 0; padding: 18px 20px 20px; border-top: 4px solid var(--c); transition: border-color .45s var(--curva); }
-.academiaHead { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px 16px; flex-wrap: wrap; margin-bottom: 14px; }
-.academiaHead h2 { margin: 3px 0 0; font-size: 24px; font-weight: 900; line-height: 1; }
-.verComo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.verComo label { margin: 0; }
-.verComo select { width: auto; }
-
-/* La palanca del alumno */
-.marcha {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px 22px; align-items: center; margin-bottom: 16px;
-  padding: 14px 18px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+.curso {
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
-/* La bola de la palanca y el número encendido toman el color de la parte */
-.marchaCaja { --verde: var(--c); display: block; line-height: 0; }
-.marchaTexto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.marchaPart { font-size: clamp(26px, 3vw, 36px); color: var(--c-tinta); }
-.marchaPart small { font-size: .5em; color: var(--fg); letter-spacing: 0; }
-.marchaDet { font-size: 13.5px; color: var(--muted); }
-.marchaDet b { color: var(--fg); }
-.marchaPartes { list-style: none; display: flex; gap: 4px; margin: 0; padding: 0; }
-.marchaPartes li {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 58px; height: 46px; padding: 0 10px;
-  font-family: var(--f-mono); font-size: 10px; font-variant-numeric: tabular-nums; color: var(--muted);
-  background: var(--panel); box-shadow: inset 0 0 0 1px var(--line-2); clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+.portada {
+  height: 92px;
+  position: relative;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-color: #0d0f0e;
 }
-.marchaPartes li b { font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 15px; color: var(--fg); }
-.marchaPartes li.parteHecha { background: var(--c-tinta); box-shadow: none; color: #fff; }
-.marchaPartes li.parteHecha b { color: #fff; }
-.marchaPartes li.parteEnCurso { box-shadow: inset 0 0 0 2px var(--c); color: var(--fg); }
-
-/* Las cuatro categorías */
-.categorias { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-@media (max-width: 1100px) { .categorias { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .categorias { grid-template-columns: minmax(0, 1fr); } }
-.categoria {
-  display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 10px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, 0) 30px), var(--panel);
-  border: 1px solid var(--line); box-shadow: var(--sombra-etiqueta), inset 0 1px 0 #fff;
-  transition: box-shadow .3s var(--curva);
+.portada b {
+  font-family: var(--f-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 15px;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
 }
-/* La categoría en la que va el alumno: filete del color de su línea */
-.categoriaOn { box-shadow: var(--sombra-etiqueta), 0 0 0 2px var(--c); }
-.portada { height: 112px; flex: none; }
-.portadaOla { position: absolute; left: 0; bottom: -1px; z-index: 1; width: 100%; height: 30px; transform: scaleY(-1); }
-/* Chapa de la categoría: PART N en el color de la línea, cortada a 15° (texto grande para el contraste) */
-.part {
-  position: absolute; left: 12px; top: 12px; z-index: 2; padding: 3px 16px 3px 12px;
-  font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 118%; font-variation-settings: "wdth" 118;
-  font-size: 19px; line-height: 1.15; letter-spacing: -0.01em; text-transform: uppercase;
-  background: var(--c); color: #fff; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+.cursoBody {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
 }
-.portadaRot {
-  position: absolute; right: 10px; top: 14px; z-index: 2; padding: 2px 8px;
-  font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: rgba(243, 241, 234, .92); background: rgba(11, 13, 12, .62);
+.leccion {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
 }
-.cursoBody { display: flex; flex-direction: column; gap: 9px; flex: 1; padding: 4px 14px 14px; }
-.etapa { font-family: var(--f-mono); font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--c-tinta); }
-.cursoTitulo {
-  margin: 0; font-family: var(--f-display); font-style: italic; font-weight: 900; font-stretch: 112%; font-variation-settings: "wdth" 112;
-  font-size: 17px; line-height: 1.1; letter-spacing: -0.01em; text-transform: uppercase;
-}
-.cursoMeta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
-.lecciones { list-style: none; display: flex; flex-direction: column; gap: 5px; margin: 0; padding: 6px 0 0; border-top: 1.5px solid var(--fg); }
-.leccion { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
 .leccion i {
-  display: grid; place-items: center; width: 15px; height: 15px; flex: none; border-radius: 50%;
-  border: 1.5px solid var(--line-2); font-style: normal; color: #fff;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  flex: none;
+  font-style: normal;
+  font-size: 9px;
+  display: grid;
+  place-items: center;
 }
-.leccion .min { font-family: var(--f-mono); font-size: 11px; font-variant-numeric: tabular-nums; }
 .leccion.ok { color: var(--fg); }
-.leccion.ok i { background: var(--c); border-color: var(--c); }
-.leccion.play { color: var(--fg); font-weight: 600; }
-.leccion.play i { border-color: var(--c); color: var(--c-tinta); }
-.avance { margin-top: auto; display: flex; flex-direction: column; gap: 4px; }
-.avanceRot { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: 10.5px; letter-spacing: .04em; color: var(--muted); }
+.leccion.ok i { background: var(--verde); border-color: var(--verde); color: #0b0c0b; }
+.leccion.play { color: var(--celeste); }
 
-/* ---------- Certificado: papel, con el sello de la parte ---------- */
+/* Certificado */
 .certificado {
-  position: relative; padding: 34px 32px; text-align: center; background: #fff; color: #141414;
-  border: 1px solid var(--line-2); border-radius: 4px; box-shadow: 0 1px 2px rgba(0, 0, 0, .06);
-  /* Filete interior del diploma */
-  outline: 1px solid #d9d4c2; outline-offset: -10px;
+  background: #f6f4ec;
+  color: #141414;
+  border-radius: 8px;
+  padding: 28px 26px;
+  text-align: center;
+  position: relative;
+  border: 10px solid #fff;
+  outline: 1px solid #d9d4c2;
 }
-.certificado h3 { margin: 0 0 8px; font-family: var(--f-display); font-size: 13px; letter-spacing: .24em; text-transform: uppercase; color: #555; }
-.certNombre { margin: 6px 0; font-family: var(--f-display); font-size: 30px; font-weight: 900; font-style: italic; letter-spacing: -0.01em; text-transform: uppercase; }
-.certCurso { margin-top: 4px; font-family: var(--f-display); font-size: 18px; font-weight: 800; font-style: italic; }
-/* El sello de la categoría: se estampa al abrir, como en el pasaporte */
-.certSello {
-  position: absolute; right: 26px; top: 22px; display: flex; flex-direction: column; align-items: center; padding: 6px 10px 5px;
-  border: 2px solid var(--c); border-radius: 6px; color: var(--c-tinta); transform: rotate(-12deg);
-  font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
-  animation: estampar .5s cubic-bezier(.3, 1.45, .5, 1) .15s both;
+.certificado h3 {
+  font-family: var(--f-display);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #555;
+  margin: 0 0 8px;
 }
-.certSello b { font-family: var(--f-display); font-style: italic; font-weight: 900; font-size: 20px; letter-spacing: -0.01em; line-height: 1; }
-/* Bandera a cuadros, en tinta: la línea de llegada */
-.raceBar { max-width: 220px; height: 6px; margin: 14px auto; background: repeating-conic-gradient(#141414 0 25%, transparent 0 50%) 0 0 / 6px 6px; }
-@media (max-width: 560px) {
-  .certificado { padding: 56px 18px 26px; }
-  .certSello { right: 50%; top: 14px; transform: translateX(50%) rotate(-8deg); }
-  .certNombre { font-size: 24px; }
+.certNombre {
+  font-family: var(--f-display);
+  font-size: 30px;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 6px 0;
 }
-
-/* ---------- Talleres y eventos ---------- */
-.taller { padding: 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; }
-.cupoFila { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-.cupoFila > span:first-child { flex: 1; min-width: 120px; }
-.cupoNum { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.raceBar { display: flex; height: 4px; margin: 14px auto; max-width: 220px; }
+.raceBar i { flex: 1; }
 
 /* Entrada QR */
-.ticket { display: grid; grid-template-columns: 1fr auto; overflow: hidden; background: #fff; color: #141414; border: 1px solid var(--line-2); border-radius: 6px; }
-.ticketInfo { min-width: 0; padding: 14px; border-right: 2px dashed var(--line-2); }
-.ticketQr { display: grid; place-items: center; padding: 12px; }
-.ticketRotulo { font-family: var(--f-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #4f554f; }
-.ticketEvento { display: block; margin: 6px 0; font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 20px; line-height: 1.1; text-transform: uppercase; }
-@media (max-width: 480px) {
-  .ticket { grid-template-columns: minmax(0, 1fr); }
-  .ticketInfo { border-right: 0; border-bottom: 2px dashed var(--line-2); }
+.ticket {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
 }
+.ticketInfo { padding: 14px; border-right: 2px dashed var(--line-2); min-width: 0; }
+.ticketQr { padding: 12px; display: grid; place-items: center; }
 
-/* Charlas: miniatura de video en tinta */
-.charlaMini {
-  display: grid; place-items: center; width: 64px; height: 44px; flex: none; border-radius: 4px;
-  background: var(--tinta); color: #fff;
-}
-.envivo { display: inline-flex; align-items: center; gap: 5px; font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .08em; }
-.envivo::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--roja); }
-
-/* ---------- Posteo para redes: la etiqueta verde del bidón ---------- */
+/* Posteo para redes */
 .post {
-  position: relative; display: flex; flex-direction: column; justify-content: space-between; width: 100%; max-width: 360px; aspect-ratio: 1 / 1;
-  padding: 22px; overflow: hidden; background: var(--etiqueta); color: var(--etiqueta-fg); border: 1px solid var(--etiqueta); border-radius: 6px;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  max-width: 360px;
+  background: #080808;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 22px;
 }
-.postMarca { position: relative; font-family: var(--f-display); font-weight: 900; font-style: italic; letter-spacing: -0.01em; text-transform: uppercase; font-size: 15px; }
-.postLote { display: inline-flex; align-items: center; gap: 6px; font-family: var(--f-mono); font-size: 11.5px; }
-.postLote i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
-.postTitulo { position: relative; font-family: var(--f-display); font-weight: 900; font-style: italic; text-transform: uppercase; font-size: 34px; line-height: .95; letter-spacing: -0.015em; }
-.postDatos { position: relative; display: flex; flex-wrap: wrap; gap: 12px; font-family: var(--f-mono); font-size: 11px; }
-.postDatos > span > span { color: rgba(243, 241, 234, .62); }
-.postDatos b { display: block; font-family: var(--f-display); font-weight: 900; font-style: italic; font-size: 18px; }
-/* Bandera a cuadros: la línea de llegada, firma de la marca */
-.postBar { position: relative; height: 8px; background: repeating-conic-gradient(var(--etiqueta-fg) 0 25%, transparent 0 50%) 0 0 / 8px 8px; }
+.postGlow {
+  position: absolute;
+  inset: auto -30% -40% -30%;
+  height: 80%;
+  filter: blur(40px);
+  opacity: 0.35;
+  border-radius: 50%;
+}
+.postMarca {
+  font-family: var(--f-display);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 13px;
+  position: relative;
+}
+.postTitulo {
+  font-family: var(--f-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 34px;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  position: relative;
+}
+.postDatos {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-family: var(--f-mono);
+  font-size: 11px;
+  position: relative;
+}
+.postDatos b { display: block; font-family: var(--f-display); font-size: 18px; }
+.postBar { display: flex; height: 6px; position: relative; }
+.postBar i { flex: 1; }
 @media (max-width: 560px) {
   .postTitulo { font-size: 26px; }
   .post { padding: 16px; }
@@ -179,30 +161,31 @@
 
 .estrellas { color: var(--warn); letter-spacing: 1px; font-size: 12px; }
 
-/* Mentoría: semanas como un recorrido */
 .timeline { display: flex; flex-direction: column; gap: 0; }
-.tlItem { position: relative; display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding-bottom: 12px; }
-.tlItem::before { content: ""; position: absolute; left: 12px; top: 22px; bottom: 0; width: 2px; background: var(--line); }
+.tlItem {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 10px;
+  position: relative;
+  padding-bottom: 12px;
+}
+.tlItem::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: var(--line);
+}
 .tlItem:last-child::before { display: none; }
-.tlDot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 11px; font-weight: 700; color: #fff; }
-
-/* ---------- Pantallas chicas ---------- */
-@media (max-width: 1060px) {
-  .tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .instr:nth-child(3) { border-left: 0; }
-  .instr:nth-child(n + 3) { border-top: 1px solid var(--line); }
-}
-@media (max-width: 900px) {
-  .dos { grid-template-columns: minmax(0, 1fr); }
-  .marcha { grid-template-columns: auto minmax(0, 1fr); }
-  .marchaPartes { grid-column: 1 / -1; }
-}
-@media (max-width: 600px) {
-  .instr { padding: 14px 12px; }
-  .instrVal { font-size: 30px; }
-  .instrCuerpo { flex-direction: column; align-items: flex-start; min-height: 0; }
-  .instrInd { flex: none; width: 100%; justify-content: flex-start; }
-  .academia { padding: 16px 14px 16px; }
-  .marcha { padding: 12px; gap: 12px 14px; }
-  .marchaPartes li { flex: 1; min-width: 0; padding: 0 6px; }
+.tlDot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0b0c0b;
 }

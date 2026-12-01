@@ -1,37 +1,15 @@
 "use client";
 
-// Dispensa = el mostrador de la sede. Arriba, el tablero del día con
-// instrumentos (odómetros, aguja, líquido); después el retiro express con el
-// lector, la balanza y el cupo como bidón; la planilla de retiros de hoy y los
-// bloques de preparación, depósito y sede.
-
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Bandera } from "@/components/carrera";
-import { BarraLiquida, Liquido, Odometro, Reloj } from "@/components/marca2/Instrumentos";
+import { useEffect, useRef, useState } from "react";
+import { GENETICAS_DISPONIBLES } from "@/lib/data";
+import { RESERVAS_HOY, UMBRAL_STOCK, type Reserva } from "@/lib/data/operacion";
+import { HOY, fmt } from "@/lib/format";
+import { useStore } from "@/lib/store";
+import { Kpi, PageHead, Toggle } from "@/components/ui";
 import { ControlCurado, InventarioCiclico, PreArmado, PuntoOffline, StockMinimo, Turnos, VitrinaCard } from "@/components/operacion/DispensaBloques";
 import { RetiroExpress, genSugerida, type ItemCola, type Seleccion } from "@/components/operacion/RetiroExpress";
 import { RetirosHoy } from "@/components/operacion/RetirosHoy";
 import s from "@/components/operacion/operacion.module.css";
-import { PageHead, Toggle } from "@/components/ui";
-import { GEN, GENETICAS_DISPONIBLES } from "@/lib/data";
-import { RESERVAS_HOY, UMBRAL_STOCK, type Reserva } from "@/lib/data/operacion";
-import { HOY, fmt, sumarDias } from "@/lib/format";
-import { useStore } from "@/lib/store";
-import d from "./dispensa.module.css";
-
-/* Un instrumento del tablero: rótulo, número de odómetro, su indicador y el detalle. */
-function Instrumento({ rotulo, valor, indicador, detalle, i }: { rotulo: string; valor: ReactNode; indicador: ReactNode; detalle: ReactNode; i: number }) {
-  return (
-    <div className={d.instr} style={{ animationDelay: `${120 + i * 70}ms` }}>
-      <span className="rotulo">{rotulo}</span>
-      <span className={d.instrCuerpo}>
-        <span className={`numero ${d.instrVal}`}>{valor}</span>
-        <span className={d.instrInd}>{indicador}</span>
-      </span>
-      <span className={d.instrDet}>{detalle}</span>
-    </div>
-  );
-}
 
 export default function Dispensa() {
   const store = useStore();
@@ -93,27 +71,14 @@ export default function Dispensa() {
     document.getElementById("retiro-express")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const validos = retiros.filter((r) => !r.anulado);
-  const hoy = validos.filter((r) => r.fecha === HOY);
-  const totalHoy = hoy.length + cola.length;
+  const hoy = retiros.filter((r) => r.fecha === HOY && !r.anulado);
   const gHoy = hoy.reduce((a, r) => a + r.gramos, 0) + cola.reduce((a, c) => a + c.gramos, 0);
   const stockTot = Object.values(stock).reduce((a, b) => a + b, 0);
   const bajos = GENETICAS_DISPONIBLES.filter((g) => stock[g.id] < UMBRAL_STOCK[g.id]).length;
   const atendidas = RESERVAS_HOY.filter((r) => retiros.some((x) => x.fecha === HOY && x.socio === r.socio && x.gen === r.gen && !x.anulado)).length;
 
-  // Promedio diario de retiros de los 13 días anteriores (la aguja marca hoy contra ese promedio)
-  const dias13 = Array.from({ length: 13 }, (_, k) => sumarDias(HOY, k - 13));
-  const promedio = dias13.reduce((a, f) => a + validos.filter((r) => r.fecha === f).length, 0) / 13;
-
-  // Cada retiro de hoy es una tira (alto = gramos, color = genética); los de la cola, amarillos.
-  const tiras = [
-    ...[...hoy].sort((a, b) => a.hora.localeCompare(b.hora)).map((r) => ({ id: r.id, g: r.gramos, color: GEN[r.gen].color, cola: false, titulo: `${r.hora} · ${r.gramos} g de ${GEN[r.gen].nombre}` })),
-    ...[...cola].reverse().map((c) => ({ id: c.id, g: c.gramos, color: "var(--amarilla)", cola: true, titulo: `${c.hora} · ${c.gramos} g de ${GEN[c.gen].nombre}, en cola` })),
-  ];
-  const maxTira = Math.max(10, ...tiras.map((t) => t.g));
-
   return (
-    <div className={d.dispensa}>
+    <>
       <PageHead fase="Club · Stock y dispensa" titulo="Dispensa" lead="El socio muestra su carnet, el sistema chequea todo en dos segundos, firma en la tablet y se descuenta del lote más viejo.">
         <div className="row nowrap" style={{ gap: 8 }}>
           <span className="small">Simular sin internet</span>
@@ -123,9 +88,8 @@ export default function Dispensa() {
       </PageHead>
 
       {offline && (
-        // Sin internet = bandera amarilla: se sigue andando, con precaución.
         <div className={s.offline} role="status">
-          <Bandera tipo="amarilla" size={24} />
+          <span className={s.dotOff} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <b>Sin internet.</b> <span className="small muted">La tablet sigue validando y guarda los retiros. Hay {cola.length} en cola; se sincronizan solos cuando vuelve la conexión.</span>
           </div>
@@ -133,45 +97,22 @@ export default function Dispensa() {
         </div>
       )}
 
-      {/* ---------- Tablero del día ---------- */}
-      <section className={`etq ${d.tablero}`} aria-label="Indicadores de la dispensa">
-        <Instrumento i={0} rotulo="Retiros hoy"
-          valor={<Odometro valor={totalHoy} />}
-          indicador={<Reloj valor={promedio ? totalHoy / (promedio * 2) : 0} zona={[0.4, 0.6]} etiqueta="Retiros de hoy contra el promedio diario" />}
-          detalle={<>{cola.length ? <span className="warn-text">{cola.length} en cola sin sincronizar</span> : "sábado 28/11"} · promedio <b>{fmt(promedio, 1)}</b></>} />
-        <Instrumento i={1} rotulo="Gramos dispensados hoy"
-          valor={<Odometro valor={gHoy} suf="g" />}
-          indicador={
-            <span className={d.tiras} role="img" aria-label={`${totalHoy} retiros hoy, ${gHoy} g en total`}>
-              {tiras.map((t, k) => (
-                <i key={t.id} title={t.titulo} className={t.cola ? d.tiraCola : ""} style={{ height: `${Math.round((t.g / maxTira) * 100)}%`, "--c": t.color, animationDelay: `${300 + k * 60}ms` } as CSSProperties} />
-              ))}
-            </span>
-          }
-          detalle="contando los de la cola" />
-        <Instrumento i={2} rotulo="Stock disponible"
-          valor={<Odometro valor={stockTot} suf="g" />}
-          indicador={
-            <Liquido alto={48} items={GENETICAS_DISPONIBLES.map((g) => {
-              const bajo = stock[g.id] < UMBRAL_STOCK[g.id];
-              return { id: g.id, valor: stock[g.id] / (UMBRAL_STOCK[g.id] * 2.2), color: bajo ? "var(--crit)" : g.color, titulo: `${g.nombre}: ${fmt(stock[g.id])} g${bajo ? ", bajo el mínimo" : ""}` };
-            })} />
-          }
-          detalle={bajos ? <span className="warn-text">{bajos} genéticas bajo el mínimo</span> : "todas sobre el mínimo"} />
-        <Instrumento i={3} rotulo="Reservas de hoy"
-          valor={<><Odometro valor={atendidas} /><span className={d.instrDe}>/ {RESERVAS_HOY.length}</span></>}
-          indicador={<BarraLiquida valor={atendidas / RESERVAS_HOY.length} titulo={`${atendidas} de ${RESERVAS_HOY.length} reservas atendidas`} alto={16} />}
-          detalle="atendidas, el resto ya está armado" />
-      </section>
+      <div className="grid g4">
+        <Kpi lab="Retiros hoy" val={hoy.length + cola.length} sub={cola.length ? `${cola.length} en cola sin sincronizar` : "sábado 28/11"} tone={cola.length ? "warn" : undefined} />
+        <Kpi lab="Gramos dispensados hoy" val={`${gHoy} g`} sub="contando los de la cola" />
+        <Kpi lab="Stock disponible" val={`${fmt(stockTot)} g`} sub={bajos ? `${bajos} genéticas bajo el mínimo` : "todas sobre el mínimo"} tone={bajos ? "warn" : undefined} />
+        <Kpi lab="Reservas de hoy" val={`${atendidas} / ${RESERVAS_HOY.length}`} sub="atendidas, el resto ya está armado" />
+      </div>
 
-      {/* ---------- El mostrador ---------- */}
-      <div id="retiro-express" className={d.ancla}>
+      <div id="retiro-express" className="mt" style={{ scrollMarginTop: 70 }}>
         <RetiroExpress key={expressKey} sel={sel} setSel={setSel} offline={offline} cola={cola} onEncolar={(it) => setCola((c) => [it, ...c])} />
       </div>
 
-      <RetirosHoy cola={cola} />
+      <div className="mt">
+        <RetirosHoy cola={cola} />
+      </div>
 
-      <div className="grid g2">
+      <div className="grid g2 mt">
         <PreArmado onCargar={atender} />
         <div className="stack">
           <Turnos />
@@ -179,13 +120,13 @@ export default function Dispensa() {
         </div>
       </div>
 
-      <div className="grid g3">
+      <div className="grid g3 mt">
         <StockMinimo />
         <InventarioCiclico />
         <ControlCurado />
       </div>
 
-      <div className="grid g2">
+      <div className="grid g2 mt">
         <VitrinaCard />
         <div className="card flat">
           <h2>Lo que queda registrado</h2>
@@ -200,6 +141,6 @@ export default function Dispensa() {
           </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }

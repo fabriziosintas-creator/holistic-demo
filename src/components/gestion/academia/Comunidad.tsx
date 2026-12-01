@@ -26,7 +26,7 @@ export function ContenidoRedes() {
   const f = fuentes.find((x) => x.id === fuente) ?? fuentes[0];
   const lote = lotes.find((l) => l.id === f?.id);
   const taller = TALLERES_INICIALES.find((t) => t.id === f?.id);
-  const color = lote ? GEN[lote.gen].color : "#217fae";
+  const color = lote ? GEN[lote.gen].color : "#5ec8e8";
 
   let titulo = "";
   let datos: [string, string][] = [];
@@ -87,15 +87,16 @@ export function ContenidoRedes() {
         </div>
         <div style={{ display: "grid", placeItems: "center" }}>
           <div className={s.post}>
+            <span className={s.postGlow} style={{ background: color }} />
             <div className="row between" style={{ position: "relative" }}>
               <span className={s.postMarca}>Holistic</span>
-              <span className={s.postLote}><i style={{ background: color }} />{lote ? lote.id : "ACADEMIA"}</span>
+              <span className="tiny mono" style={{ color }}>{lote ? lote.id : "ACADEMIA"}</span>
             </div>
             <div className={s.postTitulo}>{titulo}</div>
             <div className={s.postDatos}>
-              {datos.map(([k, v]) => <span key={k}><span>{k}</span><b>{v}</b></span>)}
+              {datos.map(([k, v]) => <span key={k}><span style={{ color: "var(--muted)" }}>{k}</span><b>{v}</b></span>)}
             </div>
-            <div className={s.postBar} aria-hidden />
+            <div className={s.postBar}><i style={{ background: "#5fd38d" }} /><i style={{ background: "#5ec8e8" }} /><i style={{ background: "#a98bf0" }} /><i style={{ background: "#f28ab8" }} /></div>
           </div>
         </div>
       </div>

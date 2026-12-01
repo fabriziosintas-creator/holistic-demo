@@ -17,7 +17,7 @@ const TODOS: Rol[] = ["presidencia", "cultivo", "dispensa", "tesoreria"];
 export const NAV: { grupo: string; color: string; items: NavItem[] }[] = [
   {
     grupo: "General",
-    color: "#258a4e",
+    color: "#5fd38d",
     items: [
       { href: "/", label: "Inicio", roles: TODOS, icono: "inicio" },
       { href: "/asistente", label: "Asistente IA", roles: TODOS, icono: "asistente" },
@@ -26,7 +26,7 @@ export const NAV: { grupo: string; color: string; items: NavItem[] }[] = [
   },
   {
     grupo: "Club",
-    color: "#217fae",
+    color: "#5ec8e8",
     items: [
       { href: "/socios", label: "Socios", roles: ["presidencia", "dispensa", "tesoreria"], icono: "socios" },
       { href: "/dispensa", label: "Dispensa", roles: ["presidencia", "dispensa"], icono: "dispensa" },
@@ -37,7 +37,7 @@ export const NAV: { grupo: string; color: string; items: NavItem[] }[] = [
   },
   {
     grupo: "Cultivo",
-    color: "#7356d0",
+    color: "#a98bf0",
     items: [
       { href: "/cultivo", label: "Salas y cultivo", roles: ["presidencia", "cultivo"], icono: "cultivo" },
       { href: "/automatizacion", label: "Automatización", roles: ["presidencia", "cultivo"], icono: "automatizacion" },
@@ -48,7 +48,7 @@ export const NAV: { grupo: string; color: string; items: NavItem[] }[] = [
   },
   {
     grupo: "Gestión",
-    color: "#c8447e",
+    color: "#f28ab8",
     items: [
       { href: "/finanzas", label: "Finanzas", roles: ["presidencia", "tesoreria"], icono: "finanzas" },
       { href: "/cumplimiento", label: "Legal y cumplimiento", roles: ["presidencia", "tesoreria"], icono: "cumplimiento" },
@@ -59,7 +59,7 @@ export const NAV: { grupo: string; color: string; items: NavItem[] }[] = [
   },
   {
     grupo: "Marca Holistic",
-    color: "#c98a0e",
+    color: "#e8b54d",
     items: [
       { href: "/growshop", label: "Growshop", roles: ["presidencia", "tesoreria"], icono: "growshop" },
       { href: "/fertilizantes", label: "Fertilizantes", roles: ["presidencia"], icono: "fertilizantes" },

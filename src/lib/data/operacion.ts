@@ -162,11 +162,11 @@ export const MES_ANTERIOR = FINANZAS_MESES[FINANZAS_MESES.length - 2];
 export const SOCIOS_QUE_PAGAN = Math.round(MES_ACTUAL.cuotas / CUOTA_MENSUAL);
 
 export const COLOR_CATEGORIA: Record<string, string> = {
-  "Energía eléctrica": "#c98a0e",
-  "Sustratos y fertilizantes Holistic": "#258a4e",
-  "Sueldos y honorarios": "#217fae",
-  Alquiler: "#7356d0",
-  "Análisis de laboratorio": "#c8447e",
+  "Energía eléctrica": "#f2c25e",
+  "Sustratos y fertilizantes Holistic": "#5fd38d",
+  "Sueldos y honorarios": "#5ec8e8",
+  Alquiler: "#a98bf0",
+  "Análisis de laboratorio": "#f28ab8",
   Mantenimiento: "#9a9f9b",
 };
 
@@ -236,8 +236,8 @@ export const PRESUPUESTO_SALAS = [
 export const FONDO_RESERVA = { saldoPrevio: 1200000, porcentaje: 10, objetivoMeses: 2 };
 
 export const PROYECTOS_APORTE = [
-  { id: "deshum", nombre: "Deshumidificador nuevo para la Sala 1", meta: 1200000, recaudado: 860000, socios: 41, color: "#217fae" },
-  { id: "talleres", nombre: "Sala de talleres y biblioteca", meta: 2500000, recaudado: 640000, socios: 18, color: "#7356d0" },
+  { id: "deshum", nombre: "Deshumidificador nuevo para la Sala 1", meta: 1200000, recaudado: 860000, socios: 41, color: "#5ec8e8" },
+  { id: "talleres", nombre: "Sala de talleres y biblioteca", meta: 2500000, recaudado: 640000, socios: 18, color: "#a98bf0" },
 ];
 
 /* =========================================================================

@@ -3,16 +3,12 @@
 // Simulacro de auditoría: corre chequeos reales sobre los datos del sistema y
 // dice qué corregir antes de una inspección. Corregir algo cambia el resultado.
 
-import { useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import s from "@/app/(panel)/cumplimiento/cumplimiento.module.css";
-import { Bandera, type TipoBandera } from "@/components/carrera";
-import { Odometro } from "@/components/marca2/Instrumentos";
 import type { Acta, DocOng, Limites } from "@/lib/data/gestion";
-import { HOY, dias, fechaCorta, fmt, horaAhora, sumarDias } from "@/lib/format";
+import { HOY, dias, fmt, horaAhora, sumarDias } from "@/lib/format";
 import { useStore } from "@/lib/store";
-import { Sello } from "./Sello";
 
 export interface Hallazgo {
   id: string;
@@ -144,55 +140,23 @@ export function useHallazgos({ docs, setDocs, actas, limites, convocada, onIrLib
   return out;
 }
 
-/* ---------- Simulacro con largada ----------
-   Al tocar "Correr simulacro" se prenden las cinco luces rojas del pórtico de
-   largada, de a una; con la quinta pasan a verde y el sistema revisa control
-   por control (cada uno con su bandera). Al terminar las luces se apagan y el
-   resultado queda sellado. Con movimiento reducido, arranca directo. */
-
-type Fase = "quieto" | "largada" | "verde" | "listo";
-
-const LUCES = [0, 1, 2, 3, 4];
-const BANDERA: Record<Hallazgo["nivel"], TipoBandera> = { ok: "verde", warn: "amarilla", crit: "roja" };
-
-/** Pórtico de largada: cinco columnas, cada una con su luz roja y su luz verde. */
-function Portico({ luces, verde }: { luces: number; verde: boolean }) {
-  const texto = verde ? "Luces de largada en verde: el simulacro está corriendo" : luces ? `Luces de largada: ${luces} de 5 en rojo` : "Luces de largada apagadas";
-  return (
-    <span className={s.portico} role="img" aria-label={texto}>
-      {LUCES.map((i) => (
-        <span key={i} className={s.columnaLuz}>
-          <i className={!verde && luces > i ? s.luzRoja : undefined} />
-          <i className={verde ? s.luzVerde : undefined} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export function Simulacro({ hallazgos }: { hallazgos: Hallazgo[] }) {
   const { addAudit } = useStore();
-  const quieta = useReducedMotion();
   const [visibles, setVisibles] = useState(0);
   const [corrida, setCorrida] = useState<string | null>(null);
-  const [fase, setFase] = useState<Fase>("quieto");
-  const [luces, setLuces] = useState(0);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
-  const espera = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (timer.current) clearInterval(timer.current);
-    if (espera.current) clearTimeout(espera.current);
-  }, []);
+  useEffect(() => () => { if (timer.current) clearInterval(timer.current); }, []);
 
   const total = hallazgos.length;
   const ok = hallazgos.filter((h) => h.nivel === "ok").length;
   const crit = hallazgos.filter((h) => h.nivel === "crit").length;
   const warn = total - ok - crit;
-  const corriendo = fase === "largada" || fase === "verde";
+  const corriendo = visibles > 0 && visibles < total && !corrida;
 
-  // Verde: los controles aparecen de a uno, como lo haría un inspector.
-  const revisar = () => {
-    setFase("verde");
+  const correr = () => {
+    if (timer.current) clearInterval(timer.current);
+    setCorrida(null);
+    setVisibles(0);
     let i = 0;
     timer.current = setInterval(() => {
       i++;
@@ -201,81 +165,41 @@ export function Simulacro({ hallazgos }: { hallazgos: Hallazgo[] }) {
         if (timer.current) clearInterval(timer.current);
         const h = horaAhora();
         setCorrida(h);
-        setFase("listo");
         addAudit("Simulacro de auditoría", `${ok} de ${total} controles OK, ${crit} críticos y ${warn} a revisar`);
       }
     }, 140);
   };
 
-  const correr = () => {
-    if (timer.current) clearInterval(timer.current);
-    if (espera.current) clearTimeout(espera.current);
-    setCorrida(null);
-    setVisibles(0);
-    setLuces(0);
-    if (quieta) {
-      revisar();
-      return;
-    }
-    // Largada: cinco luces rojas de a una; medio segundo después, verde.
-    setFase("largada");
-    let k = 0;
-    timer.current = setInterval(() => {
-      k++;
-      setLuces(k);
-      if (k >= LUCES.length) {
-        if (timer.current) clearInterval(timer.current);
-        espera.current = setTimeout(revisar, 450);
-      }
-    }, 320);
-  };
-
   const pct = Math.round((ok / (total || 1)) * 100);
+  const R = 32;
+  const C = 2 * Math.PI * R;
   const lista = corrida ? [...hallazgos].sort((a, b) => rank(a) - rank(b)) : hallazgos.slice(0, visibles);
-  const palabra = crit ? `${crit} ${crit === 1 ? "crítico" : "críticos"}` : warn ? "A revisar" : "Listos";
 
   return (
     <div>
-      <div className={s.simHead}>
-        <Portico luces={fase === "largada" ? luces : 0} verde={fase === "verde"} />
-        <div className={s.simEstado} aria-live="polite">
-          {corrida ? (
-            <>
-              <b>{crit ? `${crit} hallazgos críticos` : warn ? "Listo, con detalles a revisar" : "Listo para la inspección"}</b>
-              <div className="muted small">{ok} de {total} controles OK · {warn} a revisar · corrido a las {corrida}</div>
-            </>
-          ) : (
-            <>
-              <b>{fase === "largada" ? "Largando…" : corriendo ? "Revisando…" : "¿Estamos listos para un control?"}</b>
-              <div className="muted small">{total} controles sobre socios, lotes, retiros, libros y documentación.</div>
-            </>
-          )}
-        </div>
-        <button type="button" className={`btn green ${s.simBoton}`} onClick={correr} disabled={corriendo}>{corrida ? "Volver a correr" : corriendo ? "Revisando…" : "Correr simulacro"}</button>
-      </div>
-
-      {corrida && (
-        <div className={s.simResultado}>
-          <div className={s.simPct}>
-            <span className="rotulo">Controles OK</span>
-            <span className={`numero ${s.simPctNum}`}><Odometro valor={pct} suf="%" /></span>
-            {/* Una marca por control, en el color de su bandera */}
-            <span className={s.simMarcas} aria-hidden="true">
-              {[...hallazgos].sort((a, b) => rank(b) - rank(a)).map((h) => <i key={h.id} className={s[`marca_${h.nivel}`]} />)}
-            </span>
+      <div className="row between" style={{ marginBottom: 12 }}>
+        <div className={s.score}>
+          <svg className={s.ring} viewBox="0 0 78 78" role="img" aria-label={`${pct}% de controles OK`}>
+            <circle cx="39" cy="39" r={R} fill="none" stroke="var(--panel-3)" strokeWidth="8" />
+            {corrida && <circle cx="39" cy="39" r={R} fill="none" stroke={crit ? "var(--crit)" : warn ? "var(--warn)" : "var(--ok)"} strokeWidth="8" strokeLinecap="round" strokeDasharray={`${(C * ok) / total} ${C}`} transform="rotate(-90 39 39)" />}
+            <text x="39" y="44" textAnchor="middle" fill="var(--fg)" fontSize="16" fontWeight="700">{corrida ? `${pct}%` : "—"}</text>
+          </svg>
+          <div>
+            {corrida ? (
+              <>
+                <b style={{ fontSize: 16 }}>{crit ? `${crit} hallazgos críticos` : warn ? "Listo, con detalles a revisar" : "Listo para la inspección"}</b>
+                <div className="muted small">{ok} de {total} controles OK · {warn} a revisar · corrido a las {corrida}</div>
+              </>
+            ) : (
+              <>
+                <b style={{ fontSize: 16 }}>{corriendo ? "Revisando…" : "¿Estamos listos para un control?"}</b>
+                <div className="muted small">{total} controles sobre socios, lotes, retiros, libros y documentación.</div>
+              </>
+            )}
           </div>
-          <Sello
-            key={`${corrida}-${palabra}`}
-            texto={palabra}
-            tono={crit ? "crit" : warn ? "warn" : "ok"}
-            arriba="Simulacro de inspección"
-            abajo={`${fechaCorta(HOY)} · ${corrida} h`}
-            semilla={`simulacro-${corrida}`}
-            ancho={150}
-            estampar
-          />
         </div>
-      )}
+        <button type="button" className="btn green" onClick={correr} disabled={corriendo}>{corrida ? "Volver a correr" : corriendo ? "Revisando…" : "Correr simulacro"}</button>
+      </div>
 
       {lista.length === 0 ? (
         <div className="empty">Tocá &quot;Correr simulacro&quot; y el sistema revisa todo como lo haría un inspector.</div>
@@ -283,7 +207,7 @@ export function Simulacro({ hallazgos }: { hallazgos: Hallazgo[] }) {
         <div className={s.checks}>
           {lista.map((h) => (
             <div key={h.id} className={`${s.check} ${s[h.nivel]}`}>
-              <span className={s.ico}><Bandera tipo={BANDERA[h.nivel]} size={18} /></span>
+              <span className={s.ico}>{h.nivel === "ok" ? "✓" : "!"}</span>
               <div style={{ minWidth: 0 }}>
                 <b>{h.titulo}</b>
                 <div className="small muted">{h.detalle}</div>

@@ -38,12 +38,12 @@ export interface Genetica {
 }
 
 export const GENETICAS: Genetica[] = [
-  { id: "gorilla", nombre: "Gorilla Glue", color: "#258a4e", tipo: "Híbrida", thc: 24, cbd: 0.1, terp: "Pino, terroso", familia: "Terrosa", semanasVege: 4, semanasFlora: 9, gPorPlanta: 65, efectos: ["Relajación profunda", "Alivio corporal"], objetivos: ["Dolor crónico", "Dormir mejor"], terpenos: { mirceno: 0.48, limoneno: 0.22, cariofileno: 0.62, pineno: 0.18, linalool: 0.08, terpinoleno: 0.03 }, disponible: true },
-  { id: "amnesia", nombre: "Amnesia Haze", color: "#217fae", tipo: "Sativa", thc: 21, cbd: 0.1, terp: "Cítrico, especiado", familia: "Cítrica", semanasVege: 5, semanasFlora: 11, gPorPlanta: 60, efectos: ["Energía", "Foco creativo"], objetivos: ["Creatividad", "Ánimo"], terpenos: { mirceno: 0.2, limoneno: 0.41, cariofileno: 0.18, pineno: 0.14, linalool: 0.05, terpinoleno: 0.55 }, disponible: true },
-  { id: "northern", nombre: "Northern Lights", color: "#7356d0", tipo: "Índica", thc: 18, cbd: 0.2, terp: "Dulce, terroso", familia: "Dulce", semanasVege: 4, semanasFlora: 8, gPorPlanta: 55, efectos: ["Sueño", "Calma"], objetivos: ["Dormir mejor", "Ansiedad"], terpenos: { mirceno: 0.71, limoneno: 0.09, cariofileno: 0.25, pineno: 0.12, linalool: 0.21, terpinoleno: 0.02 }, disponible: true },
-  { id: "bluedream", nombre: "Blue Dream", color: "#c8447e", tipo: "Híbrida", thc: 20, cbd: 0.2, terp: "Frutos rojos", familia: "Frutal", semanasVege: 4, semanasFlora: 10, gPorPlanta: 62, efectos: ["Calma alegre", "Ánimo"], objetivos: ["Ansiedad", "Ánimo"], terpenos: { mirceno: 0.45, limoneno: 0.17, cariofileno: 0.2, pineno: 0.38, linalool: 0.1, terpinoleno: 0.06 }, disponible: true },
-  { id: "critical", nombre: "Critical", color: "#c98a0e", tipo: "Índica", thc: 19, cbd: 0.3, terp: "Skunk, dulce", familia: "Skunk", semanasVege: 4, semanasFlora: 8, gPorPlanta: 70, efectos: ["Apetito", "Relajación"], objetivos: ["Apetito", "Dolor crónico"], terpenos: { mirceno: 0.58, limoneno: 0.12, cariofileno: 0.33, pineno: 0.16, linalool: 0.07, terpinoleno: 0.02 }, disponible: true },
-  { id: "purple", nombre: "Purple Punch", color: "#d06a2a", tipo: "Índica", thc: 20, cbd: 0.1, terp: "Uva, dulce", familia: "Dulce", semanasVege: 4, semanasFlora: 9, gPorPlanta: 58, efectos: ["Calma", "Sueño"], objetivos: ["Dormir mejor", "Ansiedad"], terpenos: { mirceno: 0.52, limoneno: 0.2, cariofileno: 0.3, pineno: 0.1, linalool: 0.15, terpinoleno: 0.02 }, disponible: false, proxima: "Ganó la votación de socios. Entra en febrero." },
+  { id: "gorilla", nombre: "Gorilla Glue", color: "#5fd38d", tipo: "Híbrida", thc: 24, cbd: 0.1, terp: "Pino, terroso", familia: "Terrosa", semanasVege: 4, semanasFlora: 9, gPorPlanta: 65, efectos: ["Relajación profunda", "Alivio corporal"], objetivos: ["Dolor crónico", "Dormir mejor"], terpenos: { mirceno: 0.48, limoneno: 0.22, cariofileno: 0.62, pineno: 0.18, linalool: 0.08, terpinoleno: 0.03 }, disponible: true },
+  { id: "amnesia", nombre: "Amnesia Haze", color: "#5ec8e8", tipo: "Sativa", thc: 21, cbd: 0.1, terp: "Cítrico, especiado", familia: "Cítrica", semanasVege: 5, semanasFlora: 11, gPorPlanta: 60, efectos: ["Energía", "Foco creativo"], objetivos: ["Creatividad", "Ánimo"], terpenos: { mirceno: 0.2, limoneno: 0.41, cariofileno: 0.18, pineno: 0.14, linalool: 0.05, terpinoleno: 0.55 }, disponible: true },
+  { id: "northern", nombre: "Northern Lights", color: "#a98bf0", tipo: "Índica", thc: 18, cbd: 0.2, terp: "Dulce, terroso", familia: "Dulce", semanasVege: 4, semanasFlora: 8, gPorPlanta: 55, efectos: ["Sueño", "Calma"], objetivos: ["Dormir mejor", "Ansiedad"], terpenos: { mirceno: 0.71, limoneno: 0.09, cariofileno: 0.25, pineno: 0.12, linalool: 0.21, terpinoleno: 0.02 }, disponible: true },
+  { id: "bluedream", nombre: "Blue Dream", color: "#f28ab8", tipo: "Híbrida", thc: 20, cbd: 0.2, terp: "Frutos rojos", familia: "Frutal", semanasVege: 4, semanasFlora: 10, gPorPlanta: 62, efectos: ["Calma alegre", "Ánimo"], objetivos: ["Ansiedad", "Ánimo"], terpenos: { mirceno: 0.45, limoneno: 0.17, cariofileno: 0.2, pineno: 0.38, linalool: 0.1, terpinoleno: 0.06 }, disponible: true },
+  { id: "critical", nombre: "Critical", color: "#f2c25e", tipo: "Índica", thc: 19, cbd: 0.3, terp: "Skunk, dulce", familia: "Skunk", semanasVege: 4, semanasFlora: 8, gPorPlanta: 70, efectos: ["Apetito", "Relajación"], objetivos: ["Apetito", "Dolor crónico"], terpenos: { mirceno: 0.58, limoneno: 0.12, cariofileno: 0.33, pineno: 0.16, linalool: 0.07, terpinoleno: 0.02 }, disponible: true },
+  { id: "purple", nombre: "Purple Punch", color: "#f0a35e", tipo: "Índica", thc: 20, cbd: 0.1, terp: "Uva, dulce", familia: "Dulce", semanasVege: 4, semanasFlora: 9, gPorPlanta: 58, efectos: ["Calma", "Sueño"], objetivos: ["Dormir mejor", "Ansiedad"], terpenos: { mirceno: 0.52, limoneno: 0.2, cariofileno: 0.3, pineno: 0.1, linalool: 0.15, terpinoleno: 0.02 }, disponible: false, proxima: "Ganó la votación de socios. Entra en febrero." },
 ];
 
 export const GEN = Object.fromEntries(GENETICAS.map((g) => [g.id, g])) as Record<GeneticaId, Genetica>;
@@ -527,17 +527,17 @@ const PRES_ELITE = [{ tam: 250, precio: 9800 }, { tam: 500, precio: 16900 }, { t
 const PRES_RACE = [{ tam: 250, precio: 8900 }, { tam: 500, precio: 15400 }];
 
 export const PRODUCTOS: Producto[] = [
-  { id: "pro-enraizante", linea: "Pro", nombre: "Pro Enraizante", descripcion: "Sólido soluble para las primeras semanas", unidad: "g", presentaciones: PRES_PRO, color: "#258a4e" },
-  { id: "pro-vegetativo", linea: "Pro", nombre: "Pro Vegetativo", descripcion: "Crecimiento vegetativo", unidad: "g", presentaciones: PRES_PRO, color: "#258a4e" },
-  { id: "pro-preflora", linea: "Pro", nombre: "Pro Preflora", descripcion: "Transición a floración", unidad: "g", presentaciones: PRES_PRO, color: "#258a4e" },
-  { id: "pro-flora", linea: "Pro", nombre: "Pro Flora", descripcion: "Engorde de flores", unidad: "g", presentaciones: PRES_PRO, color: "#258a4e" },
-  { id: "elite-a", linea: "Elite", nombre: "Elite A", descripcion: "Parte A, hidroponía, coco y sustratos", unidad: "ml", presentaciones: PRES_ELITE, color: "#3d433d" },
-  { id: "elite-b", linea: "Elite", nombre: "Elite B", descripcion: "Parte B, se usa en partes iguales con A", unidad: "ml", presentaciones: PRES_ELITE, color: "#3d433d" },
-  { id: "race-1", linea: "Race", nombre: "Race 1", descripcion: "Enraizamiento y vegetativo", unidad: "ml", presentaciones: PRES_RACE, color: "#258a4e" },
-  { id: "race-2", linea: "Race", nombre: "Race 2", descripcion: "Vegetativo avanzado y preflora", unidad: "ml", presentaciones: PRES_RACE, color: "#217fae" },
-  { id: "race-3a", linea: "Race", nombre: "Race 3A", descripcion: "Floración, parte A", unidad: "ml", presentaciones: PRES_RACE, color: "#7356d0" },
-  { id: "race-3b", linea: "Race", nombre: "Race 3B", descripcion: "Floración, parte B", unidad: "ml", presentaciones: PRES_RACE, color: "#7356d0" },
-  { id: "race-4", linea: "Race", nombre: "Race 4", descripcion: "Engorde final", unidad: "ml", presentaciones: PRES_RACE, color: "#c8447e" },
+  { id: "pro-enraizante", linea: "Pro", nombre: "Pro Enraizante", descripcion: "Sólido soluble para las primeras semanas", unidad: "g", presentaciones: PRES_PRO, color: "#5fd38d" },
+  { id: "pro-vegetativo", linea: "Pro", nombre: "Pro Vegetativo", descripcion: "Crecimiento vegetativo", unidad: "g", presentaciones: PRES_PRO, color: "#5fd38d" },
+  { id: "pro-preflora", linea: "Pro", nombre: "Pro Preflora", descripcion: "Transición a floración", unidad: "g", presentaciones: PRES_PRO, color: "#5fd38d" },
+  { id: "pro-flora", linea: "Pro", nombre: "Pro Flora", descripcion: "Engorde de flores", unidad: "g", presentaciones: PRES_PRO, color: "#5fd38d" },
+  { id: "elite-a", linea: "Elite", nombre: "Elite A", descripcion: "Parte A, hidroponía, coco y sustratos", unidad: "ml", presentaciones: PRES_ELITE, color: "#f2f2ee" },
+  { id: "elite-b", linea: "Elite", nombre: "Elite B", descripcion: "Parte B, se usa en partes iguales con A", unidad: "ml", presentaciones: PRES_ELITE, color: "#f2f2ee" },
+  { id: "race-1", linea: "Race", nombre: "Race 1", descripcion: "Enraizamiento y vegetativo", unidad: "ml", presentaciones: PRES_RACE, color: "#5fd38d" },
+  { id: "race-2", linea: "Race", nombre: "Race 2", descripcion: "Vegetativo avanzado y preflora", unidad: "ml", presentaciones: PRES_RACE, color: "#5ec8e8" },
+  { id: "race-3a", linea: "Race", nombre: "Race 3A", descripcion: "Floración, parte A", unidad: "ml", presentaciones: PRES_RACE, color: "#a98bf0" },
+  { id: "race-3b", linea: "Race", nombre: "Race 3B", descripcion: "Floración, parte B", unidad: "ml", presentaciones: PRES_RACE, color: "#a98bf0" },
+  { id: "race-4", linea: "Race", nombre: "Race 4", descripcion: "Engorde final", unidad: "ml", presentaciones: PRES_RACE, color: "#f28ab8" },
   { id: "bio", linea: "Complementos", nombre: "Bio Estimulante", descripcion: "Refuerzo de raíces y vida del sustrato", unidad: "ml", presentaciones: [{ tam: 250, precio: 11200 }, { tam: 500, precio: 19800 }], color: "#9a9f9b" },
   { id: "cloner", linea: "Complementos", nombre: "Cloner", descripcion: "Gel enraizante para esquejes", unidad: "ml", presentaciones: [{ tam: 50, precio: 7400 }, { tam: 100, precio: 12900 }], color: "#9a9f9b" },
   { id: "day0", linea: "Complementos", nombre: "Day 0", descripcion: "Finalizador de los últimos días", unidad: "ml", presentaciones: [{ tam: 250, precio: 9600 }, { tam: 500, precio: 16800 }], color: "#9a9f9b" },
