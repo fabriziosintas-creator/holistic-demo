@@ -3,9 +3,11 @@
 // Vitrina de la sede: el "menú" que ven los socios en la TV de la entrada.
 // Rota sola entre vistas. Muestra el estado del stock sin cantidades exactas.
 
+import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 import { GEN, GENETICAS, GENETICAS_DISPONIBLES, TERPENOS } from "@/lib/data";
 import { AVISOS, PROXIMA_COSECHA, TALLERES, estadoVitrina, terpenosTop } from "@/lib/data/operacion";
+import { personajeDeTipo } from "@/lib/data/personajes";
 import { HOY_LARGO, fechaCorta, fechaDiaMes } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import { IdeaTag, QR, Radar } from "@/components/ui";
@@ -70,6 +72,8 @@ export default function Vitrina() {
                     {terpenosTop(g.id).map((x) => <span key={x.t} className={v.terp}>{x.t}</span>)}
                   </div>
                   <div className={v.radar}>
+                    {/* El personaje del tipo de planta, como calco al costado del radar */}
+                    <Image className={v.personaje} src={personajeDeTipo(g.tipo).imagen} alt={`Personaje ${personajeDeTipo(g.tipo).nombre}`} width={168} height={196} sizes="120px" loading="eager" />
                     <Radar axes={TERPENOS.map((t) => ({ label: t, value: g.terpenos[t], max: 0.75 }))} color={g.color} size={240} />
                   </div>
                   <div className={v.genTxt} style={{ fontSize: "0.92em" }}>Lo que más anotan los socios en su diario: {g.efectos.join(" y ").toLowerCase()}.</div>

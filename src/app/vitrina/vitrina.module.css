@@ -23,7 +23,7 @@
 .genTxt { font-size: clamp(14px, 1.15vw, 18px); color: #cfd2cf; }
 .terps { display: flex; flex-wrap: wrap; gap: 6px; }
 .terp { border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 10px; font-size: clamp(12px, .95vw, 15px); }
-.radar { flex: 1; display: grid; place-items: center; min-height: 0; }
+.radar { flex: 1; display: grid; place-items: center; min-height: 0; position: relative; }
 .radar svg { width: 100%; height: auto; max-width: 300px; }
 .estado { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: clamp(14px, 1.15vw, 18px); }
 .estado i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
@@ -69,3 +69,6 @@
   .dot { width: 30px; }
   .brandDer { text-align: left; }
 }
+
+/* Calco del personaje del tipo de planta (Tipos de planta) */
+.personaje { position: absolute; top: 0; right: 0; width: clamp(46px, 4.4vw, 96px); height: auto; transform: rotate(6deg); filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); pointer-events: none; z-index: 1; }

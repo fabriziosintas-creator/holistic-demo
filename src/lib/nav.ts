@@ -64,6 +64,7 @@ export const NAV: { grupo: string; color: string; items: NavItem[] }[] = [
       { href: "/growshop", label: "Growshop", roles: ["presidencia", "tesoreria"], icono: "growshop" },
       { href: "/fertilizantes", label: "Fertilizantes", roles: ["presidencia"], icono: "fertilizantes" },
       { href: "/logistica", label: "Logística", roles: ["presidencia", "tesoreria"], icono: "logistica" },
+      { href: "/tipos", label: "Tipos de planta", roles: TODOS, icono: "cogollo" },
     ],
   },
   {

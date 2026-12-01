@@ -38,6 +38,14 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
 
+## Tipos de planta: personajes de cogollo (01/12/2026)
+- Página nueva `/tipos` (menú Marca Holistic → "Tipos de planta"): Sativa, Indica, Ruderalis e Híbrida con
+  su personaje, la planta, el efecto, el personaje, qué genéticas del club son de ese tipo y "Descargar PNG";
+  abajo, el prompt de estilo con "Copiar prompt". Datos en `src/lib/data/personajes.ts`.
+- Fuente: `../Personajes-tipos-Holistic.html` y `../PROMPT-personajes-cepas.md`. Los SVG del HTML pesaban 2,2 MB
+  y su letra necesita Archivo: se pasaron a PNG transparente 840×980 (`public/marca/personajes/`).
+- La vitrina de la sede muestra el personaje de cada genética al lado del radar de terpenos.
+
 ## Logo 3D en la barra superior (01/12/2026)
 - Barra superior: logo HOLISTIC grande y centrado. Es el logo 3D de `../Logo-3D-Holistic-5-variantes.html`
   pasado a componente (`src/components/LogoHolistic3D.tsx`, SVG + CSS, sigue al mouse). Están las 5 variantes;
