@@ -38,6 +38,22 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
   Con los precios de ejemplo la Línea Pro sale la más cara por litro.
 - El comparador 3D y el ensayo E-2611 son ilustrativos: publicar solo con ensayos reales.
 
+## Controlador H: panel y plaqueta con el mismo diseño (01/12/2026) — hecho
+Guía: `../PROMPT-controlador-H.md`. Referencias: `../plaqueta holistic/` (video del Controlador H y cuadros
+clave en `referencias/`). La plaqueta violeta es un prototipo viejo: no se usa como referencia.
+- Sistema: el acento del panel es la menta del equipo (#96e4c0); tokens `--h-*` en globals.css; números
+  grandes en Inter 300 (KPI, Inicio); interruptores y avisos (toasts) con el estilo de la pantalla del equipo;
+  el widget "En vivo" de la barra lateral es la pantalla en chico.
+- Componentes en `src/components/controlador/`: ControladorH (réplica con perilla: rueda, arrastre, flechas,
+  Enter), pantallas Inicio / Objetivo (arco) / Riego por zonas, AvisoH, ArranqueH, EstadoH (anillo de estado),
+  SalasControlador (/cultivo) y FlotaH (/automatizacion, con "Vincular un controlador").
+- Datos de ejemplo en `src/lib/data/controlador.ts` (códigos H-0142…, firmware, Wi-Fi, zonas, estación de
+  tomas). Nueva acción del store `setObjetivo` (el objetivo fijado con la perilla cambia el rango de la sala).
+- En el celular la pantalla de la réplica pasa a 5:4 (en el equipo es 3:2) para que entre legible.
+- Growcast (competencia) analizado en el prompt: no tiene pantalla en el equipo (4 LEDs), editor de nodos,
+  apunta a agroindustria. Lo que mostramos distinto: misma pantalla en la sala y en el celular, etapa del
+  cultivo siempre visible, reglas en castellano que corren en el equipo sin internet.
+
 ## VUELTA AL DISEÑO ORIGINAL (01/12/2026) — vigente
 Pedido de Fabrizio: "volvé a la idea original aunque parezca hecha con IA, yo después modifico".
 Motivo: los rediseños llevaron la estética de la etiqueta Race (autos, banderas, boxes) a todo el

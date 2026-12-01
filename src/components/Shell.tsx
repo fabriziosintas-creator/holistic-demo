@@ -97,15 +97,16 @@ export function Shell({ children }: { children: ReactNode }) {
         </nav>
 
         <Link href="/cultivo" className="side-live" onClick={() => setOpen(false)}>
-          <span className="live-head"><span className={`live-dot ${okSala ? "" : "warn"}`} />En vivo · sensores</span>
+          {/* La pantalla del Controlador H en chico: mismos números y mismo orden */}
+          <span className="live-head"><span className={`live-dot ${okSala ? "" : "warn"}`} /><b>H</b> En vivo<span className="live-hora">{sala.nombre.split(" · ")[0]}</span></span>
           <span className="live-body" key={sala.id}>
-            <span className="live-sala">{sala.nombre}</span>
             <span className="live-datos">
-              <span>{fmt(sala.t, 1)} °C</span>
-              <span className={enRango(sala.h, sala.obj.h) ? "" : "warn-text"}>{sala.h}% HR</span>
-              <span className="muted">{sala.co2} ppm</span>
+              <span className="grande">{fmt(sala.t, 1)}<small>°</small></span>
+              <span className={enRango(sala.h, sala.obj.h) ? "" : "warn-text"}>{sala.h}<small>%</small></span>
+              <span>{sala.co2}<small>ppm</small></span>
             </span>
-            <Spark values={historial[sala.id]?.h ?? []} color={okSala ? "#5ec8e8" : "#f2c25e"} band={sala.obj.h} height={26} />
+            <span className="live-sala">{sala.detalleEtapa}</span>
+            <Spark values={historial[sala.id]?.t ?? []} color={okSala ? "var(--h-menta)" : "#f2c25e"} height={26} relleno />
           </span>
         </Link>
 
@@ -146,7 +147,13 @@ export function Toasts() {
   return (
     <div className="toasts" role="status" aria-live="polite">
       {toasts.map((t) => (
-        <div className="toast" key={t.id}>{t.msg}</div>
+        // La misma píldora de aviso que muestra el Controlador H en su pantalla
+        <div className="toast" key={t.id}>
+          <span className="toast-ico" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+          </span>
+          <span><b>{t.msg}</b><small>Listo · {t.hora}</small></span>
+        </div>
       ))}
     </div>
   );

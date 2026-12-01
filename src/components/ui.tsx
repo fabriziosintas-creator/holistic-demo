@@ -167,7 +167,7 @@ export function BarsH({ rows, max, unit = "", height = 10 }: { rows: { label: Re
 }
 
 /** Línea simple para series cortas (sensores, tendencias). */
-export function Spark({ values, color = "#5fd38d", width = 160, height = 40, min, max, band }: { values: number[]; color?: string; width?: number; height?: number; min?: number; max?: number; band?: [number, number] }) {
+export function Spark({ values, color = "var(--verde)", width = 160, height = 40, min, max, band, relleno }: { values: number[]; color?: string; width?: number; height?: number; min?: number; max?: number; band?: [number, number]; /** Relleno suave bajo la línea, como el gráfico de 24 h del Controlador H */ relleno?: boolean }) {
   if (values.length < 2) return null;
   const lo = min ?? Math.min(...values, band?.[0] ?? Infinity);
   const hi = max ?? Math.max(...values, band?.[1] ?? -Infinity);
@@ -178,6 +178,7 @@ export function Spark({ values, color = "#5fd38d", width = 160, height = 40, min
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" height={height} preserveAspectRatio="none" role="img" aria-label="Tendencia">
       {band && <rect x="0" y={y(band[1])} width={width} height={Math.max(0, y(band[0]) - y(band[1]))} fill="var(--verde)" opacity=".08" />}
+      {relleno && <path d={`${d}L${width},${height}L0,${height}Z`} fill={color} opacity=".14" />}
       <path d={d} fill="none" stroke={color} strokeWidth="1.8" vectorEffect="non-scaling-stroke" />
     </svg>
   );

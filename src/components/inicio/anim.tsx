@@ -54,7 +54,7 @@ export function AreaSpark({ values, color, band, height = 46, id }: { values: nu
           <stop offset="100%" stopColor={color} stopOpacity="0" />
         </linearGradient>
       </defs>
-      {band && <rect x="0" y={y(band[1])} width={W} height={Math.max(0, y(band[0]) - y(band[1]))} fill="#5fd38d" opacity="0.07" />}
+      {band && <rect x="0" y={y(band[1])} width={W} height={Math.max(0, y(band[0]) - y(band[1]))} fill="#96e4c0" opacity="0.07" />}
       <path d={`${linea}L${W},${height}L0,${height}Z`} fill={`url(#${gid})`} />
       <path d={linea} fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>

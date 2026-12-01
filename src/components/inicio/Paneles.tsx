@@ -124,7 +124,8 @@ const EQUIPOS: { id: Dispositivo; icono: string; nombre: string }[] = [
 export function SalaViva({ sala, hist, i }: { sala: Sala; hist: number[]; i: number }) {
   const alerta = salaEnAlerta(sala);
   const hOk = enRango(sala.h, sala.obj.h);
-  const color = hOk ? "#5ec8e8" : "#f2c25e";
+  // Mismos colores que el anillo de la perilla del Controlador H
+  const color = hOk ? "#96e4c0" : "#f2c25e";
   // Anillo: humedad 0-100 con la franja objetivo marcada
   const R = 30;
   const C = 2 * Math.PI * R;
@@ -139,7 +140,7 @@ export function SalaViva({ sala, hist, i }: { sala: Sala; hist: number[]; i: num
       <div className={s.salaDatos}>
         <svg viewBox="0 0 80 80" className={s.anillo} aria-label={`Humedad ${sala.h}%`}>
           <circle r={R} cx="40" cy="40" fill="none" stroke="var(--panel-3)" strokeWidth="7" />
-          <circle r={R} cx="40" cy="40" fill="none" stroke="#5fd38d" strokeOpacity=".28" strokeWidth="7" strokeDasharray={arco(sala.obj.h[0], sala.obj.h[1])} strokeDashoffset={-(sala.obj.h[0] / 100) * C} transform="rotate(-90 40 40)" />
+          <circle r={R} cx="40" cy="40" fill="none" stroke="#96e4c0" strokeOpacity=".28" strokeWidth="7" strokeDasharray={arco(sala.obj.h[0], sala.obj.h[1])} strokeDashoffset={-(sala.obj.h[0] / 100) * C} transform="rotate(-90 40 40)" />
           <circle r={R} cx="40" cy="40" fill="none" stroke={color} strokeWidth="7" strokeLinecap="round" strokeDasharray={`${(sala.h / 100) * C} ${C}`} transform="rotate(-90 40 40)" style={{ transition: "stroke-dasharray .8s ease, stroke .4s" }} />
           <text x="40" y="44" textAnchor="middle" className={s.anilloTxt} fill={color}>{sala.h}%</text>
         </svg>

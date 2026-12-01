@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { SalasControlador } from "@/components/controlador/SalasControlador";
 import { Calendario } from "@/components/cultivo/Calendario";
 import { DiagnosticoFoto, Timelapse } from "@/components/cultivo/Diagnostico";
 import { Gemelo } from "@/components/cultivo/Gemelo";
 import { BlockHead, IdeaCard, LoteTimeline, css } from "@/components/cultivo/piezas";
-import { Bar, GenDot, GenTag, Kpi, PageHead, Pill, Spark, Toggle } from "@/components/ui";
-import { DISPOSITIVOS, EQUIPO, GEN, enRango, vpd, type Sala } from "@/lib/data";
+import { Bar, GenDot, GenTag, Kpi, PageHead } from "@/components/ui";
+import { GEN, enRango, vpd } from "@/lib/data";
 import { CLIMA_LOTE, GENETICAS_CON_RECETA, MADRES, PRONOSTICO, RECETAS, merma } from "@/lib/data/cultivo";
 import { fechaCorta, fechaDiaMes, fmt, sumarDias } from "@/lib/format";
 import { salaEnAlerta, useStore } from "@/lib/store";
@@ -27,7 +28,7 @@ export default function CultivoPage() {
       <PageHead
         fase="Cultivo · salas en vivo"
         titulo="Salas y cultivo"
-        lead="Los sensores se actualizan solos cada pocos segundos. Desde acá ves el clima, prendés equipos, movés plantas en el plano y armás el calendario del ciclo con el plan Holistic."
+        lead="Cada sala tiene su Controlador H: mide, riega y avisa solo. Desde acá ves lo mismo que su pantalla, cambiás objetivos con la perilla, prendés equipos y armás el calendario del ciclo con el plan Holistic."
       >
         <Link href="/automatizacion" className="btn ghost sm">Reglas y automatización</Link>
       </PageHead>
@@ -39,9 +40,7 @@ export default function CultivoPage() {
         <Kpi lab="Próxima cosecha" val={fechaDiaMes(sumarDias("2026-11-28", (s1.semanasTotal - s1.semana) * 7))} sub={`Sala 1, en ${s1.semanasTotal - s1.semana} semanas`} />
       </div>
 
-      <div className="grid g2 mt">
-        {salas.map((s) => <SalaVivo key={s.id} sala={s} />)}
-      </div>
+      <div className="mt"><SalasControlador /></div>
 
       <div className="mt"><Gemelo /></div>
       <div className="mt"><Calendario /></div>
@@ -62,64 +61,6 @@ export default function CultivoPage() {
         <LibroCultivo />
       </div>
     </>
-  );
-}
-
-function SalaVivo({ sala }: { sala: Sala }) {
-  const { historial, toggleDevice } = useStore();
-  const v = vpd(sala.t, sala.h);
-  const resp = EQUIPO.find((p) => p.id === sala.responsable);
-  const alerta = salaEnAlerta(sala);
-  const h = historial[sala.id];
-  const sensores: { lab: string; val: string; obj?: string; ok: boolean }[] = [
-    { lab: "Temperatura", val: `${fmt(sala.t, 1)} °C`, obj: `${sala.obj.t[0]} a ${sala.obj.t[1]}`, ok: enRango(sala.t, sala.obj.t) },
-    { lab: "Humedad", val: `${sala.h}%`, obj: `${sala.obj.h[0]} a ${sala.obj.h[1]}`, ok: enRango(sala.h, sala.obj.h) },
-    { lab: "VPD", val: `${fmt(v, 2)} kPa`, obj: `${fmt(sala.obj.vpd[0], 1)} a ${fmt(sala.obj.vpd[1], 1)}`, ok: enRango(v, sala.obj.vpd) },
-    { lab: "CO2", val: `${sala.co2} ppm`, ok: true },
-  ];
-  if (sala.etapa !== "Secado") {
-    sensores.push({ lab: "pH / EC", val: `${fmt(sala.ph, 1)} / ${fmt(sala.ec, 1)}`, ok: true });
-    sensores.push({ lab: "Sustrato", val: `${fmt(sala.sustrato, 0)}%`, ok: sala.sustrato >= 35 });
-  }
-  return (
-    <div className="card">
-      <div className="row between">
-        <h2 style={{ margin: 0 }}>{sala.nombre}</h2>
-        <span className="row" style={{ gap: 6 }}>
-          <Pill tone="info">{sala.plan}</Pill>
-          <Pill tone={alerta ? "warn" : "ok"}>{alerta ? "Alerta" : "Normal"}</Pill>
-        </span>
-      </div>
-      <p className="muted small" style={{ margin: "2px 0 10px" }}>{sala.detalleEtapa} · Responsable: {resp?.nombre}</p>
-      <div className="grid" style={{ gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
-        {sensores.map((x) => (
-          <div key={x.lab} className="card flat" style={{ padding: "8px 10px" }}>
-            <div className="tiny muted">{x.lab}</div>
-            <div className={`mono ${x.ok ? "" : "warn-text"}`} style={{ fontSize: 16 }}>{x.val}</div>
-            {x.obj && <div className="tiny muted">Objetivo {x.obj}</div>}
-          </div>
-        ))}
-      </div>
-      <div className="grid" style={{ gap: 10, marginTop: 10, gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))" }}>
-        <div>
-          <div className="tiny muted">Temperatura, últimas lecturas</div>
-          <Spark values={h?.t ?? []} color="#f0a35e" band={sala.obj.t} height={34} />
-        </div>
-        <div>
-          <div className="tiny muted">Humedad, últimas lecturas</div>
-          <Spark values={h?.h ?? []} color={enRango(sala.h, sala.obj.h) ? "#5ec8e8" : "#f2c25e"} band={sala.obj.h} height={34} />
-        </div>
-      </div>
-      <div className="divider" />
-      <div className="grid" style={{ gap: "2px 14px", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
-        {DISPOSITIVOS.map((d) => (
-          <div key={d.id} className="toggle">
-            <span className={`small ${sala.dev[d.id] ? css.devOn : css.devOff}`}>{d.nombre}</span>
-            <Toggle on={sala.dev[d.id]} onClick={() => toggleDevice(sala.id, d.id)} label={`${d.nombre} de ${sala.nombre}`} />
-          </div>
-        ))}
-      </div>
-    </div>
   );
 }
 

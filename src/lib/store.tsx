@@ -89,6 +89,8 @@ interface Acciones {
   anularRetiro: (id: string, motivo: string) => void;
   toggleDevice: (salaId: string, dev: Dispositivo) => void;
   setDevice: (salaId: string, dev: Dispositivo, on: boolean, motivo?: string) => void;
+  /** Objetivo de temperatura o humedad fijado desde el Controlador H (corre el rango, mantiene su ancho). */
+  setObjetivo: (salaId: string, campo: "t" | "h", valor: number) => void;
   setLoteEstado: (id: string, estado: EstadoLote, motivo: string) => void;
   pagarCuota: (socioN: number) => void;
   sumarPuntos: (socioN: number, puntos: number, motivo: string) => void;
@@ -104,8 +106,11 @@ export interface Store extends Estado, Acciones {
   usuario: string;
   stock: Record<GeneticaId, number>;
   socio: (n: number) => Socio | undefined;
-  toasts: { id: number; msg: string }[];
+  toasts: Aviso[];
 }
+
+/** Aviso del panel: misma píldora que el Controlador H (título + hora). */
+export interface Aviso { id: number; msg: string; hora: string }
 
 const Ctx = createContext<Store | null>(null);
 
@@ -120,7 +125,7 @@ const nuevoId = (p: string) => `${p}${++seq}`;
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [st, setSt] = useState<Estado>(inicial);
-  const [toasts, setToasts] = useState<{ id: number; msg: string }[]>([]);
+  const [toasts, setToasts] = useState<Aviso[]>([]);
   const ref = useRef(st);
   useEffect(() => {
     ref.current = st;
@@ -128,7 +133,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const toast = useCallback((msg: string) => {
     const id = ++seq;
-    setToasts((t) => [...t.slice(-2), { id, msg }]);
+    setToasts((t) => [...t.slice(-2), { id, msg, hora: horaAhora().slice(0, 5) }]);
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200);
   }, []);
 
@@ -224,6 +229,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const e = auditEntry(motivo ? "Regla automática" : "Control manual", `${sala.nombre}: ${dev} ${on ? "encendido" : "apagado"}${motivo ? `. ${motivo}` : ""}`, false, motivo ? "Sistema" : undefined);
     setSt((s) => ({ ...s, salas: s.salas.map((x) => (x.id === salaId ? { ...x, dev: { ...x.dev, [dev]: on } } : x)), auditoria: [e, ...s.auditoria] }));
   }, [auditEntry]);
+
+  const setObjetivo = useCallback((salaId: string, campo: "t" | "h", valor: number) => {
+    const sala = ref.current.salas.find((s) => s.id === salaId);
+    if (!sala) return;
+    const [a, b] = sala.obj[campo];
+    const medio = (b - a) / 2;
+    const rango: [number, number] = [+(valor - medio).toFixed(1), +(valor + medio).toFixed(1)];
+    const txt = campo === "t" ? `temperatura ${String(valor).replace(".", ",")} °C` : `humedad ${valor} %`;
+    const e = auditEntry("Objetivo del Controlador H", `${sala.nombre}: ${txt}`);
+    setSt((s) => ({ ...s, salas: s.salas.map((x) => (x.id === salaId ? { ...x, obj: { ...x.obj, [campo]: rango } } : x)), auditoria: [e, ...s.auditoria] }));
+    toast(`Objetivo guardado: ${txt} en ${sala.nombre.split(" · ")[0]}`);
+  }, [auditEntry, toast]);
 
   const toggleDevice = useCallback((salaId: string, dev: Dispositivo) => {
     const sala = ref.current.salas.find((s) => s.id === salaId);
@@ -377,10 +394,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       stock,
       toasts,
       socio: (n: number) => st.socios.find((x) => x.n === n),
-      setRol, toast, addAudit, addEvento, validarRetiro, registrarRetiro, anularRetiro, toggleDevice, setDevice, setLoteEstado,
+      setRol, toast, addAudit, addEvento, validarRetiro, registrarRetiro, anularRetiro, toggleDevice, setDevice, setObjetivo, setLoteEstado,
       pagarCuota, sumarPuntos, actualizarSocio, agregarSocio, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, reiniciar,
     };
-  }, [st, usuario, toasts, setRol, toast, addAudit, addEvento, validarRetiro, registrarRetiro, anularRetiro, toggleDevice, setDevice, setLoteEstado, pagarCuota, sumarPuntos, actualizarSocio, agregarSocio, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, reiniciar]);
+  }, [st, usuario, toasts, setRol, toast, addAudit, addEvento, validarRetiro, registrarRetiro, anularRetiro, toggleDevice, setDevice, setObjetivo, setLoteEstado, pagarCuota, sumarPuntos, actualizarSocio, agregarSocio, agregarAlCarrito, quitarDelCarrito, vaciarCarrito, reiniciar]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

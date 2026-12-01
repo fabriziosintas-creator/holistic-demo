@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { FlotaH } from "@/components/controlador/Flota";
 import { BlockHead, Gauge, IdeaCard, css } from "@/components/cultivo/piezas";
 import { Bar, BarsH, Kpi, PageHead, Pill, Toggle } from "@/components/ui";
 import { DISPOSITIVOS, EQUIPO, PROD, enRango, planNutricion, vpd, type Dispositivo, type Sala } from "@/lib/data";
@@ -20,7 +21,7 @@ export default function AutomatizacionPage() {
       <PageHead
         fase="Cultivo · automatización"
         titulo="Las salas se cuidan solas"
-        lead="Cada sala sabe en qué semana está y ajusta clima, riego y luz al objetivo de esa etapa. Si algo se sale de rango, actúa y avisa. Vos solo mirás."
+        lead="Cada sala tiene un Controlador H que sabe en qué semana está y ajusta clima, riego y luz al objetivo de esa etapa. Si algo se sale de rango, actúa y avisa. Vos solo mirás."
       />
       <div className="grid g4">
         <Kpi lab="Reglas activas" val={REGLAS.length} sub="Clima, riego, luz y cortes" tone="ok" />
@@ -29,6 +30,7 @@ export default function AutomatizacionPage() {
         <Kpi lab="Alertas de salas" val={alertas} sub="Todas con respuesta automática" tone={alertas ? "warn" : "ok"} />
       </div>
 
+      <div className="mt"><FlotaH /></div>
       <div className="mt"><PilotoClima /></div>
 
       <div className="grid g2 mt">
@@ -162,6 +164,7 @@ function Reglas() {
   return (
     <div className="card">
       <BlockHead titulo="Reglas activas" />
+      <p className="note" style={{ margin: "-4px 0 10px" }}>Corren en cada Controlador H, no en la nube: si se corta internet, la sala sigue igual y el registro se sube cuando vuelve.</p>
       <div className="stack tight">
         {REGLAS.map((r) => (
           <div key={r.id} className="row nowrap" style={{ alignItems: "flex-start", padding: "6px 0", borderBottom: "1px dashed var(--line)" }}>
@@ -379,7 +382,7 @@ function Alarmas() {
         <span className="mono">{min === null ? "Sin alarmas" : `${min} min sin respuesta`}</span>
         <div className="row" style={{ gap: 6 }}>
           <button type="button" className="btn danger sm" onClick={simular}>Simular alarma</button>
-          <button type="button" className="btn green sm" disabled={min === null || !!atendio} onClick={atender}>Atender</button>
+          <button type="button" className="btn green sm" disabled={min === null || !!atendio} onClick={atender}>Entendido, la atiendo</button>
         </div>
       </div>
       <Bar value={min ?? 0} max={25} color={min !== null && min >= 20 ? "var(--crit)" : min !== null && min >= 10 ? "var(--warn)" : "var(--verde)"} />

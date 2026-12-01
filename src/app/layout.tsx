@@ -6,8 +6,9 @@ import "./globals.css";
 
 // Tipografía de Apple (SF Pro) vía fuente del sistema. SF Pro no se puede incrustar
 // en la web por licencia: en Mac y iPhone se ve SF Pro real; en Windows y Android,
-// Inter, que es la alternativa libre más parecida.
-const inter = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-inter" });
+// Inter, que es la alternativa libre más parecida. El 300 es el de los números
+// grandes, como en la pantalla del Controlador H.
+const inter = Inter({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800"], variable: "--font-inter" });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-plex-mono" });
 
 export const metadata: Metadata = {

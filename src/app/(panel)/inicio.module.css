@@ -40,7 +40,7 @@
   z-index: -1;
   animation: orbe 14s ease-in-out infinite alternate;
 }
-.orbes i:nth-child(1) { width: 280px; height: 280px; background: #5fd38d; left: -80px; top: -120px; }
+.orbes i:nth-child(1) { width: 280px; height: 280px; background: #96e4c0; left: -80px; top: -120px; }
 .orbes i:nth-child(2) { width: 220px; height: 220px; background: #5ec8e8; left: 40%; bottom: -150px; animation-delay: -5s; opacity: 0.22; }
 .orbes i:nth-child(3) { width: 200px; height: 200px; background: #a98bf0; right: -60px; top: -90px; animation-delay: -9s; opacity: 0.2; }
 @keyframes orbe {
@@ -65,7 +65,7 @@
   font-size: clamp(26px, 3.6vw, 38px);
   text-transform: none;
   letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #f2f2ee 0%, #f2f2ee 60%, #5fd38d 100%);
+  background: linear-gradient(90deg, #f2f2ee 0%, #f2f2ee 60%, #96e4c0 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -104,8 +104,8 @@
   animation-name: pulso-inicio-warn;
 }
 @keyframes pulso-inicio {
-  0% { box-shadow: 0 0 0 0 rgba(95, 211, 141, 0.6); }
-  75%, 100% { box-shadow: 0 0 0 8px rgba(95, 211, 141, 0); }
+  0% { box-shadow: 0 0 0 0 rgba(150, 228, 192, 0.6); }
+  75%, 100% { box-shadow: 0 0 0 8px rgba(150, 228, 192, 0); }
 }
 @keyframes pulso-inicio-warn {
   0% { box-shadow: 0 0 0 0 rgba(242, 194, 94, 0.6); }
@@ -222,9 +222,9 @@
 }
 .kpiVal {
   margin-top: 8px;
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 32px;
+  font-family: var(--f-num);
+  font-weight: 300;
+  font-size: 34px;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -273,7 +273,7 @@
   border-radius: 7px;
 }
 .miniOk {
-  background: rgba(95, 211, 141, 0.12);
+  background: rgba(150, 228, 192, 0.12);
   color: var(--ok);
 }
 .miniWarn {
@@ -472,7 +472,7 @@
   border-radius: 50%;
   color: #0b0c0b;
   background: var(--verde);
-  box-shadow: 0 0 30px rgba(95, 211, 141, 0.45);
+  box-shadow: 0 0 30px rgba(150, 228, 192, 0.45);
   animation: rebote 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
 @keyframes rebote {
@@ -665,9 +665,9 @@
   min-width: 0;
 }
 .temp {
-  font-family: var(--f-display);
-  font-weight: 800;
-  font-size: 24px;
+  font-family: var(--f-num);
+  font-weight: 300;
+  font-size: 28px;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -689,7 +689,7 @@
 .equipoOn {
   color: var(--verde);
   border-color: var(--verde-line);
-  box-shadow: 0 0 12px rgba(95, 211, 141, 0.25);
+  box-shadow: 0 0 12px rgba(150, 228, 192, 0.25);
 }
 
 /* Informe */

@@ -83,7 +83,7 @@ export default function Inicio() {
           </div>
         </div>
         <div className={s.atajos}>
-          <Link href="/dispensa" className={s.atajo} style={{ "--c": "#5fd38d" } as CSSProperties}>
+          <Link href="/dispensa" className={s.atajo} style={{ "--c": "#96e4c0" } as CSSProperties}>
             <Icono nombre="dispensa" size={18} /><span><b>Registrar retiro</b><small>Retiro express con QR</small></span>
           </Link>
           <Link href="/cultivo" className={s.atajo} style={{ "--c": "#a98bf0" } as CSSProperties}>
@@ -100,10 +100,10 @@ export default function Inicio() {
 
       {/* ---------- Indicadores ---------- */}
       <div className={s.kpis}>
-        <Kpi i={0} href="/socios" icono="socios" color="#5fd38d" label="Socios activos"
+        <Kpi i={0} href="/socios" icono="socios" color="#96e4c0" label="Socios activos"
           valor={<Contador value={socios.length} />}
           sub={<>{deudores} con cuota pendiente</>}
-          extra={<AreaSpark values={sociosPorMes} color="#5fd38d" id="k-socios" height={34} />} />
+          extra={<AreaSpark values={sociosPorMes} color="#96e4c0" id="k-socios" height={34} />} />
         <Kpi i={1} href="/dispensa" icono="dispensa" color="#5ec8e8" label="Stock disponible"
           valor={<Contador value={stockTot} suf=" g" />}
           sub={<>{GENETICAS_DISPONIBLES.length} genéticas · {cuarentena} lote en cuarentena</>}
@@ -118,9 +118,9 @@ export default function Inicio() {
           valor={<Contador value={hoy.length} />}
           sub={<>{hoy.reduce((a, r) => a + r.gramos, 0)} g · promedio diario {fmt(promedio, 1)}</>}
           extra={<AreaSpark values={retirosPorDia} color="#a98bf0" id="k-retiros" height={34} />} />
-        <Kpi i={3} href="/cultivo" icono="cultivo" color={enAlerta ? "#f2c25e" : "#f28ab8"} label="Salas monitoreadas"
+        <Kpi i={3} href="/cultivo" icono="cultivo" color={enAlerta ? "#f2c25e" : "#96e4c0"} label="Salas monitoreadas"
           valor={<Contador value={salas.length} />}
-          sub={enAlerta ? <span className="warn-text">{enAlerta} con alerta activa</span> : "Todas en rango"}
+          sub={enAlerta ? <><span className="warn-text">{enAlerta} con alerta</span> · {salas.length} Controladores H conectados</> : `Todas en rango · ${salas.length} Controladores H conectados`}
           extra={
             <span className={s.salasMini}>
               {salas.map((x) => (
