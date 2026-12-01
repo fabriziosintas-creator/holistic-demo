@@ -4,21 +4,10 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import { PageHead } from "@/components/ui";
 import { GENETICAS } from "@/lib/data";
-import { PERSONAJES, PROMPT_PERSONAJES } from "@/lib/data/personajes";
-import { useStore } from "@/lib/store";
+import { PERSONAJES } from "@/lib/data/personajes";
 import s from "./tipos.module.css";
 
 export default function TiposPage() {
-  const { toast } = useStore();
-  const copiar = async () => {
-    try {
-      await navigator.clipboard.writeText(PROMPT_PERSONAJES);
-      toast("Prompt copiado");
-    } catch {
-      toast("No se pudo copiar: seleccioná el texto a mano");
-    }
-  };
-
   return (
     <>
       <PageHead
@@ -67,16 +56,6 @@ export default function TiposPage() {
         })}
       </div>
 
-      <section className={`card ${s.prompt}`}>
-        <div className="card-head">
-          <div>
-            <h2>Prompt de estilo</h2>
-            <p className="muted small" style={{ margin: "4px 0 0" }}>El análisis de la referencia y el prompt para sumar más cepas con el mismo estilo, a mano o con un generador de imágenes.</p>
-          </div>
-          <button type="button" className="btn ghost sm" onClick={copiar}>Copiar prompt</button>
-        </div>
-        <pre>{PROMPT_PERSONAJES}</pre>
-      </section>
     </>
   );
 }

@@ -40,10 +40,4 @@
 }
 .bajar a:hover { color: var(--fg); border-color: var(--c); }
 
-.prompt { margin-top: 18px; }
-.prompt pre {
-  white-space: pre-wrap; background: #0d100f; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 0;
-  font: 13px/1.55 var(--f-mono); color: #d7e2dc; max-height: 460px; overflow: auto;
-}
-
 @media (prefers-reduced-motion: reduce) { .escenario img { animation: none; } }

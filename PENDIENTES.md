@@ -50,9 +50,11 @@ Pantallas: /socio · /vitrina · /tv · /lote/L-2610-GG
 
 ## Tipos de planta: personajes de cogollo (01/12/2026)
 - Página nueva `/tipos` (menú Marca Holistic → "Tipos de planta"): Sativa, Indica, Ruderalis e Híbrida con
-  su personaje, la planta, el efecto, el personaje, qué genéticas del club son de ese tipo y "Descargar PNG";
-  abajo, el prompt de estilo con "Copiar prompt". Datos en `src/lib/data/personajes.ts`.
-- Fuente: `../Personajes-tipos-Holistic.html` y `../PROMPT-personajes-cepas.md`. Los SVG del HTML pesaban 2,2 MB
+  su personaje, la planta, el efecto, el personaje, qué genéticas del club son de ese tipo y "Descargar PNG".
+  Datos en `src/lib/data/personajes.ts`.
+- El prompt para generar personajes (`../PROMPT-personajes-cepas.md`) es material interno: NO va en la web
+  (se había puesto por error y se sacó el 01/12).
+- Fuente: `../Personajes-tipos-Holistic.html`. Los SVG del HTML pesaban 2,2 MB
   y su letra necesita Archivo: se pasaron a PNG transparente 840×980 (`public/marca/personajes/`).
 - La vitrina de la sede muestra el personaje de cada genética al lado del radar de terpenos.
 
