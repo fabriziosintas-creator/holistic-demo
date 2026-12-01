@@ -20,10 +20,10 @@ interface Aviso { titulo: string; sub: string; icono: "ok" | "gota" }
 
 const coma = (v: number, d = 1) => fmt(v, d);
 
-/** Acabado del cuerpo: plata (aluminio cepillado) o grafito (como el video). */
+/** Acabado del cuerpo: grafito brillante (por defecto) o plata (aluminio cepillado). */
 export type Acabado = "plata" | "grafito";
 
-export function ControladorH({ sala, ayuda = true, acabado = "plata" }: { sala: Sala; ayuda?: boolean; acabado?: Acabado }) {
+export function ControladorH({ sala, ayuda = true, acabado = "grafito" }: { sala: Sala; ayuda?: boolean; acabado?: Acabado }) {
   const { historial, setObjetivo, setDevice } = useStore();
   const hora = useHora();
   const [vista, setVista] = useState<Vista>("inicio");

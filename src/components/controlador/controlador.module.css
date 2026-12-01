@@ -14,18 +14,25 @@
   position: relative;
   aspect-ratio: 1 / .98;
   border-radius: 13cqw;
-  background: var(--h-cuerpo);
-  border: 1px solid var(--h-borde);
-  /* el filo verde del aluminio, como en el render */
-  box-shadow: inset -1.5px 0 0 rgba(150, 228, 192, .4), inset 0 1px 0 rgba(255, 255, 255, .05), 0 3cqw 7cqw rgba(0, 0, 0, .55);
+  /* Grafito brillante: reflejo especular arriba (30 % del alto) y en la esquina,
+     cepillado horizontal sutil y la base en diagonal de claro a oscuro */
+  background:
+    linear-gradient(180deg, var(--device-highlight) 0%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(55% 45% at 0% 0%, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 70%),
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, .035) 0 1px, rgba(0, 0, 0, .03) 1px 2px),
+    linear-gradient(135deg, var(--device-body-top) 0%, var(--device-body-bottom) 100%);
+  border: 1px solid rgba(255, 255, 255, .08);
+  /* bisel de 1 px (luz arriba, sombra abajo) y sombra profunda para despegarlo del fondo */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -1px 0 rgba(0, 0, 0, .5), 0 30px 60px rgba(0, 0, 0, .6);
   padding: 7.5cqw 7.5cqw 0;
 }
 
 .vidrio {
-  background: #020303;
+  background: var(--device-frame);
   border-radius: 4.2cqw;
   padding: 2.4cqw;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .04);
+  /* bisel interno más marcado que el de la carcasa */
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, .85), inset 0 -1px 0 rgba(255, 255, 255, .10), 0 0 0 1px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .06);
 }
 
 .pantalla {
@@ -43,12 +50,15 @@
 .logoCuerpo {
   position: absolute; left: 11cqw; bottom: 9.5cqw;
   font-family: var(--f-display); font-style: italic; font-weight: 800; font-size: 6.4cqw; line-height: 1;
-  color: #1c252c; letter-spacing: -.04em;
+  letter-spacing: -.04em;
+  /* grabado en bajo relieve: sombra arriba (borde hundido) y luz abajo */
+  color: var(--device-engrave);
+  text-shadow: 0 -1px 1px rgba(0, 0, 0, .7), 0 1px 0 rgba(255, 255, 255, .08);
 }
 
 .conectores { display: flex; justify-content: center; gap: 4.5cqw; margin-top: -.2cqw; }
-.conectores span { width: 6cqw; height: 2.6cqw; border-radius: 0 0 .8cqw .8cqw; background: #151b20; border: 1px solid #222b32; border-top: 0; }
-.conectores span:last-child { width: 9cqw; background: repeating-linear-gradient(90deg, #151b20 0 .7cqw, #0b0f12 .7cqw 1.2cqw); }
+.conectores span { width: 6cqw; height: 2.6cqw; border-radius: 0 0 .8cqw .8cqw; background: var(--device-feet); border: 1px solid #2a2f34; border-top: 0; }
+.conectores span:last-child { width: 9cqw; background: repeating-linear-gradient(90deg, var(--device-feet) 0 .7cqw, #0d0f11 .7cqw 1.2cqw); }
 
 /* ---------- Perilla con anillo de luz ---------- */
 .zonaPerilla { display: grid; place-items: center; height: 35cqw; }
@@ -56,8 +66,8 @@
   --c: var(--h-menta);
   position: relative; width: 27cqw; aspect-ratio: 1; border-radius: 50%; padding: 0; cursor: grab; touch-action: none;
   border: .55cqw solid var(--c);
-  background: #0c1116;
-  box-shadow: 0 0 2.6cqw color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 0 2.4cqw #0a0e12;
+  background: #101316;
+  box-shadow: 0 0 2.6cqw color-mix(in srgb, var(--c) 45%, transparent), inset 0 0 0 2.4cqw #0d1012;
   transition: border-color .3s, box-shadow .3s;
 }
 .perilla:active { cursor: grabbing; }
@@ -65,10 +75,14 @@
 .perilla[data-estado="warn"] { --c: var(--warn); }
 .perilla[data-estado="crit"] { --c: var(--crit); }
 .perilla[data-estado="off"] { --c: #4a5560; box-shadow: none; }
-.perilla[data-estado="ajuste"] { --c: var(--h-anillo); box-shadow: 0 0 4.5cqw color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 0 2.4cqw #0a0e12; }
+.perilla[data-estado="ajuste"] { --c: var(--h-anillo); box-shadow: 0 0 4.5cqw color-mix(in srgb, var(--c) 70%, transparent), inset 0 0 0 2.4cqw #0d1012; }
 .tapa {
   position: absolute; inset: 2.6cqw; border-radius: 50%;
-  background: #141a20; border: 1px solid #27313a;
+  border: 1px solid rgba(255, 255, 255, .10);
+  background:
+    radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .16), rgba(255, 255, 255, 0) 45%),
+    conic-gradient(from 20deg, var(--device-knob-light), var(--device-knob-dark), #4c5259, var(--device-knob-dark), var(--device-knob-light), var(--device-knob-dark), var(--device-knob-light));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(0, 0, 0, .5);
   transition: transform .18s cubic-bezier(.3, 1.4, .5, 1);
 }
 .tapa::after { content: ""; position: absolute; top: 9%; left: 50%; width: 1.5cqw; height: 1.5cqw; margin-left: -.75cqw; border-radius: 50%; background: #e9f2ee; }

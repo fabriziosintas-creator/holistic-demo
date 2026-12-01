@@ -39,6 +39,16 @@
   --h-menta: #96e4c0;
   --h-anillo: #c0eade;
   --h-gris: #8a9090;
+  /* Carcasa del Controlador H en grafito brillante ("space gray" pulido). Es un objeto
+     físico: estos valores no cambian con el tema. */
+  --device-body-top: #3a3f44;
+  --device-body-bottom: #1f2327;
+  --device-highlight: rgba(255, 255, 255, .18);
+  --device-frame: #0b0d0f;
+  --device-knob-dark: #2a2e33;
+  --device-knob-light: #5a6068;
+  --device-engrave: #4a5057;
+  --device-feet: #16191c;
   /* Números como en la pantalla del equipo: trazo fino, tabulares */
   --f-num: var(--font-inter), -apple-system, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
 }
